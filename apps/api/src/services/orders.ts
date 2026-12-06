@@ -17,7 +17,7 @@ import { decryptText, encryptText } from '../lib/crypto';
 import { ApiError } from '../lib/errors';
 import type { Gb } from './gbs';
 import { methodsOf, publicMethod, zoneOfGb, zonesOf } from './setup';
-import { mandatoryTestingsFor } from './testings';
+import { mandatoryTestingsFor, releaseCancelledEntry } from './testings';
 
 export const addressBody = z.object({
   label: z.string().trim().max(40).default('Casa'),
@@ -228,6 +228,21 @@ export async function placeOrder(deps: Deps, account: Account, gb: Gb, input: Ch
   const fees = cart.testingFees.reduce((sum, t) => sum + t.feeCents, 0);
 
   return deps.db.transaction(async (tx) => {
+    // The cart is emptied first: a second click (or a second tab) finds it
+    // empty and makes no second order.
+    const emptied = await tx
+      .delete(cartItems)
+      .where(and(eq(cartItems.accountId, account.id), eq(cartItems.gbId, gb.id)))
+      .returning({ variantId: cartItems.variantId, quantity: cartItems.quantity });
+    const unchanged = cart.items.every((item) =>
+      emptied.some((e) => e.variantId === item.variantId && e.quantity === item.quantity),
+    );
+    if (!unchanged) {
+      throw ApiError.conflict(
+        'cart_changed',
+        'Tu carrito acaba de cambiar o el pedido ya está hecho. Revísalo.',
+      );
+    }
     for (const item of cart.items) {
       const taken = await tx
         .update(productVariants)
@@ -280,6 +295,7 @@ export async function placeOrder(deps: Deps, account: Account, gb: Gb, input: Ch
       })),
     );
     for (const t of cart.testingFees) {
+      await releaseCancelledEntry(tx, t.id, account.id);
       await tx.insert(orderItems).values({
         orderId: order.id,
         productName: 'Testing de laboratorio',
@@ -293,7 +309,6 @@ export async function placeOrder(deps: Deps, account: Account, gb: Gb, input: Ch
         .values({ testingId: t.id, accountId: account.id, orderId: order.id, amountCents: t.feeCents })
         .onConflictDoNothing();
     }
-    await tx.delete(cartItems).where(and(eq(cartItems.accountId, account.id), eq(cartItems.gbId, gb.id)));
     return order;
   });
 }

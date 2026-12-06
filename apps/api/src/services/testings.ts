@@ -1,6 +1,6 @@
 import { accounts, gbs, orderItems, orders, testingEntries, testingReports, testings } from '@veweb/db';
 import { coveredTiers, drawWinner, missingForNextTier, BLOCK_HASH } from '@veweb/domain';
-import { and, asc, desc, eq, inArray, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, isNull, ne, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import type { Account, Deps } from '../context';
 import { ApiError } from '../lib/errors';
@@ -132,6 +132,7 @@ export async function joinTesting(
   if (amount <= 0) throw ApiError.badRequest('amount', 'Indica cuánto quieres aportar.');
 
   return deps.db.transaction(async (tx) => {
+    await releaseCancelledEntry(tx, testing.id, account.id);
     const [order] = await tx
       .insert(orders)
       .values({
@@ -169,6 +170,27 @@ export async function joinTesting(
   });
 }
 
+type Tx = Parameters<Parameters<Deps['db']['transaction']>[0]>[0];
+
+/**
+ * An entry whose order was cancelled no longer counts: it is removed so the
+ * person can join again (and pays the fee again).
+ */
+export async function releaseCancelledEntry(tx: Tx, testingId: string, accountId: string) {
+  await tx
+    .delete(testingEntries)
+    .where(
+      and(
+        eq(testingEntries.testingId, testingId),
+        eq(testingEntries.accountId, accountId),
+        inArray(
+          testingEntries.orderId,
+          tx.select({ id: orders.id }).from(orders).where(eq(orders.status, 'cancelled')),
+        ),
+      ),
+    );
+}
+
 /**
  * Mandatory testings of the products in a cart that the account is not in
  * yet: their fee goes into the order being placed.
@@ -187,9 +209,11 @@ export async function mandatoryTestingsFor(deps: Deps, account: Account, gbId: s
       ),
     );
   if (list.length === 0) return [];
+  // Entries of cancelled orders do not count: the fee is due again.
   const mine = await deps.db
     .select({ testingId: testingEntries.testingId })
     .from(testingEntries)
+    .innerJoin(orders, eq(orders.id, testingEntries.orderId))
     .where(
       and(
         inArray(
@@ -197,6 +221,7 @@ export async function mandatoryTestingsFor(deps: Deps, account: Account, gbId: s
           list.map((t) => t.id),
         ),
         eq(testingEntries.accountId, account.id),
+        ne(orders.status, 'cancelled'),
       ),
     );
   return list.filter((t) => !mine.some((m) => m.testingId === t.id));
@@ -276,7 +301,12 @@ export async function drawDonor(deps: Deps, testing: Testing, blockHash: string)
     winner: drawWinner(hash, candidates),
     at: deps.now().toISOString(),
   };
-  await deps.db.update(testings).set({ draw }).where(eq(testings.id, testing.id));
+  const saved = await deps.db
+    .update(testings)
+    .set({ draw })
+    .where(and(eq(testings.id, testing.id), isNull(testings.draw)))
+    .returning({ id: testings.id });
+  if (saved.length === 0) throw ApiError.conflict('drawn', 'Este sorteo ya se hizo.');
   return draw;
 }
 

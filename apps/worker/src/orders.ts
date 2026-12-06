@@ -33,7 +33,10 @@ async function newsTo(db: Database, accountIds: (string | null)[], template: 'ne
 
 /**
  * Cancels orders left unpaid past their GB's limit (with no payment waiting
- * for review) and puts their units back in stock.
+ * for review) and puts their units back in stock. The limit counts from the
+ * last thing that happened: the order, or a payment sent or rejected (someone
+ * whose payment was rejected gets the whole time again). Orders copied from
+ * the bot count from the copy.
  */
 export async function cancelUnpaidOrders(db: Database, now: Date): Promise<number> {
   const stale = await db
@@ -44,7 +47,14 @@ export async function cancelUnpaidOrders(db: Database, now: Date): Promise<numbe
       and(
         eq(orders.status, 'awaiting_payment'),
         eq(orders.paidCents, 0),
-        lt(orders.createdAt, sql`${now}::timestamptz - make_interval(hours => ${gbs.autoCancelHours})`),
+        lt(
+          sql`greatest(
+            ${orders.createdAt},
+            case when ${orders.legacy} then ${orders.reminderSentAt} end,
+            (select max(coalesce(${payments.decidedAt}, ${payments.createdAt})) from ${payments} where ${payments.orderId} = ${orders.id})
+          )`,
+          sql`${now}::timestamptz - make_interval(hours => ${gbs.autoCancelHours})`,
+        ),
       ),
     );
   let cancelled = 0;

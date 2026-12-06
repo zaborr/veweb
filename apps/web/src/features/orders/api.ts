@@ -94,7 +94,7 @@ export interface Payment {
   explorerUrl: string | null;
   reference: string | null;
   expectedCents: number;
-  check: 'pending' | 'ok' | 'short' | 'over' | 'failed' | 'used' | 'manual';
+  check: 'pending' | 'ok' | 'short' | 'over' | 'failed' | 'used' | 'manual' | 'old';
   receivedUnits: string | null;
   decision: 'accepted' | 'rejected' | null;
   acceptedCents: number | null;
@@ -121,6 +121,7 @@ export const CHECK_TEXT: Record<Payment['check'], { text: string; good: boolean 
   failed: { text: 'No se encuentra un envío válido a la wallet', good: false },
   used: { text: 'Ese hash ya pagó otro pedido', good: false },
   manual: { text: 'Pago manual: compruébalo tú', good: false },
+  old: { text: 'Ese envío es anterior al pedido: no puede ser su pago', good: false },
 };
 
 export const cartsQuery = queryOptions({

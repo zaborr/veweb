@@ -14,6 +14,12 @@ export interface PaymentCheckDeps {
 const BATCH = 20;
 /** Unconfirmed transactions are looked at again for a day, then left to an admin. */
 const GIVE_UP_MS = 24 * 60 * 60 * 1000;
+/**
+ * A transfer made before the order existed cannot be its payment: someone may
+ * be passing off an old transaction to the same wallet. An hour of margin for
+ * clocks and for people who pay while ordering.
+ */
+const BEFORE_ORDER_MARGIN_MS = 60 * 60 * 1000;
 
 /** The stablecoin that matches a GB's currency. */
 const tokenFor = (currency: string): Token | null =>
@@ -71,6 +77,14 @@ export async function checkDuePayments(deps: PaymentCheckDeps): Promise<number> 
       }
       if (result.state === 'failed') {
         await set({ check: 'failed', checkAttempts: payment.checkAttempts + 1 });
+        continue;
+      }
+      if (result.timestamp * 1000 < order.createdAt.getTime() - BEFORE_ORDER_MARGIN_MS) {
+        await set({
+          check: 'old',
+          receivedUnits: result.amount.toString(),
+          checkAttempts: payment.checkAttempts + 1,
+        });
         continue;
       }
       const expected = centsToUnits(payment.expectedCents);

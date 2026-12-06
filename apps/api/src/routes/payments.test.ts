@@ -148,4 +148,55 @@ describe.skipIf(!TEST_DATABASE_URL)('payments', () => {
       404,
     );
   });
+
+  it('counts a payment once, even when accepted twice at the same time', async () => {
+    const { admin, ana, manual, order } = await setup();
+    const id = await order();
+    const pay = await ana.call('POST', `/orders/${id}/payments`, { methodId: manual });
+    const paymentId = pay.body?.payment.id as string;
+    const [a, b] = await Promise.all([
+      admin.call('POST', `/staff/payments/${paymentId}/accept`, { amountCents: 2000 }),
+      admin.call('POST', `/staff/payments/${paymentId}/accept`, { amountCents: 2000 }),
+    ]);
+    expect([a.status, b.status].sort()).toEqual([204, 409]);
+    const view = (await ana.call('GET', `/orders/${id}`)).body?.order;
+    expect(view).toMatchObject({ paidCents: 2000, status: 'awaiting_payment' });
+  });
+
+  it('keeps an order under review while another payment waits, after rejecting one', async () => {
+    const { admin, gb, ana, manual, order } = await setup();
+    const id = await order();
+    const first = (await ana.call('POST', `/orders/${id}/payments`, { methodId: manual })).body?.payment.id;
+    await ana.call('POST', `/orders/${id}/payments`, { methodId: manual, reference: 'segundo' });
+    await admin.call('POST', `/staff/payments/${first}/reject`, { note: 'No lo encuentro' });
+    expect((await ana.call('GET', `/orders/${id}`)).body?.order.status).toBe('payment_review');
+    // The other one is still in the list to review.
+    expect((await admin.call('GET', `/staff/gbs/${gb.id}/payments`)).body?.payments).toHaveLength(1);
+  });
+
+  it('takes no payment for a cancelled order', async () => {
+    const { admin, gb, ana, manual, order } = await setup();
+    const id = await order();
+    const paymentId = (await ana.call('POST', `/orders/${id}/payments`, { methodId: manual })).body?.payment
+      .id;
+    await admin.call('POST', `/staff/payments/${paymentId}/reject`, { note: 'No llegó nada' });
+    await ana.call('POST', `/orders/${id}/cancel`, {});
+    const late = (await ana.call('POST', `/orders/${id}/payments`, { methodId: manual })).status;
+    expect(late).toBe(409);
+    expect((await admin.call('GET', `/staff/gbs/${gb.id}/orders/${id}`)).body?.order.status).toBe(
+      'cancelled',
+    );
+  });
+
+  it('makes one order from a cart, even when the button is pressed twice', async () => {
+    const { ana } = await setup();
+    const variant = (await ana.call('GET', '/gbs/diciembre/catalog')).body?.products[0].variants[0].id;
+    await ana.call('PUT', `/gbs/diciembre/cart/${variant}`, { quantity: 1 });
+    const [a, b] = await Promise.all([
+      ana.call('POST', '/gbs/diciembre/orders', {}),
+      ana.call('POST', '/gbs/diciembre/orders', {}),
+    ]);
+    expect([a.status, b.status].filter((s) => s === 201)).toHaveLength(1);
+    expect((await ana.call('GET', '/orders')).body?.orders).toHaveLength(1);
+  });
 });
