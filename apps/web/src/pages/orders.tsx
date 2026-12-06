@@ -757,7 +757,9 @@ export function OrderPage() {
           <span>{money(o.totalCents, o.currency)}</span>
         </div>
         {o.paidCents > 0 && o.paidCents < o.totalCents && (
-          <p className="m-0 text-sm text-ink-muted">{t('Pagado hasta ahora:')}  {money(o.paidCents, o.currency)}</p>
+          <p className="m-0 text-sm text-ink-muted">
+            {t('Pagado hasta ahora:')} {money(o.paidCents, o.currency)}
+          </p>
         )}
       </Card>
       {o.status === 'awaiting_payment' && (

@@ -22,9 +22,9 @@ export function SignInPage() {
       lead={t('Entra con tu correo y tu contraseña.')}
       footer={
         <>
-          {t('¿No tienes cuenta?')} {' '}
+          {t('¿No tienes cuenta?')}{' '}
           <Link to="/alta" className={linkClass}>
-            {t('Crear cuenta')} 
+            {t('Crear cuenta')}
           </Link>
         </>
       }
@@ -67,9 +67,9 @@ export function SignUpPage() {
       lead={t('Solo necesitas un correo y una contraseña.')}
       footer={
         <>
-          {t('¿Ya tienes cuenta?')} {' '}
+          {t('¿Ya tienes cuenta?')}{' '}
           <Link to="/entrar" className={linkClass}>
-            {t('Entrar')} 
+            {t('Entrar')}
           </Link>
         </>
       }
@@ -155,7 +155,7 @@ export function ForgotPasswordPage() {
       lead={t('Te enviaremos un enlace para elegir una contraseña nueva.')}
       footer={
         <Link to="/entrar" className={linkClass}>
-          {t('Volver a entrar')} 
+          {t('Volver a entrar')}
         </Link>
       }
     >
@@ -352,7 +352,7 @@ export function TotpSetupPage() {
             <img src={qr} alt={t('Código QR para la app')} width={220} height={220} className="self-center" />
           )}
           <p className="m-0 text-sm text-ink-muted">
-            {t('¿No puedes escanear? Escribe esta clave en la app:')} {' '}
+            {t('¿No puedes escanear? Escribe esta clave en la app:')}{' '}
             <code className="break-all rounded bg-page px-1.5 py-0.5 text-ink">{setup.data.secret}</code>
           </p>
         </Card>

@@ -79,7 +79,7 @@ function JoinForm({ slug, testing, currency }: { slug: string; testing: Customer
   return (
     <div className="flex flex-col gap-3">
       <p className="m-0 text-[15px]">
-        {t('Tu parte:')}  <strong>{money(testing.feeCents, currency)}</strong>
+        {t('Tu parte:')} <strong>{money(testing.feeCents, currency)}</strong>
         {t('. Si quieres, puedes aportar algo más para que se hagan más análisis.')}
       </p>
       <Field
@@ -141,7 +141,9 @@ export function TestingsPage() {
                   : t('Informe listo')}
             </Badge>
           </div>
-          <span className="text-sm text-ink-muted">{t('Laboratorio:')}  {testing.labName}</span>
+          <span className="text-sm text-ink-muted">
+            {t('Laboratorio:')} {testing.labName}
+          </span>
           {testing.description && (
             <p className="m-0 whitespace-pre-line text-[15px]">{testing.description}</p>
           )}
@@ -310,7 +312,7 @@ function NewTestingForm({ gbId, onDone }: { gbId: string; onDone: () => void }) 
           onChange={(e) => setForm({ ...form, fee: e.target.value })}
         />
         <label className="flex flex-col gap-1.5 text-[15px] font-semibold">
-          {t('¿Quién paga la cuota?')} 
+          {t('¿Quién paga la cuota?')}
           <select
             className={select}
             value={form.feeMode}

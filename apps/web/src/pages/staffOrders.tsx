@@ -176,13 +176,17 @@ function PaymentReview({
       >
         <strong>{check.text}</strong>
         <span>
-          {t('Esperado:')}  {money(payment.expectedCents, currency)}
+          {t('Esperado:')} {money(payment.expectedCents, currency)}
           {payment.receivedUnits
             ? ` ${t('· llegan {a}', { a: (Number(payment.receivedUnits) / 1e6).toFixed(2).replace('.', ',') })}`
             : ''}
           {payment.chain ? ` · ${payment.chain}` : ''}
         </span>
-        {payment.reference && <span>{t('Referencia del cliente:')}  {payment.reference}</span>}
+        {payment.reference && (
+          <span>
+            {t('Referencia del cliente:')} {payment.reference}
+          </span>
+        )}
         {payment.explorerUrl && (
           <a href={payment.explorerUrl} target="_blank" rel="noreferrer" className="font-semibold">
             {t('Ver la operación en el explorador')}

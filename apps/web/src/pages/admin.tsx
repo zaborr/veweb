@@ -112,7 +112,7 @@ export function AdminPage() {
       <Card>
         <h2 className="m-0 text-lg">{t('Registro de cuentas')}</h2>
         <p className="m-0 text-[15px]">
-          {t('Ahora mismo:')} {' '}
+          {t('Ahora mismo:')}{' '}
           <strong>
             {mode === 'open' ? t('abierto, cualquiera puede crear su cuenta') : t('solo con invitación')}
           </strong>

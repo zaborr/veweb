@@ -184,7 +184,9 @@ export function ServerPage() {
           <Card>
             <h2 className="m-0 text-lg">{t('El servidor')}</h2>
             <p className="m-0 text-[15px]">
-              {t('Para ver aquí el servidor y manejarlo desde la web, hay que instalar una vez sus scripts en él:')} 
+              {t(
+                'Para ver aquí el servidor y manejarlo desde la web, hay que instalar una vez sus scripts en él:',
+              )}
             </p>
             <code className="rounded-[8px] bg-page p-2 text-sm">{t('sudo ./deploy/host/install.sh')}</code>
           </Card>
