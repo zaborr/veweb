@@ -16,6 +16,7 @@ import {
 } from '../features/testings/api';
 import { errorMessage } from '../lib/api';
 import { day, money } from '../lib/format';
+import { t } from '../i18n';
 
 function TierProgress({
   tiers,
@@ -33,9 +34,9 @@ function TierProgress({
   return (
     <div className="flex flex-col gap-2">
       <div className="flex justify-between text-[15px]">
-        <span className="text-ink-muted">En el bote</span>
+        <span className="text-ink-muted">{t('En el bote')}</span>
         <strong>
-          {money(potCents, currency)} de {money(total, currency)}
+          {t('{a} de {b}', { a: money(potCents, currency), b: money(total, currency) })}
         </strong>
       </div>
       <div
@@ -44,7 +45,7 @@ function TierProgress({
         aria-valuenow={pct}
         aria-valuemin={0}
         aria-valuemax={100}
-        aria-label="Bote reunido"
+        aria-label={t('Bote reunido')}
       >
         <div className="h-2.5 rounded-full bg-action" style={{ width: `${pct}%` }} />
       </div>
@@ -80,11 +81,10 @@ function JoinForm({ slug, testing, currency }: { slug: string; testing: Customer
   return (
     <div className="flex flex-col gap-3">
       <p className="m-0 text-[15px]">
-        Tu parte: <strong>{money(testing.feeCents, currency)}</strong>. Si quieres, puedes aportar algo más
-        para que se hagan más análisis.
+        Tu parte: <strong>{money(testing.feeCents, currency)}</strong>{t('. Si quieres, puedes aportar algo más para que se hagan más análisis.')}
       </p>
       <Field
-        label="Aportación extra (opcional)"
+        label={t('Aportación extra (opcional)')}
         inputMode="decimal"
         placeholder="0,00"
         value={extra}
@@ -97,11 +97,11 @@ function JoinForm({ slug, testing, currency }: { slug: string; testing: Customer
           checked={volunteer}
           onChange={(e) => setVolunteer(e.target.checked)}
         />
-        Puedo donar una unidad para el laboratorio si me toca en el sorteo.
+        {t('Puedo donar una unidad para el laboratorio si me toca en el sorteo.')}
       </label>
       {join.isError && <Notice tone="danger">{errorMessage(join.error)}</Notice>}
       <Button busy={join.isPending} onClick={() => join.mutate()}>
-        Apuntarme y pagar
+        {t('Apuntarme y pagar')}
       </Button>
     </div>
   );
@@ -117,14 +117,13 @@ export function TestingsPage() {
       <Link to="/gb/$slug" params={{ slug }} className="text-[15px] font-semibold text-action">
         ← {gb.data?.name ?? 'Volver'}
       </Link>
-      <h1 className="m-0 text-[26px] tracking-tight">Testings de laboratorio</h1>
+      <h1 className="m-0 text-[26px] tracking-tight">{t('Testings de laboratorio')}</h1>
       <p className="m-0 text-ink-muted">
-        Entre todos pagamos análisis de un laboratorio independiente. Cada análisis se hace cuando el bote
-        llega a su precio.
+        {t('Entre todos pagamos análisis de un laboratorio independiente. Cada análisis se hace cuando el bote llega a su precio.')}
       </p>
       {testings.data?.length === 0 && (
         <Card>
-          <p className="m-0">Este GB no tiene testings.</p>
+          <p className="m-0">{t('Este GB no tiene testings.')}</p>
         </Card>
       )}
       {testings.data?.map((testing) => (
@@ -140,36 +139,35 @@ export function TestingsPage() {
           <TierProgress tiers={testing.tiers} covered={testing.covered} potCents={testing.potCents} currency={currency} />
           {testing.missingCents > 0 && (
             <span className="text-sm text-ink-muted">
-              Faltan {money(testing.missingCents, currency)} para el siguiente análisis.
+              {t('Faltan {a} para el siguiente análisis.', { a: money(testing.missingCents, currency) })}
             </span>
           )}
           {testing.mine?.drawn && (
-            <Notice tone="warn" title="Te ha tocado donar una unidad">
-              El organizador te escribirá para explicarte cómo enviarla.
+            <Notice tone="warn" title={t('Te ha tocado donar una unidad')}>
+              {t('El organizador te escribirá para explicarte cómo enviarla.')}
             </Notice>
           )}
           {testing.mine && !testing.mine.paid && (
-            <Notice tone="warn" title="Te falta pagar tu parte">
+            <Notice tone="warn" title={t('Te falta pagar tu parte')}>
               <Link
                 to="/pedidos/$id/pagar"
                 params={{ id: testing.mine.orderId }}
                 className="font-semibold text-warn-ink underline"
               >
-                Pagar ahora
+                {t('Pagar ahora')}
               </Link>
             </Notice>
           )}
-          {testing.mine?.paid && <Notice tone="ok">Estás dentro. Te avisaremos cuando llegue el informe.</Notice>}
+          {testing.mine?.paid && <Notice tone="ok">{t('Estás dentro. Te avisaremos cuando llegue el informe.')}</Notice>}
           {!testing.mine && testing.status === 'open' && <JoinForm slug={slug} testing={testing} currency={currency} />}
           {testing.draw && (
             <span className="text-sm text-ink-muted">
-              Sorteo hecho con el bloque <code className="break-all">{testing.draw.blockHash}</code> entre{' '}
-              {testing.draw.candidates} voluntarios.
+              {t('Sorteo hecho con el bloque')}{' '}<code className="break-all">{testing.draw.blockHash}</code>{' '}{t('entre {candidates} voluntarios.', { candidates: testing.draw.candidates })}
             </span>
           )}
           {testing.reports.map((r) => (
             <a key={r.id} href={`/api/reports/${r.fileId}`} className={buttonClass('primary')}>
-              Descargar el informe ({day(r.createdAt)})
+              {t('Descargar el informe ({a})', { a: day(r.createdAt) })}
             </a>
           ))}
         </Card>
@@ -197,10 +195,10 @@ export function InboxPage() {
   }, [unread, markRead]);
   return (
     <>
-      <h1 className="m-0 text-[26px] tracking-tight">Mensajes</h1>
+      <h1 className="m-0 text-[26px] tracking-tight">{t('Mensajes')}</h1>
       {inbox.data?.messages.length === 0 && (
         <Card>
-          <p className="m-0">No tienes mensajes.</p>
+          <p className="m-0">{t('No tienes mensajes.')}</p>
         </Card>
       )}
       {inbox.data?.messages.map((m) => (
@@ -213,7 +211,7 @@ export function InboxPage() {
           {/* Only our own pages: a message never opens another site. */}
           {m.link?.startsWith('/') && !m.link.startsWith('//') && (
             <a href={m.link} className="self-start font-semibold text-action">
-              Ver
+              {t('Ver')}
             </a>
           )}
         </Card>
@@ -253,31 +251,31 @@ function NewTestingForm({ gbId, onDone }: { gbId: string; onDone: () => void }) 
   const select = 'min-h-12 rounded-[var(--radius-control)] border border-[#9ca3af] bg-surface px-3 text-base';
   return (
     <Card>
-      <h2 className="m-0 text-lg">Nuevo testing</h2>
+      <h2 className="m-0 text-lg">{t('Nuevo testing')}</h2>
       <Field
-        label="Título"
-        placeholder="Testing de Producto A"
+        label={t('Título')}
+        placeholder={t('Testing de Producto A')}
         value={form.title}
         onChange={(e) => setForm({ ...form, title: e.target.value })}
       />
       <Field
-        label="Laboratorio"
+        label={t('Laboratorio')}
         value={form.labName}
         onChange={(e) => setForm({ ...form, labName: e.target.value })}
       />
       <Field
-        label="Explicación para los clientes (opcional)"
+        label={t('Explicación para los clientes (opcional)')}
         value={form.description}
         onChange={(e) => setForm({ ...form, description: e.target.value })}
       />
       <label className="flex flex-col gap-1.5 text-[15px] font-semibold">
-        Producto
+        {t('Producto')}
         <select
           className={select}
           value={form.productId}
           onChange={(e) => setForm({ ...form, productId: e.target.value })}
         >
-          <option value="">Ninguno en concreto</option>
+          <option value="">{t('Ninguno en concreto')}</option>
           {catalog.data?.products.map((p) => (
             <option key={p.id} value={p.id}>
               {p.name}
@@ -287,7 +285,7 @@ function NewTestingForm({ gbId, onDone }: { gbId: string; onDone: () => void }) 
       </label>
       <div className="grid gap-3 md:grid-cols-2">
         <Field
-          label="Cuota por persona"
+          label={t('Cuota por persona')}
           inputMode="decimal"
           value={form.fee}
           onChange={(e) => setForm({ ...form, fee: e.target.value })}
@@ -299,28 +297,28 @@ function NewTestingForm({ gbId, onDone }: { gbId: string; onDone: () => void }) 
             value={form.feeMode}
             onChange={(e) => setForm({ ...form, feeMode: e.target.value as 'optional' | 'mandatory' })}
           >
-            <option value="optional">Quien quiera apuntarse</option>
-            <option value="mandatory">Todos los que compren el producto</option>
+            <option value="optional">{t('Quien quiera apuntarse')}</option>
+            <option value="mandatory">{t('Todos los que compren el producto')}</option>
           </select>
         </label>
       </div>
-      <span className="text-[15px] font-semibold">Análisis, en orden, con su precio</span>
+      <span className="text-[15px] font-semibold">{t('Análisis, en orden, con su precio')}</span>
       {tiers.map((tier, i) => (
         <div key={i} className="grid grid-cols-[2fr_1fr_auto] items-end gap-2">
           <Field
-            label="Análisis"
+            label={t('Análisis')}
             value={tier.name}
             onChange={(e) => setTiers(tiers.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))}
           />
           <Field
-            label="Precio"
+            label={t('Precio')}
             inputMode="decimal"
             value={tier.cost}
             onChange={(e) => setTiers(tiers.map((x, j) => (j === i ? { ...x, cost: e.target.value } : x)))}
           />
           <Button
             tone="danger"
-            aria-label="Quitar el análisis"
+            aria-label={t('Quitar el análisis')}
             disabled={tiers.length === 1}
             onClick={() => setTiers(tiers.filter((_, j) => j !== i))}
           >
@@ -333,11 +331,11 @@ function NewTestingForm({ gbId, onDone }: { gbId: string; onDone: () => void }) 
         className="min-h-11 self-start text-[15px] font-semibold text-action"
         onClick={() => setTiers([...tiers, { name: '', cost: '' }])}
       >
-        + Añadir análisis
+        {t('+ Añadir análisis')}
       </button>
       {create.isError && <Notice tone="danger">{errorMessage(create.error)}</Notice>}
       <Button busy={create.isPending} className="self-start" onClick={() => create.mutate()}>
-        Crear testing
+        {t('Crear testing')}
       </Button>
     </Card>
   );
@@ -367,13 +365,12 @@ function StaffTestingCard({ gbId, testing, currency }: { gbId: string; testing: 
         </Badge>
       </div>
       <span className="text-sm text-ink-muted">
-        {testing.labName} · cuota {money(testing.feeCents, currency)} ·{' '}
-        {testing.feeMode === 'mandatory' ? 'obligatoria con el producto' : 'voluntaria'}
+        {t('{labName} · cuota {b} · {c}', { labName: testing.labName, b: money(testing.feeCents, currency), c: testing.feeMode === 'mandatory' ? 'obligatoria con el producto' : 'voluntaria' })}
       </span>
       <TierProgress tiers={testing.tiers} covered={testing.covered} potCents={testing.potCents} currency={currency} />
       <details>
         <summary className="min-h-11 cursor-pointer font-semibold">
-          Participantes: {paid.length} pagados de {testing.entries.length}
+          {t('Participantes: {a} pagados de {b}', { a: paid.length, b: testing.entries.length })}
         </summary>
         <ul className="m-0 flex list-none flex-col gap-1 p-0 text-[15px]">
           {testing.entries.map((e) => (
@@ -389,32 +386,32 @@ function StaffTestingCard({ gbId, testing, currency }: { gbId: string; testing: 
       <div className="flex flex-wrap gap-2">
         {testing.status === 'open' && (
           <Button tone="secondary" onClick={() => status.mutate('closed')}>
-            Cerrar el testing
+            {t('Cerrar el testing')}
           </Button>
         )}
         {testing.status === 'closed' && (
           <Button tone="secondary" onClick={() => status.mutate('open')}>
-            Reabrir
+            {t('Reabrir')}
           </Button>
         )}
       </div>
       {!testing.draw ? (
         <div className="flex flex-col gap-2">
           <Field
-            label="Sorteo del donante: hash de un bloque de Bitcoin"
-            help="Elige un bloque futuro y anúncialo antes; cuando salga, pega aquí su hash."
+            label={t('Sorteo del donante: hash de un bloque de Bitcoin')}
+            help={t('Elige un bloque futuro y anúncialo antes; cuando salga, pega aquí su hash.')}
             value={block}
             onChange={(e) => setBlock(e.target.value)}
           />
           {draw.isError && <Notice tone="danger">{errorMessage(draw.error)}</Notice>}
           <Button tone="secondary" busy={draw.isPending} className="self-start" onClick={() => draw.mutate()}>
-            Hacer el sorteo
+            {t('Hacer el sorteo')}
           </Button>
         </div>
       ) : (
-        <Notice tone="ok" title="Sorteo hecho">
-          Le toca donar a {winner?.email ?? 'un participante'} (pedido #{winner?.orderNumber}). Bloque{' '}
-          <code className="break-all">{testing.draw.blockHash}</code>, {testing.draw.candidates.length} voluntarios.
+        <Notice tone="ok" title={t('Sorteo hecho')}>
+          {t('Le toca donar a {a} (pedido #{orderNumber}). Bloque', { a: winner?.email ?? 'un participante', orderNumber: winner?.orderNumber })} 
+          <code className="break-all">{testing.draw.blockHash}</code>{t(', {a} voluntarios.', { a: testing.draw.candidates.length })}
         </Notice>
       )}
       <label className={`${buttonClass('secondary')} cursor-pointer self-start`}>
@@ -433,7 +430,7 @@ function StaffTestingCard({ gbId, testing, currency }: { gbId: string; testing: 
           href={`/api/staff/gbs/${gbId}/reports/${r.fileId}`}
           className="text-[15px] font-semibold text-action"
         >
-          Informe del {day(r.createdAt)}
+          {t('Informe del {a}', { a: day(r.createdAt) })}
         </a>
       ))}
     </Card>
@@ -461,7 +458,7 @@ export function StaffTestingsPage() {
         />
       ) : (
         <Button className="self-start" onClick={() => setCreating(true)}>
-          + Nuevo testing
+          {t('+ Nuevo testing')}
         </Button>
       )}
       <div className="grid gap-4 lg:grid-cols-2">
@@ -488,19 +485,18 @@ export function StaffBroadcastPage() {
       <h1 className="m-0 text-[28px] tracking-tight">{gb.data?.name ?? 'GB'}</h1>
       <GbTabs id={id} />
       <Card>
-        <h2 className="m-0 text-lg">Escribir a los compradores</h2>
+        <h2 className="m-0 text-lg">{t('Escribir a los compradores')}</h2>
         <p className="m-0 text-sm text-ink-muted">
-          Les llega al buzón de la web. A quien tenga los avisos activados le llega además un correo que solo
-          dice que hay una novedad.
+          {t('Les llega al buzón de la web. A quien tenga los avisos activados le llega además un correo que solo dice que hay una novedad.')}
         </p>
         <Field
-          label="Título"
+          label={t('Título')}
           value={form.title}
           onChange={(e) => setForm({ ...form, title: e.target.value })}
         />
         <div className="flex flex-col gap-1.5">
           <label htmlFor="body" className="text-[15px] font-semibold">
-            Mensaje
+            {t('Mensaje')}
           </label>
           <textarea
             id="body"
@@ -519,7 +515,7 @@ export function StaffBroadcastPage() {
               checked={form.audience === 'buyers'}
               onChange={() => setForm({ ...form, audience: 'buyers' })}
             />
-            A todos los que tienen un pedido
+            {t('A todos los que tienen un pedido')}
           </label>
           <label className="flex min-h-11 items-center gap-3">
             <input
@@ -528,13 +524,13 @@ export function StaffBroadcastPage() {
               checked={form.audience === 'paid'}
               onChange={() => setForm({ ...form, audience: 'paid' })}
             />
-            Solo a quienes ya han pagado
+            {t('Solo a quienes ya han pagado')}
           </label>
         </fieldset>
         {send.isError && <Notice tone="danger">{errorMessage(send.error)}</Notice>}
-        {send.isSuccess && <Notice tone="ok">Enviado a {send.data.broadcast.recipients} personas.</Notice>}
+        {send.isSuccess && <Notice tone="ok">{t('Enviado a {recipients} personas.', { recipients: send.data.broadcast.recipients })}</Notice>}
         <Button busy={send.isPending} className="self-start" onClick={() => send.mutate()}>
-          Enviar
+          {t('Enviar')}
         </Button>
       </Card>
     </>

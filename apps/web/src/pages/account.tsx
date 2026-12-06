@@ -6,6 +6,7 @@ import { useSubmit } from '../features/auth/forms';
 import { api, errorMessage } from '../lib/api';
 import { addressesQuery, ordersApi, type Address } from '../features/orders/api';
 import { AddressForm } from './orders';
+import { t } from '../i18n';
 
 /** Mi cuenta: the saved addresses, to add, change and remove. */
 export function AddressesCard() {
@@ -16,12 +17,11 @@ export function AddressesCard() {
   const remove = useMutation({ mutationFn: ordersApi.deleteAddress, onSuccess: refresh });
   return (
     <Card>
-      <h2 className="m-0 text-[17px]">Mis direcciones</h2>
+      <h2 className="m-0 text-[17px]">{t('Mis direcciones')}</h2>
       <p className="m-0 text-sm text-ink-muted">
-        Se guardan cifradas. Al hacer un pedido eliges una; la del pedido se borra un tiempo después de
-        enviarlo.
+        {t('Se guardan cifradas. Al hacer un pedido eliges una; la del pedido se borra un tiempo después de enviarlo.')}
       </p>
-      {list.data?.length === 0 && !editing && <p className="m-0">Todavía no tienes ninguna.</p>}
+      {list.data?.length === 0 && !editing && <p className="m-0">{t('Todavía no tienes ninguna.')}</p>}
       {list.data?.map((a) =>
         editing !== 'new' && editing?.id === a.id ? (
           <AddressForm
@@ -50,7 +50,7 @@ export function AddressesCard() {
             </div>
             <div className="flex gap-2">
               <Button tone="secondary" onClick={() => setEditing(a)}>
-                Cambiar
+                {t('Cambiar')}
               </Button>
               <Button
                 tone="danger"
@@ -60,7 +60,7 @@ export function AddressesCard() {
                     remove.mutate(a.id);
                 }}
               >
-                Borrar
+                {t('Borrar')}
               </Button>
             </div>
           </div>
@@ -77,7 +77,7 @@ export function AddressesCard() {
         />
       ) : (
         <Button tone="secondary" className="self-start" onClick={() => setEditing('new')}>
-          + Añadir una dirección
+          {t('+ Añadir una dirección')}
         </Button>
       )}
     </Card>
@@ -111,17 +111,17 @@ export function SecurityCard({ isRoot }: { isRoot: boolean }) {
   });
   return (
     <Card>
-      <h2 className="m-0 text-[17px]">Contraseña y sesiones</h2>
+      <h2 className="m-0 text-[17px]">{t('Contraseña y sesiones')}</h2>
       {!isRoot && (
         <form className="flex flex-col gap-3" onSubmit={submit} noValidate>
           {errors.message && !errors.fields.current && !errors.fields.password && (
             <Notice tone="danger">{errors.message}</Notice>
           )}
           {done && (
-            <Notice tone="ok">Contraseña cambiada. Se ha cerrado la sesión en los demás aparatos.</Notice>
+            <Notice tone="ok">{t('Contraseña cambiada. Se ha cerrado la sesión en los demás aparatos.')}</Notice>
           )}
           <Field
-            label="Contraseña actual"
+            label={t('Contraseña actual')}
             type="password"
             autoComplete="current-password"
             value={current}
@@ -129,21 +129,21 @@ export function SecurityCard({ isRoot }: { isRoot: boolean }) {
             error={errors.fields.current}
           />
           <Field
-            label="Contraseña nueva"
+            label={t('Contraseña nueva')}
             type="password"
             autoComplete="new-password"
-            help="Al menos 10 caracteres. Mejor tres o cuatro palabras que te acuerdes."
+            help={t('Al menos 10 caracteres. Mejor tres o cuatro palabras que te acuerdes.')}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             error={errors.fields.password}
           />
           <Button type="submit" tone="secondary" busy={busy} className="self-start">
-            Cambiar la contraseña
+            {t('Cambiar la contraseña')}
           </Button>
         </form>
       )}
       <p className="m-0 text-sm text-ink-muted">
-        ¿Has entrado en un ordenador que no es tuyo, o has perdido el móvil? Cierra la sesión en todas partes.
+        {t('¿Has entrado en un ordenador que no es tuyo, o has perdido el móvil? Cierra la sesión en todas partes.')}
       </p>
       <Button
         tone="secondary"
@@ -151,7 +151,7 @@ export function SecurityCard({ isRoot }: { isRoot: boolean }) {
         className="self-start"
         onClick={() => everywhere.mutate()}
       >
-        Cerrar sesión en todos los aparatos
+        {t('Cerrar sesión en todos los aparatos')}
       </Button>
     </Card>
   );

@@ -5,6 +5,7 @@ import { meQuery } from '../features/auth/session';
 import { invitationsApi, invitationsQuery, type Invitation } from '../features/invitations/api';
 import { ApiError, errorMessage } from '../lib/api';
 import { day } from '../lib/format';
+import { t } from '../i18n';
 
 const STATE: Record<Invitation['state'], { text: string; tone: 'ok' | 'neutral' | 'warn' }> = {
   active: { text: 'Se puede usar', tone: 'ok' },
@@ -17,8 +18,8 @@ const STATE: Record<Invitation['state'], { text: string; tone: 'ok' | 'neutral' 
 function NewLink({ link, onClose }: { link: string; onClose: () => void }) {
   const [copied, setCopied] = useState(false);
   return (
-    <Notice tone="ok" title="Enlace listo">
-      <span>Cópialo y envíaselo. Por seguridad no se puede volver a ver: si lo pierdes, crea otro.</span>
+    <Notice tone="ok" title={t('Enlace listo')}>
+      <span>{t('Cópialo y envíaselo. Por seguridad no se puede volver a ver: si lo pierdes, crea otro.')}</span>
       <code className="break-all rounded-[8px] bg-surface p-2 text-[14px]">{link}</code>
       <div className="flex flex-wrap gap-2">
         <Button
@@ -29,7 +30,7 @@ function NewLink({ link, onClose }: { link: string; onClose: () => void }) {
           {copied ? 'Copiado' : 'Copiar el enlace'}
         </Button>
         <Button tone="secondary" onClick={onClose}>
-          Hecho
+          {t('Hecho')}
         </Button>
       </div>
     </Notice>
@@ -62,7 +63,7 @@ function NewInvitation({ onLink }: { onLink: (link: string) => void }) {
   const fields = create.error instanceof ApiError ? create.error.fields : {};
   return (
     <Card>
-      <h2 className="m-0 text-lg">Invitar</h2>
+      <h2 className="m-0 text-lg">{t('Invitar')}</h2>
       <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
         <legend className="mb-1 text-[15px] font-semibold">¿Para quién?</legend>
         <label className="flex min-h-11 items-center gap-3">
@@ -72,7 +73,7 @@ function NewInvitation({ onLink }: { onLink: (link: string) => void }) {
             checked={kind === 'personal'}
             onChange={() => setKind('personal')}
           />
-          Una persona (el enlace vale una vez)
+          {t('Una persona (el enlace vale una vez)')}
         </label>
         <label className="flex min-h-11 items-center gap-3">
           <input
@@ -81,13 +82,13 @@ function NewInvitation({ onLink }: { onLink: (link: string) => void }) {
             checked={kind === 'group'}
             onChange={() => setKind('group')}
           />
-          Un grupo (el mismo enlace para varias personas)
+          {t('Un grupo (el mismo enlace para varias personas)')}
         </label>
       </fieldset>
       {kind === 'personal' ? (
         <Field
-          label="Su correo (opcional)"
-          help="Si lo pones, solo podrá crear la cuenta con ese correo."
+          label={t('Su correo (opcional)')}
+          help={t('Si lo pones, solo podrá crear la cuenta con ese correo.')}
           type="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
@@ -95,7 +96,7 @@ function NewInvitation({ onLink }: { onLink: (link: string) => void }) {
         />
       ) : (
         <Field
-          label="¿Cuántas personas, como mucho?"
+          label={t('¿Cuántas personas, como mucho?')}
           inputMode="numeric"
           value={people}
           onChange={(e) => setPeople(e.target.value.replace(/\D/g, ''))}
@@ -103,21 +104,21 @@ function NewInvitation({ onLink }: { onLink: (link: string) => void }) {
         />
       )}
       <Field
-        label="Días que vale el enlace"
+        label={t('Días que vale el enlace')}
         inputMode="numeric"
         value={days}
         onChange={(e) => setDays(e.target.value.replace(/\D/g, ''))}
         error={fields.expiresInDays}
       />
       <Field
-        label="Nota para ti (opcional)"
-        help="Para recordar a quién se lo diste. Solo la ve la administración."
+        label={t('Nota para ti (opcional)')}
+        help={t('Para recordar a quién se lo diste. Solo la ve la administración.')}
         value={note}
         onChange={(e) => setNote(e.target.value)}
       />
       {create.isError && <Notice tone="danger">{errorMessage(create.error)}</Notice>}
       <Button busy={create.isPending} className="self-start" onClick={() => create.mutate()}>
-        Crear el enlace
+        {t('Crear el enlace')}
       </Button>
     </Card>
   );
@@ -142,15 +143,13 @@ function ClaimBotAccount({ onLink }: { onLink: (link: string) => void }) {
   });
   return (
     <Card>
-      <h2 className="m-0 text-lg">Cuentas del bot sin reclamar</h2>
+      <h2 className="m-0 text-lg">{t('Cuentas del bot sin reclamar')}</h2>
       <p className="m-0 text-[15px] text-ink-muted">
-        Quien tenía usuario web en el bot puede entrar con él y su contraseña. Para el resto, busca su
-        @usuario de Telegram (o tg: y su número) y envíale su enlace: al abrirlo crea su contraseña y se queda
-        con sus pedidos.
+        {t('Quien tenía usuario web en el bot puede entrar con él y su contraseña. Para el resto, busca su @usuario de Telegram (o tg: y su número) y envíale su enlace: al abrirlo crea su contraseña y se queda con sus pedidos.')}
       </p>
-      <Field label="Buscar" placeholder="@usuario" value={q} onChange={(e) => setQ(e.target.value)} />
+      <Field label={t('Buscar')} placeholder={t('@usuario')} value={q} onChange={(e) => setQ(e.target.value)} />
       {search.data?.accounts.length === 0 && (
-        <span className="text-[15px] text-ink-muted">Nadie con ese nombre.</span>
+        <span className="text-[15px] text-ink-muted">{t('Nadie con ese nombre.')}</span>
       )}
       <ul className="m-0 flex list-none flex-col gap-2 p-0">
         {search.data?.accounts.map((a) => (
@@ -171,7 +170,7 @@ function ClaimBotAccount({ onLink }: { onLink: (link: string) => void }) {
               busy={hand.isPending && hand.variables === a.id}
               onClick={() => hand.mutate(a.id)}
             >
-              Crear su enlace
+              {t('Crear su enlace')}
             </Button>
           </li>
         ))}
@@ -192,9 +191,9 @@ export function InvitationsPage() {
   });
   return (
     <>
-      <h1 className="m-0 text-[28px] tracking-tight">Invitaciones</h1>
+      <h1 className="m-0 text-[28px] tracking-tight">{t('Invitaciones')}</h1>
       <p className="m-0 text-ink-muted">
-        Cuando el registro es solo con invitación, la gente crea su cuenta con un enlace de aquí.
+        {t('Cuando el registro es solo con invitación, la gente crea su cuenta con un enlace de aquí.')}
       </p>
       {link && <NewLink link={link} onClose={() => setLink(null)} />}
       <div className="grid gap-4 lg:grid-cols-2">
@@ -202,9 +201,9 @@ export function InvitationsPage() {
         {me.data?.account?.isSuperadmin && <ClaimBotAccount onLink={setLink} />}
       </div>
       <Card>
-        <h2 className="m-0 text-lg">Enlaces creados</h2>
+        <h2 className="m-0 text-lg">{t('Enlaces creados')}</h2>
         {list.data?.invitations.length === 0 && (
-          <span className="text-[15px] text-ink-muted">Todavía ninguno.</span>
+          <span className="text-[15px] text-ink-muted">{t('Todavía ninguno.')}</span>
         )}
         <ul className="m-0 flex list-none flex-col p-0">
           {list.data?.invitations.map((i) => (
@@ -224,14 +223,12 @@ export function InvitationsPage() {
                   <Badge tone={STATE[i.state].tone}>{STATE[i.state].text}</Badge>
                 </span>
                 <span className="text-sm text-ink-muted">
-                  Creada el {day(i.createdAt)}
-                  {i.expiresAt ? ` · vale hasta el ${day(i.expiresAt)}` : ''}
-                  {i.note ? ` · ${i.note}` : ''}
+                  {t('Creada el {a} {b} {c}', { a: day(i.createdAt), b: i.expiresAt ? ` · vale hasta el ${day(i.expiresAt)}` : '', c: i.note ? ` · ${i.note}` : '' })}
                 </span>
               </span>
               {i.state === 'active' && (
                 <Button tone="secondary" onClick={() => revoke.mutate(i.id)}>
-                  Anular
+                  {t('Anular')}
                 </Button>
               )}
             </li>

@@ -3,6 +3,7 @@ import { Link } from '@tanstack/react-router';
 import { meQuery } from '../features/auth/session';
 import { inboxQuery, siteQuery } from '../features/testings/api';
 import type { ReactNode } from 'react';
+import { t } from '../i18n';
 
 const icon = {
   home: <path d="M3 11l9-8 9 8M5 10v10h14V10" />,
@@ -69,9 +70,9 @@ export function CustomerShell({ children }: { children: ReactNode }) {
       <header className="hidden border-b border-line bg-surface md:block">
         <div className="mx-auto flex max-w-[1200px] items-center gap-4 px-6 py-3.5">
           <Link to="/" className="text-[22px] font-bold tracking-tight text-ink no-underline">
-            veweb
+            {t('veweb')}
           </Link>
-          <nav aria-label="Principal" className="flex gap-2">
+          <nav aria-label={t('Principal')} className="flex gap-2">
             {tabs.map((tab) => (
               <Link
                 key={tab.to}
@@ -89,7 +90,7 @@ export function CustomerShell({ children }: { children: ReactNode }) {
                 to="/staff"
                 className="rounded-[10px] px-3.5 py-2.5 font-medium text-ink-soft no-underline hover:bg-page"
               >
-                Administración
+                {t('Administración')}
               </Link>
             )}
           </nav>
@@ -104,8 +105,7 @@ export function CustomerShell({ children }: { children: ReactNode }) {
       <main className="mx-auto flex w-full max-w-[1200px] flex-1 flex-col gap-4 px-4 py-4 pb-24 md:px-6 md:py-7 md:pb-12">
         {phrase && (
           <p className="m-0 text-sm text-ink-muted">
-            Tu frase de seguridad: <strong className="text-ink">{phrase}</strong>. Si no la ves, no estás en
-            la web buena.
+            Tu frase de seguridad: <strong className="text-ink">{phrase}</strong>{t('. Si no la ves, no estás en la web buena.')}
           </p>
         )}
         {unread > 0 && (
@@ -121,7 +121,7 @@ export function CustomerShell({ children }: { children: ReactNode }) {
       </main>
 
       <nav
-        aria-label="Principal"
+        aria-label={t('Principal')}
         className="fixed inset-x-0 bottom-0 flex border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:hidden"
       >
         {tabs.map((tab) => (
@@ -141,7 +141,7 @@ export function CustomerShell({ children }: { children: ReactNode }) {
               )}
             </span>
             {tab.label}
-            {tab.to === '/buzon' && unread > 0 && <span className="sr-only"> ({unread} sin leer)</span>}
+            {tab.to === '/buzon' && unread > 0 && <span className="sr-only">{' '}{t('({unread} sin leer)', { unread })}</span>}
           </Link>
         ))}
       </nav>

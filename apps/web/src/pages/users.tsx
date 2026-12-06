@@ -13,6 +13,7 @@ import {
 } from '../features/users/api';
 import { errorMessage } from '../lib/api';
 import { day, money } from '../lib/format';
+import { t } from '../i18n';
 
 const FILTERS: { value: UserFilter; label: string }[] = [
   { value: 'all', label: 'Todos' },
@@ -23,8 +24,8 @@ const FILTERS: { value: UserFilter; label: string }[] = [
 ];
 
 function StatusBadge({ status }: { status: UserRow['status'] }) {
-  if (status === 'blocked') return <Badge tone="warn">Bloqueado</Badge>;
-  if (status === 'claimable') return <Badge>Sin reclamar</Badge>;
+  if (status === 'blocked') return <Badge tone="warn">{t('Bloqueado')}</Badge>;
+  if (status === 'claimable') return <Badge>{t('Sin reclamar')}</Badge>;
   return null;
 }
 
@@ -39,18 +40,18 @@ export function UsersPage() {
   const pages = list.data ? Math.max(1, Math.ceil(list.data.total / list.data.pageSize)) : 1;
   return (
     <>
-      <h1 className="m-0 text-[28px] tracking-tight">Usuarios</h1>
+      <h1 className="m-0 text-[28px] tracking-tight">{t('Usuarios')}</h1>
       <Card>
         <Field
-          label="Buscar por correo o usuario del bot"
-          placeholder="ana@… o @usuario"
+          label={t('Buscar por correo o usuario del bot')}
+          placeholder={t('ana@… o @usuario')}
           value={q}
           onChange={(e) => {
             setQ(e.target.value);
             setPagina(1);
           }}
         />
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Mostrar">
+        <div className="flex flex-wrap gap-2" role="group" aria-label={t('Mostrar')}>
           {FILTERS.map((f) => (
             <Button
               key={f.value}
@@ -83,13 +84,12 @@ export function UsersPage() {
             <span className="flex min-w-0 flex-col">
               <strong className="truncate">{name(u)}</strong>
               <span className="text-sm text-ink-muted">
-                {u.orders === 1 ? '1 pedido' : `${u.orders} pedidos`} · desde {day(u.createdAt)}
-                {u.lastSignInAt ? ` · entró ${day(u.lastSignInAt)}` : ''}
+                {t('{a} · desde {b} {c}', { a: u.orders === 1 ? '1 pedido' : `${u.orders} pedidos`, b: day(u.createdAt), c: u.lastSignInAt ? ` · entró ${day(u.lastSignInAt)}` : '' })}
               </span>
             </span>
             <span className="flex flex-wrap gap-1.5">
-              {u.isSuperadmin && <Badge tone="info">Superadmin</Badge>}
-              {u.gbAdmin && <Badge tone="info">Admin de GB</Badge>}
+              {u.isSuperadmin && <Badge tone="info">{t('Superadmin')}</Badge>}
+              {u.gbAdmin && <Badge tone="info">{t('Admin de GB')}</Badge>}
               <StatusBadge status={u.status} />
             </span>
           </Link>
@@ -98,13 +98,13 @@ export function UsersPage() {
       {pages > 1 && (
         <div className="flex items-center gap-3">
           <Button tone="secondary" disabled={pagina <= 1} onClick={() => setPagina(pagina - 1)}>
-            ← Anterior
+            {t('← Anterior')}
           </Button>
           <span className="text-[15px]">
-            Página {pagina} de {pages}
+            {t('Página {pagina} de {pages}', { pagina, pages })}
           </span>
           <Button tone="secondary" disabled={pagina >= pages} onClick={() => setPagina(pagina + 1)}>
-            Siguiente →
+            {t('Siguiente →')}
           </Button>
         </div>
       )}
@@ -159,16 +159,16 @@ export function UserPage() {
     act.mutate(action);
   };
   if (detail.isError) return <Notice tone="danger">{errorMessage(detail.error)}</Notice>;
-  if (!detail.data) return <p>Cargando…</p>;
+  if (!detail.data) return <p>{t('Cargando…')}</p>;
   const { user, adminOf, lists, orders } = detail.data;
   return (
     <>
       <Link to="/staff/usuarios" className="text-[15px] font-semibold text-action">
-        ← Usuarios
+        {t('← Usuarios')}
       </Link>
       <div className="flex flex-wrap items-center gap-2">
         <h1 className="m-0 text-[26px] tracking-tight break-all">{name(user)}</h1>
-        {user.isSuperadmin && <Badge tone="info">Superadmin</Badge>}
+        {user.isSuperadmin && <Badge tone="info">{t('Superadmin')}</Badge>}
         <StatusBadge status={user.status} />
       </div>
       {act.isError && <Notice tone="danger">{errorMessage(act.error)}</Notice>}
@@ -176,10 +176,10 @@ export function UserPage() {
         <Notice tone="ok" title={message}>
           {link && (
             <>
-              <span>Envíaselo por un canal de confianza. Vale 24 horas y una sola vez.</span>
+              <span>{t('Envíaselo por un canal de confianza. Vale 24 horas y una sola vez.')}</span>
               <code className="break-all rounded-[8px] bg-surface p-2 text-[14px]">{link}</code>
               <Button className="self-start" onClick={() => void navigator.clipboard?.writeText(link)}>
-                Copiar el enlace
+                {t('Copiar el enlace')}
               </Button>
             </>
           )}
@@ -188,28 +188,28 @@ export function UserPage() {
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>
-          <h2 className="m-0 text-lg">Cuenta</h2>
+          <h2 className="m-0 text-lg">{t('Cuenta')}</h2>
           <dl className="m-0 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-[15px]">
-            <dt className="text-ink-muted">Correo</dt>
+            <dt className="text-ink-muted">{t('Correo')}</dt>
             <dd className="m-0 break-all">
               {user.email ?? '—'} {user.email && (user.emailVerified ? '(confirmado)' : '(sin confirmar)')}
             </dd>
-            <dt className="text-ink-muted">Usuario del bot</dt>
+            <dt className="text-ink-muted">{t('Usuario del bot')}</dt>
             <dd className="m-0">{user.legacyUsername ?? '—'}</dd>
-            <dt className="text-ink-muted">Alta</dt>
+            <dt className="text-ink-muted">{t('Alta')}</dt>
             <dd className="m-0">{day(user.createdAt)}</dd>
-            <dt className="text-ink-muted">Última entrada</dt>
+            <dt className="text-ink-muted">{t('Última entrada')}</dt>
             <dd className="m-0">{user.lastSignInAt ? day(user.lastSignInAt) : 'Nunca'}</dd>
-            <dt className="text-ink-muted">App de códigos</dt>
+            <dt className="text-ink-muted">{t('App de códigos')}</dt>
             <dd className="m-0">{user.hasTotp ? 'Configurada' : 'No'}</dd>
           </dl>
           {user.lockedUntil && new Date(user.lockedUntil) > new Date() && (
-            <Notice tone="warn">Bloqueada un rato por demasiados intentos fallidos.</Notice>
+            <Notice tone="warn">{t('Bloqueada un rato por demasiados intentos fallidos.')}</Notice>
           )}
         </Card>
 
         <Card>
-          <h2 className="m-0 text-lg">Acciones</h2>
+          <h2 className="m-0 text-lg">{t('Acciones')}</h2>
           <div className="flex flex-wrap gap-2">
             {user.status === 'active' && (
               <Button
@@ -240,17 +240,17 @@ export function UserPage() {
           </div>
           {user.status === 'claimable' && (
             <p className="m-0 text-sm text-ink-muted">
-              Para entregarle la cuenta, crea su enlace en{' '}
+              {t('Para entregarle la cuenta, crea su enlace en')} 
               <Link to="/staff/invitaciones" className="font-semibold text-action">
-                Invitaciones
+                {t('Invitaciones')}
               </Link>
               .
             </p>
           )}
           <p className="m-0 text-sm text-ink-muted">
-            Para hacerle superadmin o admin de un GB, usa{' '}
+            {t('Para hacerle superadmin o admin de un GB, usa')} 
             <Link to="/admin" className="font-semibold text-action">
-              Plataforma
+              {t('Plataforma')}
             </Link>
             .
           </p>
@@ -259,23 +259,23 @@ export function UserPage() {
 
       {(adminOf.length > 0 || lists.length > 0) && (
         <Card>
-          <h2 className="m-0 text-lg">GB y listas</h2>
+          <h2 className="m-0 text-lg">{t('GB y listas')}</h2>
           {adminOf.map((g) => (
             <span key={g.id} className="text-[15px]">
-              Administra <strong>{g.name}</strong>
+              {t('Administra')}{' '}<strong>{g.name}</strong>
             </span>
           ))}
           {lists.map((l) => (
             <span key={l.id} className="text-[15px]">
-              {LIST_NAME[l.kind]} en {l.gbName ?? 'todos los GB'}
+              {t('{a} en {b}', { a: LIST_NAME[l.kind], b: l.gbName ?? 'todos los GB' })}
             </span>
           ))}
         </Card>
       )}
 
       <Card>
-        <h2 className="m-0 text-lg">Pedidos</h2>
-        {orders.length === 0 && <p className="m-0 text-ink-muted">Ninguno.</p>}
+        <h2 className="m-0 text-lg">{t('Pedidos')}</h2>
+        {orders.length === 0 && <p className="m-0 text-ink-muted">{t('Ninguno.')}</p>}
         {orders.map((o) => (
           <Link
             key={o.id}

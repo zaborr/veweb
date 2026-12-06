@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Link, useNavigate, useRouterState } from '@tanstack/react-router';
 import { useState, type ReactNode } from 'react';
 import { staffSummaryQuery } from '../features/orders/api';
+import { t } from '../i18n';
 
 const item =
   'flex min-h-11 items-center rounded-[10px] px-3 text-[15px] font-medium text-ink-soft no-underline hover:bg-page';
@@ -18,26 +19,26 @@ function MenuItems({ isSuperadmin, onPick }: { isSuperadmin: boolean; onPick?: (
         activeOptions={{ exact: true }}
         onClick={onPick}
       >
-        Mis GB
+        {t('Mis GB')}
       </Link>
       <Link to="/staff/invitaciones" className={item} activeProps={active} onClick={onPick}>
-        Invitaciones
+        {t('Invitaciones')}
       </Link>
       {isSuperadmin && (
         <>
           <Link to="/staff/usuarios" className={item} activeProps={active} onClick={onPick}>
-            Usuarios
+            {t('Usuarios')}
           </Link>
           <Link to="/staff/servidor" className={item} activeProps={active} onClick={onPick}>
-            Servidor
+            {t('Servidor')}
           </Link>
           <Link to="/admin" className={item} activeProps={active} onClick={onPick}>
-            Plataforma
+            {t('Plataforma')}
           </Link>
         </>
       )}
       <Link to="/" className={item} onClick={onPick}>
-        ← Volver a la web
+        {t('← Volver a la web')}
       </Link>
     </>
   );
@@ -53,7 +54,7 @@ export function StaffShell({ children, isSuperadmin }: { children: ReactNode; is
     <div className="flex min-h-dvh flex-col bg-page md:flex-row">
       <header className="sticky top-0 z-20 border-b border-line bg-surface md:hidden">
         <div className="flex items-center justify-between px-4 py-2">
-          <span className="text-lg font-bold">veweb · admin</span>
+          <span className="text-lg font-bold">{t('veweb · admin')}</span>
           <button
             type="button"
             className="flex min-h-11 items-center gap-2 rounded-[10px] border border-line px-3.5 text-[15px] font-semibold"
@@ -62,13 +63,13 @@ export function StaffShell({ children, isSuperadmin }: { children: ReactNode; is
             onClick={() => setOpen(!open)}
           >
             <span aria-hidden="true">{open ? '✕' : '☰'}</span>
-            Menú
+            {t('Menú')}
           </button>
         </div>
         {open && (
           <nav
             id="staff-menu"
-            aria-label="Administración"
+            aria-label={t('Administración')}
             className="flex flex-col gap-1 border-t border-line px-3 py-2"
           >
             <MenuItems isSuperadmin={isSuperadmin} onPick={() => setOpen(false)} />
@@ -76,8 +77,8 @@ export function StaffShell({ children, isSuperadmin }: { children: ReactNode; is
         )}
       </header>
       <aside className="hidden w-[230px] flex-none flex-col gap-1 border-r border-line bg-surface px-3 py-5 md:flex">
-        <span className="px-3 pb-3 text-xl font-bold">veweb · admin</span>
-        <nav aria-label="Administración" className="flex flex-col gap-1">
+        <span className="px-3 pb-3 text-xl font-bold">{t('veweb · admin')}</span>
+        <nav aria-label={t('Administración')} className="flex flex-col gap-1">
           <MenuItems isSuperadmin={isSuperadmin} />
         </nav>
       </aside>
@@ -131,7 +132,7 @@ export function GbTabs({ id }: { id: string }) {
   return (
     <>
       <label className="flex flex-col gap-1.5 text-[15px] font-semibold md:hidden">
-        Sección
+        {t('Sección')}
         <select
           className="min-h-12 rounded-[var(--radius-control)] border border-[#9ca3af] bg-surface px-3 text-base"
           value={current.to}
@@ -150,7 +151,7 @@ export function GbTabs({ id }: { id: string }) {
           })}
         </select>
       </label>
-      <nav aria-label="Secciones del GB" className="hidden flex-wrap gap-2 md:flex">
+      <nav aria-label={t('Secciones del GB')} className="hidden flex-wrap gap-2 md:flex">
         {GB_SECTIONS.map((s) => (
           <Link
             key={s.to}
