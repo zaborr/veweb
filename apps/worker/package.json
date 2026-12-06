@@ -2,15 +2,20 @@
   "name": "@veweb/worker",
   "version": "0.1.0",
   "private": true,
-  "description": "veweb background jobs: payment checks, email, clean-up.",
+  "description": "veweb background jobs: email outbox, clean-up, payment checks.",
   "type": "module",
   "scripts": {
-    "dev": "tsx watch --env-file-if-exists=.env src/index.ts",
-    "start": "tsx --env-file-if-exists=.env src/index.ts",
-    "typecheck": "tsc -p tsconfig.json"
+    "dev": "tsx watch --env-file-if-exists=../../.env src/index.ts",
+    "start": "tsx --env-file-if-exists=../../.env src/index.ts",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
   },
   "dependencies": {
+    "@veweb/config": "*",
+    "@veweb/db": "*",
     "@veweb/domain": "*",
+    "@veweb/mail": "*",
+    "drizzle-orm": "^0.45.2",
     "tsx": "^4.22.4"
   }
 }

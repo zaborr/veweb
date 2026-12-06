@@ -1,0 +1,20 @@
+{
+  "name": "@veweb/mail",
+  "version": "0.1.0",
+  "private": true,
+  "description": "veweb emails: neutral templates and the SMTP / Brevo transports.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "nodemailer": "^7.0.0"
+  },
+  "devDependencies": {
+    "@types/nodemailer": "^7.0.0"
+  }
+}
