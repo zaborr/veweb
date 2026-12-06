@@ -6,6 +6,7 @@ import { buttonClass, Button, Card, Field, Notice } from '../components/ui';
 import { authApi, meQuery } from '../features/auth/session';
 import { CodeForm, FormShell, SignInForm, SignUpForm, useSubmit } from '../features/auth/forms';
 import { errorMessage } from '../lib/api';
+import { testingsApi } from '../features/testings/api';
 
 const linkClass = 'font-semibold text-action';
 
@@ -342,6 +343,11 @@ export function AccountPage() {
           {account.emailVerified ? 'Confirmado.' : 'Sin confirmar.'}
         </p>
       </Card>
+      <AccountSettings
+        emailNotifications={account.emailNotifications}
+        securityPhrase={account.securityPhrase}
+        onSaved={() => void queryClient.invalidateQueries({ queryKey: meQuery.queryKey })}
+      />
       {(account.isSuperadmin || account.hasTotp) && (
         <Card>
           <h2 className="m-0 text-[17px]">App de códigos</h2>
@@ -384,5 +390,51 @@ export function EmailBanner() {
         </button>
       )}
     </Notice>
+  );
+}
+
+function AccountSettings({
+  emailNotifications,
+  securityPhrase,
+  onSaved,
+}: {
+  emailNotifications: boolean;
+  securityPhrase: string | null;
+  onSaved: () => void;
+}) {
+  const [phrase, setPhrase] = useState(securityPhrase ?? '');
+  const save = useMutation({
+    mutationFn: (body: { emailNotifications?: boolean; securityPhrase?: string | null }) =>
+      testingsApi.updateAccount(body),
+    onSuccess: onSaved,
+  });
+  return (
+    <Card>
+      <h2 className="m-0 text-[17px]">Avisos y seguridad</h2>
+      <label className="flex items-start gap-3 text-[15px]">
+        <input
+          type="checkbox"
+          className="mt-0.5 size-5"
+          checked={emailNotifications}
+          onChange={(e) => save.mutate({ emailNotifications: e.target.checked })}
+        />
+        Avisarme por correo cuando haya novedades (el correo no lleva datos, solo te invita a entrar).
+      </label>
+      <Field
+        label="Frase de seguridad (opcional)"
+        help="Una frase que solo tú conoces. La verás arriba en cada página: si algún día no aparece, no estás en la web buena."
+        value={phrase}
+        onChange={(e) => setPhrase(e.target.value)}
+      />
+      {save.isError && <Notice tone="danger">{errorMessage(save.error)}</Notice>}
+      <Button
+        tone="secondary"
+        busy={save.isPending}
+        className="self-start"
+        onClick={() => save.mutate({ securityPhrase: phrase.trim() || null })}
+      >
+        Guardar la frase
+      </Button>
+    </Card>
   );
 }

@@ -7,6 +7,7 @@ import { meQuery } from './features/auth/session';
 import { AdminPage } from './pages/admin';
 import { CatalogPage, HomePage } from './pages/customer';
 import { CartsPage, CheckoutPage, OrderPage, OrdersPage, PayPage } from './pages/orders';
+import { InboxPage, StaffBroadcastPage, StaffTestingsPage, TestingsPage } from './pages/phase5';
 import { StaffOrderPage, StaffOrdersPage, StaffPaymentsPage, StaffSetupPage } from './pages/staffOrders';
 import {
   ProductEditorPage,
@@ -134,6 +135,12 @@ const payRoute = createRoute({
   path: '/pedidos/$id/pagar',
   component: PayPage,
 });
+const testingsRoute = createRoute({
+  getParentRoute: () => appLayout,
+  path: '/gb/$slug/testings',
+  component: TestingsPage,
+});
+const inboxRoute = createRoute({ getParentRoute: () => appLayout, path: '/buzon', component: InboxPage });
 const checkoutRoute = createRoute({
   getParentRoute: () => appLayout,
   path: '/gb/$slug/carrito',
@@ -212,6 +219,16 @@ const staffSetupRoute = createRoute({
   path: '/staff/gb/$id/envio-y-pagos',
   component: StaffSetupPage,
 });
+const staffTestingsRoute = createRoute({
+  getParentRoute: () => staffLayout,
+  path: '/staff/gb/$id/testings',
+  component: StaffTestingsPage,
+});
+const staffBroadcastRoute = createRoute({
+  getParentRoute: () => staffLayout,
+  path: '/staff/gb/$id/mensajes',
+  component: StaffBroadcastPage,
+});
 const adminRoute = createRoute({
   getParentRoute: () => staffLayout,
   path: '/admin',
@@ -239,6 +256,8 @@ const routeTree = rootRoute.addChildren([
     ordersRoute,
     orderRoute,
     payRoute,
+    testingsRoute,
+    inboxRoute,
     accountRoute,
   ]),
   staffLayout.addChildren([
@@ -251,6 +270,8 @@ const routeTree = rootRoute.addChildren([
     staffOrderRoute,
     staffPaymentsRoute,
     staffSetupRoute,
+    staffTestingsRoute,
+    staffBroadcastRoute,
     adminRoute,
   ]),
 ]);

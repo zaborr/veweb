@@ -286,6 +286,7 @@ export function publicAccount(account: Account) {
     isSuperadmin: account.isSuperadmin,
     hasTotp: account.totpSecret !== null,
     securityPhrase: account.securityPhrase,
+    emailNotifications: account.emailNotifications,
     language: account.language,
   };
 }

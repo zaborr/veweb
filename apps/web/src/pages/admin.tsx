@@ -88,6 +88,21 @@ export function AdminPage() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['admin', 'settings'] }),
   });
   const mode = settings.data?.settings.registrationMode;
+  const [banner, setBanner] = useState<string | null>(null);
+  const [retention, setRetention] = useState<string | null>(null);
+  const saveSettings = useMutation({
+    mutationFn: () =>
+      adminApi.updateSettings({
+        ...(banner !== null ? { banner: banner.trim() || null } : {}),
+        ...(retention !== null ? { retentionDays: Number(retention) } : {}),
+      }),
+    onSuccess: async () => {
+      setBanner(null);
+      setRetention(null);
+      await queryClient.invalidateQueries({ queryKey: ['admin', 'settings'] });
+      await queryClient.invalidateQueries({ queryKey: ['site'] });
+    },
+  });
 
   return (
     <>
@@ -111,6 +126,32 @@ export function AdminPage() {
             Abierto
           </Button>
         </div>
+      </Card>
+
+      <Card>
+        <h2 className="m-0 text-lg">Aviso en todas las páginas y datos</h2>
+        <Field
+          label="Aviso (opcional)"
+          help="Se ve arriba en todas las páginas. Déjalo vacío para quitarlo."
+          value={banner ?? settings.data?.settings.banner ?? ''}
+          onChange={(e) => setBanner(e.target.value)}
+        />
+        <Field
+          label="Días que se guardan las direcciones tras cerrar un GB"
+          help="Pasado este tiempo se borran la dirección y el teléfono de los pedidos enviados; los importes se quedan."
+          inputMode="numeric"
+          value={retention ?? String(settings.data?.settings.retentionDays ?? '')}
+          onChange={(e) => setRetention(e.target.value.replace(/\D/g, ''))}
+        />
+        {saveSettings.isError && <Notice tone="danger">{errorMessage(saveSettings.error)}</Notice>}
+        <Button
+          tone="secondary"
+          busy={saveSettings.isPending}
+          className="self-start"
+          onClick={() => saveSettings.mutate()}
+        >
+          Guardar
+        </Button>
       </Card>
 
       <Card>

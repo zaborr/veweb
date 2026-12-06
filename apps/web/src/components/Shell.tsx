@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { meQuery } from '../features/auth/session';
+import { inboxQuery, siteQuery } from '../features/testings/api';
 import type { ReactNode } from 'react';
 
 const icon = {
@@ -52,6 +53,10 @@ const tabs = [
  */
 export function CustomerShell({ children }: { children: ReactNode }) {
   const me = useQuery(meQuery);
+  const inbox = useQuery(inboxQuery);
+  const site = useQuery(siteQuery);
+  const unread = inbox.data?.unread ?? 0;
+  const phrase = me.data?.account?.securityPhrase;
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="hidden border-b border-line bg-surface md:block">
@@ -71,6 +76,13 @@ export function CustomerShell({ children }: { children: ReactNode }) {
                 {tab.label}
               </Link>
             ))}
+            <Link
+              to="/buzon"
+              className="rounded-[10px] px-3.5 py-2.5 font-medium text-ink-soft no-underline hover:bg-page"
+              activeProps={{ className: 'bg-action-soft text-action font-bold' }}
+            >
+              Mensajes{unread > 0 ? ` (${unread})` : ''}
+            </Link>
             {me.data?.isAdmin && (
               <Link
                 to="/staff"
@@ -83,7 +95,27 @@ export function CustomerShell({ children }: { children: ReactNode }) {
         </div>
       </header>
 
+      {site.data?.banner && (
+        <div role="status" className="bg-ink px-4 py-2.5 text-center text-[15px] font-medium text-white">
+          {site.data.banner}
+        </div>
+      )}
       <main className="mx-auto flex w-full max-w-[1200px] flex-1 flex-col gap-4 px-4 py-4 pb-24 md:px-6 md:py-7 md:pb-12">
+        {phrase && (
+          <p className="m-0 text-sm text-ink-muted">
+            Tu frase de seguridad: <strong className="text-ink">{phrase}</strong>. Si no la ves, no estás en
+            la web buena.
+          </p>
+        )}
+        {unread > 0 && (
+          <Link
+            to="/buzon"
+            className="flex items-center justify-between gap-3 rounded-[var(--radius-control)] border-2 border-action bg-action-soft px-4 py-3 font-semibold text-action-ink no-underline md:hidden"
+          >
+            <span>{unread === 1 ? 'Tienes 1 mensaje nuevo' : `Tienes ${unread} mensajes nuevos`}</span>
+            <span aria-hidden="true">→</span>
+          </Link>
+        )}
         {children}
       </main>
 
