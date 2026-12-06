@@ -5,7 +5,9 @@ import { describe, expect, it } from 'vitest';
 import { createAccount, signedIn } from '../test/accounts';
 import { PUBLIC_URL, TEST_DATABASE_URL, useTestApi } from '../test/helpers';
 
-const PNG = Uint8Array.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13, 0x49, 0x48, 0x44, 0x52]);
+const PNG = Uint8Array.from([
+  0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13, 0x49, 0x48, 0x44, 0x52,
+]);
 
 describe.skipIf(!TEST_DATABASE_URL)('catalogue', () => {
   const t = useTestApi({ UPLOADS_DIR: mkdtempSync(join(tmpdir(), 'veweb-uploads-')) });
@@ -33,7 +35,11 @@ describe.skipIf(!TEST_DATABASE_URL)('catalogue', () => {
     const { admin, gb } = await setup();
     const cat = await admin.call('POST', `/staff/gbs/${gb.id}/categories`, { name: 'Viales' });
     expect(cat.status).toBe(201);
-    const created = await admin.call('POST', `/staff/gbs/${gb.id}/products`, product({ categoryId: cat.body?.category.id }));
+    const created = await admin.call(
+      'POST',
+      `/staff/gbs/${gb.id}/products`,
+      product({ categoryId: cat.body?.category.id }),
+    );
     expect(created.status).toBe(201);
 
     const catalog = await admin.call('GET', `/staff/gbs/${gb.id}/catalog`);
@@ -53,7 +59,9 @@ describe.skipIf(!TEST_DATABASE_URL)('catalogue', () => {
     const res = await admin.call(
       'POST',
       `/staff/gbs/${gb.id}/products`,
-      product({ variants: [{ name: '10 mg', priceCents: 4500, tiers: [{ minQuantity: 5, unitPriceCents: 5000 }] }] }),
+      product({
+        variants: [{ name: '10 mg', priceCents: 4500, tiers: [{ minQuantity: 5, unitPriceCents: 5000 }] }],
+      }),
     );
     expect(res.status).toBe(400);
     expect(res.body?.error.fields['variants.0.tiers']).toMatch(/más bajo que el precio normal/);
@@ -73,11 +81,22 @@ describe.skipIf(!TEST_DATABASE_URL)('catalogue', () => {
 
     const staff = await admin.call('GET', `/staff/gbs/${gb.id}/catalog`);
     const keep = staff.body?.products.find((p: { id: string }) => p.id === id).variants[0];
-    await admin.call('PUT', `/staff/gbs/${gb.id}/products/${id}`, product({ variants: [{ ...keep, priceCents: 4200 }] }));
+    await admin.call(
+      'PUT',
+      `/staff/gbs/${gb.id}/products/${id}`,
+      product({ variants: [{ ...keep, priceCents: 4200 }] }),
+    );
 
     const after = await customer.call('GET', '/gbs/diciembre/catalog');
     expect(after.body?.products[0].variants).toEqual([
-      { id: keep.id, name: '10 mg', priceCents: 4200, stock: 200, active: true, tiers: [{ minQuantity: 5, unitPriceCents: 4000 }] },
+      {
+        id: keep.id,
+        name: '10 mg',
+        priceCents: 4200,
+        stock: 200,
+        active: true,
+        tiers: [{ minQuantity: 5, unitPriceCents: 4000 }],
+      },
     ]);
     const staffAfter = await admin.call('GET', `/staff/gbs/${gb.id}/catalog`);
     const versions = staffAfter.body?.products.find((p: { id: string }) => p.id === id).variants;
@@ -88,7 +107,11 @@ describe.skipIf(!TEST_DATABASE_URL)('catalogue', () => {
     const { admin, gb } = await setup();
     const other = (await admin.call('POST', '/admin/gbs', { name: 'Otro' })).body?.gb as { id: string };
     const cat = await admin.call('POST', `/staff/gbs/${other.id}/categories`, { name: 'Ajena' });
-    const res = await admin.call('POST', `/staff/gbs/${gb.id}/products`, product({ categoryId: cat.body?.category.id }));
+    const res = await admin.call(
+      'POST',
+      `/staff/gbs/${gb.id}/products`,
+      product({ categoryId: cat.body?.category.id }),
+    );
     expect(res.body?.error.code).toBe('bad_category');
   });
 
@@ -116,7 +139,11 @@ describe.skipIf(!TEST_DATABASE_URL)('catalogue', () => {
     expect(res.headers.get('x-content-type-options')).toBe('nosniff');
     expect((await t.app.request(`/files/${ok.body.id}`)).status).toBe(401);
 
-    const withImage = await admin.call('POST', `/staff/gbs/${gb.id}/products`, product({ imageFileId: ok.body.id }));
+    const withImage = await admin.call(
+      'POST',
+      `/staff/gbs/${gb.id}/products`,
+      product({ imageFileId: ok.body.id }),
+    );
     expect(withImage.status).toBe(201);
   });
 });

@@ -97,7 +97,10 @@ export async function catalogOf(deps: Deps, gbId: string, forCustomer: boolean) 
 function checkVariants(variants: VariantInput[]) {
   const fields: Record<string, string> = {};
   variants.forEach((v, i) => {
-    const problems = tierProblems(v.priceCents, v.tiers);
+    const problems = tierProblems(
+      v.priceCents,
+      v.tiers.map((t) => ({ minQuantity: t.minQuantity, unitPrice: t.unitPriceCents })),
+    );
     if (problems[0]) fields[`variants.${i}.tiers`] = problems[0];
   });
   const first = Object.values(fields)[0];
@@ -112,7 +115,10 @@ export async function saveProduct(deps: Deps, gbId: string, input: ProductInput,
       .select({ id: categories.id })
       .from(categories)
       .where(and(eq(categories.id, input.categoryId), eq(categories.gbId, gbId)));
-    if (!cat) throw ApiError.badRequest('bad_category', 'Esa categoría no es de este GB.', { categoryId: 'Elige una categoría de la lista.' });
+    if (!cat)
+      throw ApiError.badRequest('bad_category', 'Esa categoría no es de este GB.', {
+        categoryId: 'Elige una categoría de la lista.',
+      });
   }
   if (input.imageFileId) {
     const [file] = await deps.db
@@ -157,7 +163,13 @@ export async function saveProduct(deps: Deps, gbId: string, input: ProductInput,
     const kept: string[] = [];
 
     for (const [position, v] of input.variants.entries()) {
-      const variantValues = { name: v.name, priceCents: v.priceCents, stock: v.stock, position, active: true };
+      const variantValues = {
+        name: v.name,
+        priceCents: v.priceCents,
+        stock: v.stock,
+        position,
+        active: true,
+      };
       let variantId: string | undefined;
       if (v.id && known.has(v.id)) {
         variantId = v.id;

@@ -12,7 +12,8 @@ export const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 export function imageType(bytes: Uint8Array): { mime: string; ext: string } | null {
   const b = (i: number) => bytes[i] ?? -1;
   if (b(0) === 0xff && b(1) === 0xd8 && b(2) === 0xff) return { mime: 'image/jpeg', ext: 'jpg' };
-  if (b(0) === 0x89 && b(1) === 0x50 && b(2) === 0x4e && b(3) === 0x47) return { mime: 'image/png', ext: 'png' };
+  if (b(0) === 0x89 && b(1) === 0x50 && b(2) === 0x4e && b(3) === 0x47)
+    return { mime: 'image/png', ext: 'png' };
   const ascii = (from: number, to: number) => String.fromCharCode(...bytes.slice(from, to));
   if (ascii(0, 4) === 'RIFF' && ascii(8, 12) === 'WEBP') return { mime: 'image/webp', ext: 'webp' };
   return null;

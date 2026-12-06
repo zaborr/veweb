@@ -144,14 +144,14 @@ export function staffCatalogRoutes() {
       },
     }),
     async (c) => {
-    const deps = c.get('deps');
-    const actor = requireElevated(c);
-    const gb = await managedGb(deps, actor, idParam(c.req.param('id')));
-    const form = await c.req.parseBody().catch(() => ({}) as Record<string, unknown>);
-    const file = form.file;
-    if (!(file instanceof File)) throw ApiError.badRequest('no_file', 'Elige una foto para subir.');
-    const row = await saveImage(deps, actor, gb.id, new Uint8Array(await file.arrayBuffer()));
-    return c.json({ id: row.id, url: `/api/files/${row.id}` }, 201);
+      const deps = c.get('deps');
+      const actor = requireElevated(c);
+      const gb = await managedGb(deps, actor, idParam(c.req.param('id')));
+      const form = await c.req.parseBody().catch(() => ({}) as Record<string, unknown>);
+      const file = form.file;
+      if (!(file instanceof File)) throw ApiError.badRequest('no_file', 'Elige una foto para subir.');
+      const row = await saveImage(deps, actor, gb.id, new Uint8Array(await file.arrayBuffer()));
+      return c.json({ id: row.id, url: `/api/files/${row.id}` }, 201);
     },
   );
 
