@@ -9,6 +9,7 @@ export interface Me {
   isSuperadmin: boolean;
   hasTotp: boolean;
   securityPhrase: string | null;
+  emailNotifications: boolean;
   language: string;
 }
 

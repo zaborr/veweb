@@ -60,6 +60,12 @@ export function GbTabs({ id }: { id: string }) {
       <Link to="/staff/gb/$id/envio-y-pagos" params={{ id }} className={tab} activeProps={active}>
         Envío y formas de pago
       </Link>
+      <Link to="/staff/gb/$id/testings" params={{ id }} className={tab} activeProps={active}>
+        Testings
+      </Link>
+      <Link to="/staff/gb/$id/mensajes" params={{ id }} className={tab} activeProps={active}>
+        Mensajes
+      </Link>
       <Link to="/staff/gb/$id/listas" params={{ id }} className={tab} activeProps={active}>
         Listas de acceso
       </Link>

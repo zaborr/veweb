@@ -1,0 +1,418 @@
+import { parseCents } from '@veweb/domain';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { getRouteApi, Link, useNavigate } from '@tanstack/react-router';
+import { useEffect, useState } from 'react';
+import { GbTabs } from '../components/StaffShell';
+import { Badge, Button, buttonClass, Card, Field, Notice } from '../components/ui';
+import { customerGbQuery, staffCatalogQuery, staffGbQuery } from '../features/gbs/api';
+import {
+  customerTestingsQuery,
+  inboxQuery,
+  staffTestingsQuery,
+  testingsApi,
+  type CustomerTesting,
+  type StaffTesting,
+  type Tier,
+} from '../features/testings/api';
+import { errorMessage } from '../lib/api';
+import { day, money } from '../lib/format';
+
+function TierProgress({ tiers, covered, potCents, currency }: { tiers: Tier[]; covered: number; potCents: number; currency: string }) {
+  const total = tiers.reduce((s, t) => s + t.costCents, 0);
+  const pct = total === 0 ? 0 : Math.min(100, Math.round((potCents / total) * 100));
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="flex justify-between text-[15px]">
+        <span className="text-ink-muted">En el bote</span>
+        <strong>
+          {money(potCents, currency)} de {money(total, currency)}
+        </strong>
+      </div>
+      <div className="h-2.5 rounded-full bg-line" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Bote reunido">
+        <div className="h-2.5 rounded-full bg-action" style={{ width: `${pct}%` }} />
+      </div>
+      <ul className="m-0 flex list-none flex-col gap-1 p-0">
+        {tiers.map((t, i) => (
+          <li key={t.name} className="flex items-center gap-2 text-[15px]">
+            <span aria-hidden="true">{i < covered ? '✓' : '○'}</span>
+            <span className={i < covered ? 'font-semibold text-ok-ink' : 'text-ink-soft'}>
+              {t.name} · {money(t.costCents, currency)}
+            </span>
+            <span className="sr-only">{i < covered ? '(cubierto)' : '(falta)'}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+const testingsRoute = getRouteApi('/app/gb/$slug/testings');
+
+function JoinForm({ slug, testing, currency }: { slug: string; testing: CustomerTesting; currency: string }) {
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const [extra, setExtra] = useState('');
+  const [volunteer, setVolunteer] = useState(false);
+  const join = useMutation({
+    mutationFn: () => testingsApi.join(slug, testing.id, extra ? (parseCents(extra) ?? 0) : 0, volunteer),
+    onSuccess: async (res) => {
+      await queryClient.invalidateQueries({ queryKey: ['gb', slug, 'testings'] });
+      await navigate({ to: '/pedidos/$id/pagar', params: { id: res.order.id } });
+    },
+  });
+  return (
+    <div className="flex flex-col gap-3">
+      <p className="m-0 text-[15px]">
+        Tu parte: <strong>{money(testing.feeCents, currency)}</strong>. Si quieres, puedes aportar algo más para que se
+        hagan más análisis.
+      </p>
+      <Field label="Aportación extra (opcional)" inputMode="decimal" placeholder="0,00" value={extra} onChange={(e) => setExtra(e.target.value)} />
+      <label className="flex items-start gap-3 text-[15px]">
+        <input type="checkbox" className="mt-0.5 size-5" checked={volunteer} onChange={(e) => setVolunteer(e.target.checked)} />
+        Puedo donar una unidad para el laboratorio si me toca en el sorteo.
+      </label>
+      {join.isError && <Notice tone="danger">{errorMessage(join.error)}</Notice>}
+      <Button busy={join.isPending} onClick={() => join.mutate()}>
+        Apuntarme y pagar
+      </Button>
+    </div>
+  );
+}
+
+export function TestingsPage() {
+  const { slug } = testingsRoute.useParams();
+  const gb = useQuery(customerGbQuery(slug));
+  const testings = useQuery(customerTestingsQuery(slug));
+  const currency = gb.data?.currency ?? 'USD';
+  return (
+    <div className="mx-auto flex w-full max-w-[720px] flex-col gap-4">
+      <Link to="/gb/$slug" params={{ slug }} className="text-[15px] font-semibold text-action">
+        ← {gb.data?.name ?? 'Volver'}
+      </Link>
+      <h1 className="m-0 text-[26px] tracking-tight">Testings de laboratorio</h1>
+      <p className="m-0 text-ink-muted">
+        Entre todos pagamos análisis de un laboratorio independiente. Cada análisis se hace cuando el bote llega a su
+        precio.
+      </p>
+      {testings.data?.length === 0 && (
+        <Card>
+          <p className="m-0">Este GB no tiene testings.</p>
+        </Card>
+      )}
+      {testings.data?.map((t) => (
+        <Card key={t.id}>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="m-0 text-lg">{t.title}</h2>
+            <Badge tone={t.status === 'reported' ? 'ok' : t.status === 'open' ? 'info' : 'neutral'}>
+              {t.status === 'open' ? 'Abierto' : t.status === 'closed' ? 'Cerrado' : 'Informe listo'}
+            </Badge>
+          </div>
+          <span className="text-sm text-ink-muted">Laboratorio: {t.labName}</span>
+          {t.description && <p className="m-0 whitespace-pre-line text-[15px]">{t.description}</p>}
+          <TierProgress tiers={t.tiers} covered={t.covered} potCents={t.potCents} currency={currency} />
+          {t.missingCents > 0 && <span className="text-sm text-ink-muted">Faltan {money(t.missingCents, currency)} para el siguiente análisis.</span>}
+          {t.mine?.drawn && (
+            <Notice tone="warn" title="Te ha tocado donar una unidad">
+              El organizador te escribirá para explicarte cómo enviarla.
+            </Notice>
+          )}
+          {t.mine && !t.mine.paid && (
+            <Notice tone="warn" title="Te falta pagar tu parte">
+              <Link to="/pedidos/$id/pagar" params={{ id: t.mine.orderId }} className="font-semibold text-warn-ink underline">
+                Pagar ahora
+              </Link>
+            </Notice>
+          )}
+          {t.mine?.paid && <Notice tone="ok">Estás dentro. Te avisaremos cuando llegue el informe.</Notice>}
+          {!t.mine && t.status === 'open' && <JoinForm slug={slug} testing={t} currency={currency} />}
+          {t.draw && (
+            <span className="text-sm text-ink-muted">
+              Sorteo hecho con el bloque <code className="break-all">{t.draw.blockHash}</code> entre {t.draw.candidates} voluntarios.
+            </span>
+          )}
+          {t.reports.map((r) => (
+            <a key={r.id} href={`/api/reports/${r.fileId}`} className={buttonClass('primary')}>
+              Descargar el informe ({day(r.createdAt)})
+            </a>
+          ))}
+        </Card>
+      ))}
+    </div>
+  );
+}
+
+export function InboxPage() {
+  const inbox = useQuery(inboxQuery);
+  const queryClient = useQueryClient();
+  const read = useMutation({
+    mutationFn: testingsApi.markRead,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['inbox'] }),
+  });
+  const unread = inbox.data?.unread ?? 0;
+  const markRead = read.mutate;
+  useEffect(() => {
+    // Opening the inbox marks everything as read, after a moment to see what is new.
+    if (unread > 0) {
+      const timer = setTimeout(() => markRead(), 3000);
+      return () => clearTimeout(timer);
+    }
+    return undefined;
+  }, [unread, markRead]);
+  return (
+    <>
+      <h1 className="m-0 text-[26px] tracking-tight">Mensajes</h1>
+      {inbox.data?.messages.length === 0 && (
+        <Card>
+          <p className="m-0">No tienes mensajes.</p>
+        </Card>
+      )}
+      {inbox.data?.messages.map((m) => (
+        <Card key={m.id} className={m.read ? '' : 'border-2 !border-action'}>
+          <div className="flex items-start justify-between gap-2">
+            <strong>{m.title}</strong>
+            <span className="flex-none text-sm text-ink-muted">{day(m.createdAt)}</span>
+          </div>
+          {m.body && <p className="m-0 whitespace-pre-line text-[15px] text-ink-soft">{m.body}</p>}
+          {m.link && (
+            <a href={m.link} className="self-start font-semibold text-action">
+              Ver
+            </a>
+          )}
+        </Card>
+      ))}
+    </>
+  );
+}
+
+const staffTestingsRoute = getRouteApi('/staff/staff/gb/$id/testings');
+
+function NewTestingForm({ gbId, onDone }: { gbId: string; onDone: () => void }) {
+  const catalog = useQuery(staffCatalogQuery(gbId));
+  const [form, setForm] = useState({ title: '', labName: '', description: '', productId: '', fee: '', feeMode: 'optional' as 'optional' | 'mandatory' });
+  const [tiers, setTiers] = useState<{ name: string; cost: string }[]>([{ name: '', cost: '' }]);
+  const create = useMutation({
+    mutationFn: () =>
+      testingsApi.create(gbId, {
+        title: form.title,
+        labName: form.labName,
+        description: form.description,
+        productId: form.productId || null,
+        feeCents: parseCents(form.fee) ?? 0,
+        feeMode: form.feeMode,
+        tiers: tiers.filter((t) => t.name || t.cost).map((t) => ({ name: t.name, costCents: parseCents(t.cost) ?? 0 })),
+      }),
+    onSuccess: onDone,
+  });
+  const select = 'min-h-12 rounded-[var(--radius-control)] border border-[#9ca3af] bg-surface px-3 text-base';
+  return (
+    <Card>
+      <h2 className="m-0 text-lg">Nuevo testing</h2>
+      <Field label="Título" placeholder="Testing de Producto A" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
+      <Field label="Laboratorio" value={form.labName} onChange={(e) => setForm({ ...form, labName: e.target.value })} />
+      <Field label="Explicación para los clientes (opcional)" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
+      <label className="flex flex-col gap-1.5 text-[15px] font-semibold">
+        Producto
+        <select className={select} value={form.productId} onChange={(e) => setForm({ ...form, productId: e.target.value })}>
+          <option value="">Ninguno en concreto</option>
+          {catalog.data?.products.map((p) => (
+            <option key={p.id} value={p.id}>
+              {p.name}
+            </option>
+          ))}
+        </select>
+      </label>
+      <div className="grid gap-3 md:grid-cols-2">
+        <Field label="Cuota por persona" inputMode="decimal" value={form.fee} onChange={(e) => setForm({ ...form, fee: e.target.value })} />
+        <label className="flex flex-col gap-1.5 text-[15px] font-semibold">
+          ¿Quién paga la cuota?
+          <select className={select} value={form.feeMode} onChange={(e) => setForm({ ...form, feeMode: e.target.value as 'optional' | 'mandatory' })}>
+            <option value="optional">Quien quiera apuntarse</option>
+            <option value="mandatory">Todos los que compren el producto</option>
+          </select>
+        </label>
+      </div>
+      <span className="text-[15px] font-semibold">Análisis, en orden, con su precio</span>
+      {tiers.map((t, i) => (
+        <div key={i} className="grid grid-cols-[2fr_1fr_auto] items-end gap-2">
+          <Field label="Análisis" value={t.name} onChange={(e) => setTiers(tiers.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))} />
+          <Field label="Precio" inputMode="decimal" value={t.cost} onChange={(e) => setTiers(tiers.map((x, j) => (j === i ? { ...x, cost: e.target.value } : x)))} />
+          <Button tone="danger" aria-label="Quitar el análisis" disabled={tiers.length === 1} onClick={() => setTiers(tiers.filter((_, j) => j !== i))}>
+            ×
+          </Button>
+        </div>
+      ))}
+      <button type="button" className="min-h-11 self-start text-[15px] font-semibold text-action" onClick={() => setTiers([...tiers, { name: '', cost: '' }])}>
+        + Añadir análisis
+      </button>
+      {create.isError && <Notice tone="danger">{errorMessage(create.error)}</Notice>}
+      <Button busy={create.isPending} className="self-start" onClick={() => create.mutate()}>
+        Crear testing
+      </Button>
+    </Card>
+  );
+}
+
+function StaffTestingCard({ gbId, t, currency }: { gbId: string; t: StaffTesting; currency: string }) {
+  const queryClient = useQueryClient();
+  const refresh = () => queryClient.invalidateQueries({ queryKey: ['staff', 'gb', gbId, 'testings'] });
+  const [block, setBlock] = useState('');
+  const status = useMutation({ mutationFn: (s: 'open' | 'closed') => testingsApi.setStatus(gbId, t.id, s), onSuccess: refresh });
+  const draw = useMutation({ mutationFn: () => testingsApi.draw(gbId, t.id, block), onSuccess: refresh });
+  const upload = useMutation({ mutationFn: (file: File) => testingsApi.uploadReport(gbId, t.id, file), onSuccess: refresh });
+  const paid = t.entries.filter((e) => e.paid);
+  const winner = t.entries.find((e) => e.winner);
+  return (
+    <Card>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="m-0 text-lg">{t.title}</h2>
+        <Badge>{t.status === 'open' ? 'Abierto' : t.status === 'closed' ? 'Cerrado' : 'Informe enviado'}</Badge>
+      </div>
+      <span className="text-sm text-ink-muted">
+        {t.labName} · cuota {money(t.feeCents, currency)} · {t.feeMode === 'mandatory' ? 'obligatoria con el producto' : 'voluntaria'}
+      </span>
+      <TierProgress tiers={t.tiers} covered={t.covered} potCents={t.potCents} currency={currency} />
+      <details>
+        <summary className="min-h-11 cursor-pointer font-semibold">
+          Participantes: {paid.length} pagados de {t.entries.length}
+        </summary>
+        <ul className="m-0 flex list-none flex-col gap-1 p-0 text-[15px]">
+          {t.entries.map((e) => (
+            <li key={e.id}>
+              #{e.orderNumber} · {e.email ?? '—'} · {money(e.amountCents, currency)} · {e.paid ? 'pagado' : 'sin pagar'}
+              {e.volunteer ? ' · voluntario' : ''}
+              {e.winner ? ' · le toca donar' : ''}
+            </li>
+          ))}
+        </ul>
+      </details>
+      <div className="flex flex-wrap gap-2">
+        {t.status === 'open' && (
+          <Button tone="secondary" onClick={() => status.mutate('closed')}>
+            Cerrar el testing
+          </Button>
+        )}
+        {t.status === 'closed' && (
+          <Button tone="secondary" onClick={() => status.mutate('open')}>
+            Reabrir
+          </Button>
+        )}
+      </div>
+      {!t.draw ? (
+        <div className="flex flex-col gap-2">
+          <Field
+            label="Sorteo del donante: hash de un bloque de Bitcoin"
+            help="Elige un bloque futuro y anúncialo antes; cuando salga, pega aquí su hash."
+            value={block}
+            onChange={(e) => setBlock(e.target.value)}
+          />
+          {draw.isError && <Notice tone="danger">{errorMessage(draw.error)}</Notice>}
+          <Button tone="secondary" busy={draw.isPending} className="self-start" onClick={() => draw.mutate()}>
+            Hacer el sorteo
+          </Button>
+        </div>
+      ) : (
+        <Notice tone="ok" title="Sorteo hecho">
+          Le toca donar a {winner?.email ?? 'un participante'} (pedido #{winner?.orderNumber}). Bloque{' '}
+          <code className="break-all">{t.draw.blockHash}</code>, {t.draw.candidates.length} voluntarios.
+        </Notice>
+      )}
+      <label className={`${buttonClass('secondary')} cursor-pointer self-start`}>
+        {upload.isPending ? 'Subiendo…' : 'Subir el informe (PDF o foto)'}
+        <input type="file" accept="application/pdf,image/*" className="sr-only" onChange={(e) => e.target.files?.[0] && upload.mutate(e.target.files[0])} />
+      </label>
+      {upload.isError && <Notice tone="danger">{errorMessage(upload.error)}</Notice>}
+      {t.reports.map((r) => (
+        <a key={r.id} href={`/api/staff/gbs/${gbId}/reports/${r.fileId}`} className="text-[15px] font-semibold text-action">
+          Informe del {day(r.createdAt)}
+        </a>
+      ))}
+    </Card>
+  );
+}
+
+export function StaffTestingsPage() {
+  const { id } = staffTestingsRoute.useParams();
+  const gb = useQuery(staffGbQuery(id));
+  const testings = useQuery(staffTestingsQuery(id));
+  const queryClient = useQueryClient();
+  const [creating, setCreating] = useState(false);
+  const currency = gb.data?.currency ?? 'USD';
+  return (
+    <>
+      <h1 className="m-0 text-[28px] tracking-tight">{gb.data?.name ?? 'GB'}</h1>
+      <GbTabs id={id} />
+      {creating ? (
+        <NewTestingForm
+          gbId={id}
+          onDone={async () => {
+            setCreating(false);
+            await queryClient.invalidateQueries({ queryKey: ['staff', 'gb', id, 'testings'] });
+          }}
+        />
+      ) : (
+        <Button className="self-start" onClick={() => setCreating(true)}>
+          + Nuevo testing
+        </Button>
+      )}
+      <div className="grid gap-4 lg:grid-cols-2">
+        {testings.data?.map((t) => (
+          <StaffTestingCard key={t.id} gbId={id} t={t} currency={currency} />
+        ))}
+      </div>
+    </>
+  );
+}
+
+const broadcastRoute = getRouteApi('/staff/staff/gb/$id/mensajes');
+
+export function StaffBroadcastPage() {
+  const { id } = broadcastRoute.useParams();
+  const gb = useQuery(staffGbQuery(id));
+  const [form, setForm] = useState({ title: '', body: '', audience: 'buyers' as 'buyers' | 'paid' });
+  const send = useMutation({
+    mutationFn: () => testingsApi.broadcast(id, form),
+    onSuccess: () => setForm({ ...form, title: '', body: '' }),
+  });
+  return (
+    <>
+      <h1 className="m-0 text-[28px] tracking-tight">{gb.data?.name ?? 'GB'}</h1>
+      <GbTabs id={id} />
+      <Card>
+        <h2 className="m-0 text-lg">Escribir a los compradores</h2>
+        <p className="m-0 text-sm text-ink-muted">
+          Les llega al buzón de la web. A quien tenga los avisos activados le llega además un correo que solo dice que
+          hay una novedad.
+        </p>
+        <Field label="Título" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="body" className="text-[15px] font-semibold">
+            Mensaje
+          </label>
+          <textarea
+            id="body"
+            rows={6}
+            className="rounded-[var(--radius-control)] border border-[#9ca3af] bg-surface p-3 text-base"
+            value={form.body}
+            onChange={(e) => setForm({ ...form, body: e.target.value })}
+          />
+        </div>
+        <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
+          <legend className="mb-1 text-[15px] font-semibold">¿A quién?</legend>
+          <label className="flex min-h-11 items-center gap-3">
+            <input type="radio" className="size-5" checked={form.audience === 'buyers'} onChange={() => setForm({ ...form, audience: 'buyers' })} />
+            A todos los que tienen un pedido
+          </label>
+          <label className="flex min-h-11 items-center gap-3">
+            <input type="radio" className="size-5" checked={form.audience === 'paid'} onChange={() => setForm({ ...form, audience: 'paid' })} />
+            Solo a quienes ya han pagado
+          </label>
+        </fieldset>
+        {send.isError && <Notice tone="danger">{errorMessage(send.error)}</Notice>}
+        {send.isSuccess && <Notice tone="ok">Enviado a {send.data.broadcast.recipients} personas.</Notice>}
+        <Button busy={send.isPending} className="self-start" onClick={() => send.mutate()}>
+          Enviar
+        </Button>
+      </Card>
+    </>
+  );
+}

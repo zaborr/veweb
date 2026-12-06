@@ -131,6 +131,9 @@ export function CatalogPage() {
           {gb.data.closesAt && gb.data.status === 'open' ? ` · cierra el ${day(gb.data.closesAt)}` : ''}
         </span>
         {gb.data.description && <p className="m-0 text-ink-muted">{gb.data.description}</p>}
+        <Link to="/gb/$slug/testings" params={{ slug }} className="text-[15px] font-semibold text-action">
+          Testings de laboratorio →
+        </Link>
       </div>
 
       {(catalog.data?.categories.length ?? 0) > 0 && (
