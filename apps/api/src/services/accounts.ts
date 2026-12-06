@@ -309,6 +309,7 @@ export function publicAccount(account: Account) {
     emailVerified: account.emailVerifiedAt !== null,
     needsEmail: account.email === null,
     isSuperadmin: account.isSuperadmin,
+    isRoot: account.isRoot,
     hasTotp: account.totpSecret !== null,
     securityPhrase: account.securityPhrase,
     emailNotifications: account.emailNotifications,

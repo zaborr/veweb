@@ -202,6 +202,8 @@ export const ordersApi = {
     body: { zoneId?: string | null; addressId?: string | null; acceptTerms?: boolean },
   ) => api<{ order: Order }>(`/gbs/${encodeURIComponent(slug)}/orders`, { body }),
   addAddress: (body: AddressInput) => api<{ id: string }>('/addresses', { body }),
+  updateAddress: (id: string, body: AddressInput) => api(`/addresses/${id}`, { method: 'PUT', body }),
+  deleteAddress: (id: string) => api(`/addresses/${id}`, { method: 'DELETE' }),
   pay: (orderId: string, body: { methodId: string; txHash?: string; reference?: string }) =>
     api<{ payment: { id: string } }>(`/orders/${orderId}/payments`, { body }),
   cancel: (orderId: string) => api(`/orders/${orderId}/cancel`, { method: 'POST' }),

@@ -8,6 +8,7 @@ import type { AppEnv } from '../context';
 import { ApiError } from '../lib/errors';
 import { idParam, readBody } from '../lib/validate';
 import { audit } from '../services/audit';
+import { listUsers, resetLinkFor, resetTotp, setBlocked, signOutEverywhere, userDetail } from '../services/users';
 import { mailUsage, requestServerAction, SERVER_ACTIONS, serverState } from '../services/server';
 import {
   accountByEmail,
@@ -162,6 +163,44 @@ export function adminRoutes() {
       .returning();
     await audit(deps, actor, 'settings.update', { details: body });
     return c.json({ settings: row });
+  });
+
+  /** Users: search, detail and the actions on an account. */
+  app.get('/users', async (c) => {
+    const filter = z
+      .enum(['all', 'active', 'blocked', 'claimable', 'admins'])
+      .catch('all')
+      .parse(c.req.query('estado'));
+    const page = z.coerce.number().int().min(1).max(10_000).catch(1).parse(c.req.query('pagina'));
+    return c.json(await listUsers(c.get('deps'), c.req.query('q') ?? '', filter, page));
+  });
+
+  app.get('/users/:id', async (c) => {
+    return c.json(await userDetail(c.get('deps'), idParam(c.req.param('id'))));
+  });
+
+  app.post('/users/:id/:action', async (c) => {
+    const deps = c.get('deps');
+    const actor = requireSuperadmin(c);
+    const id = idParam(c.req.param('id'));
+    const action = z
+      .enum(['block', 'unblock', 'reset-link', 'sign-out', 'reset-totp'])
+      .safeParse(c.req.param('action'));
+    if (!action.success) throw ApiError.notFound('Esta acción no existe.');
+    await audit(deps, actor, `user.${action.data}`, { type: 'account', id });
+    switch (action.data) {
+      case 'block':
+      case 'unblock':
+        return c.json({ status: await setBlocked(deps, actor, id, action.data === 'block') });
+      case 'reset-link':
+        return c.json({ link: await resetLinkFor(deps, id) });
+      case 'sign-out':
+        await signOutEverywhere(deps, id);
+        return c.body(null, 204);
+      case 'reset-totp':
+        await resetTotp(deps, id);
+        return c.body(null, 204);
+    }
   });
 
   /** The server and email, for the Servidor page. */

@@ -9,6 +9,7 @@ import { CatalogPage, HomePage } from './pages/customer';
 import { CartsPage, CheckoutPage, OrderPage, OrdersPage, PayPage } from './pages/orders';
 import { InvitationsPage } from './pages/invitations';
 import { ServerPage } from './pages/server';
+import { UserPage, UsersPage } from './pages/users';
 import { InboxPage, StaffBroadcastPage, StaffTestingsPage, TestingsPage } from './pages/phase5';
 import { StaffOrderPage, StaffOrdersPage, StaffPaymentsPage, StaffSetupPage } from './pages/staffOrders';
 import {
@@ -253,6 +254,16 @@ const invitationsRoute = createRoute({
   path: '/staff/invitaciones',
   component: InvitationsPage,
 });
+const usersRoute = createRoute({
+  getParentRoute: () => staffLayout,
+  path: '/staff/usuarios',
+  component: UsersPage,
+});
+const userRoute = createRoute({
+  getParentRoute: () => staffLayout,
+  path: '/staff/usuarios/$userId',
+  component: UserPage,
+});
 const serverRoute = createRoute({
   getParentRoute: () => staffLayout,
   path: '/staff/servidor',
@@ -303,6 +314,8 @@ const routeTree = rootRoute.addChildren([
     staffTestingsRoute,
     staffBroadcastRoute,
     invitationsRoute,
+    usersRoute,
+    userRoute,
     serverRoute,
     adminRoute,
   ]),
