@@ -1,0 +1,695 @@
+import { parseCents, formatCents } from '@veweb/domain';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { getRouteApi, Link, useNavigate } from '@tanstack/react-router';
+import { useState, type FormEvent } from 'react';
+import { GbTabs } from '../components/StaffShell';
+import { Badge, Button, buttonClass, Card, Field, Notice } from '../components/ui';
+import { useSubmit } from '../features/auth/forms';
+import {
+  LIST_LABEL,
+  staffApi,
+  staffCatalogQuery,
+  staffGbQuery,
+  staffGbsQuery,
+  staffListQuery,
+  STATUS_LABEL,
+  type AccessKind,
+  type Product,
+  type ProductInput,
+  type StaffGb,
+} from '../features/gbs/api';
+import { errorMessage } from '../lib/api';
+import { day, money } from '../lib/format';
+
+export function StaffHomePage() {
+  const gbs = useQuery(staffGbsQuery);
+  return (
+    <>
+      <h1 className="m-0 text-[28px] tracking-tight">Mis GB</h1>
+      {gbs.isError && <Notice tone="danger">{errorMessage(gbs.error)}</Notice>}
+      {gbs.data?.length === 0 && (
+        <Card>
+          <p className="m-0">Todavía no administras ningún GB. Un superadmin te lo asignará.</p>
+        </Card>
+      )}
+      <div className="grid gap-3 md:grid-cols-2">
+        {gbs.data?.map((gb) => (
+          <Link
+            key={gb.id}
+            to="/staff/gb/$id"
+            params={{ id: gb.id }}
+            className="flex flex-col gap-2 rounded-[var(--radius-card)] border border-line bg-surface p-4 text-ink no-underline"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <strong className="text-lg">{gb.name}</strong>
+              <Badge tone={gb.status === 'open' ? 'ok' : 'neutral'}>{STATUS_LABEL[gb.status]}</Badge>
+            </div>
+            <span className="text-sm text-ink-muted">/gb/{gb.slug}</span>
+          </Link>
+        ))}
+      </div>
+    </>
+  );
+}
+
+const gbRoute = getRouteApi('/staff/staff/gb/$id');
+
+function useStaffGb() {
+  const { id } = gbRoute.useParams();
+  return { id, gb: useQuery(staffGbQuery(id)) };
+}
+
+const STATUS_ACTIONS: Record<StaffGb['status'], { action: 'open' | 'close' | 'finish'; label: string; help: string }[]> = {
+  draft: [{ action: 'open', label: 'Abrir el GB', help: 'Los clientes con acceso podrán verlo y comprar.' }],
+  open: [{ action: 'close', label: 'Cerrar el GB…', help: 'No se aceptan más pedidos; los pagos y envíos siguen.' }],
+  closed: [
+    { action: 'open', label: 'Reabrir', help: 'Vuelve a aceptar pedidos.' },
+    { action: 'finish', label: 'Marcar como terminado', help: 'Cuando todo está enviado.' },
+  ],
+  finished: [],
+};
+
+export function StaffGbPage() {
+  const { id, gb } = useStaffGb();
+  const queryClient = useQueryClient();
+  const status = useMutation({
+    mutationFn: (action: 'open' | 'close' | 'finish') => staffApi.setStatus(id, action),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['staff'] }),
+  });
+
+  if (gb.isError) return <Notice tone="danger">{errorMessage(gb.error)}</Notice>;
+  if (!gb.data) return <p className="m-0 text-ink-muted">Cargando…</p>;
+  const data = gb.data;
+
+  return (
+    <>
+      <div className="flex flex-wrap items-center gap-3">
+        <h1 className="m-0 text-[28px] tracking-tight">{data.name}</h1>
+        <Badge tone={data.status === 'open' ? 'ok' : 'neutral'}>{STATUS_LABEL[data.status]}</Badge>
+      </div>
+      <GbTabs id={id} />
+      <Card>
+        <h2 className="m-0 text-lg">Estado</h2>
+        {status.isError && <Notice tone="danger">{errorMessage(status.error)}</Notice>}
+        <div className="flex flex-wrap gap-3">
+          {STATUS_ACTIONS[data.status].map((a) => (
+            <div key={a.action} className="flex flex-col gap-1">
+              <Button
+                tone={a.action === 'open' ? 'primary' : 'secondary'}
+                busy={status.isPending}
+                onClick={() => {
+                  if (a.action === 'close' && !window.confirm('¿Cerrar el GB? No se aceptarán más pedidos.')) return;
+                  status.mutate(a.action);
+                }}
+              >
+                {a.label}
+              </Button>
+              <span className="text-sm text-ink-muted">{a.help}</span>
+            </div>
+          ))}
+          {data.status === 'finished' && <p className="m-0 text-ink-muted">Este GB está terminado.</p>}
+        </div>
+      </Card>
+      <SettingsForm gb={data} />
+    </>
+  );
+}
+
+function SettingsForm({ gb }: { gb: StaffGb }) {
+  const queryClient = useQueryClient();
+  const [form, setForm] = useState({
+    name: gb.name,
+    description: gb.description,
+    visibility: gb.visibility,
+    privateMode: gb.privateMode,
+    closesAt: gb.closesAt ? gb.closesAt.slice(0, 10) : '',
+    minUnits: gb.minUnits ? String(gb.minUnits) : '',
+    terms: gb.terms,
+    autoCancelHours: String(gb.autoCancelHours),
+  });
+  const [saved, setSaved] = useState(false);
+  const { busy, errors, run } = useSubmit();
+  const set = <K extends keyof typeof form>(key: K, value: (typeof form)[K]) => {
+    setSaved(false);
+    setForm((f) => ({ ...f, [key]: value }));
+  };
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    void run(async () => {
+      await staffApi.updateGb(gb.id, {
+        name: form.name,
+        description: form.description,
+        visibility: form.visibility,
+        privateMode: form.privateMode,
+        closesAt: form.closesAt ? new Date(`${form.closesAt}T23:59:00`).toISOString() : null,
+        minUnits: form.minUnits ? Number(form.minUnits) : null,
+        terms: form.terms,
+        autoCancelHours: Number(form.autoCancelHours) || 72,
+      });
+      await queryClient.invalidateQueries({ queryKey: ['staff'] });
+      setSaved(true);
+    });
+  };
+
+  return (
+    <Card>
+      <h2 className="m-0 text-lg">Ajustes</h2>
+      <form className="flex flex-col gap-4" onSubmit={submit} noValidate>
+        {errors.message && <Notice tone="danger">{errors.message}</Notice>}
+        {saved && <Notice tone="ok">Cambios guardados.</Notice>}
+        <Field label="Nombre" value={form.name} onChange={(e) => set('name', e.target.value)} error={errors.fields.name} />
+        <Field
+          label="Descripción (opcional)"
+          help="Una o dos frases que verán los clientes."
+          value={form.description}
+          onChange={(e) => set('description', e.target.value)}
+          error={errors.fields.description}
+        />
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="visibility" className="text-[15px] font-semibold">
+            Quién lo ve
+          </label>
+          <select
+            id="visibility"
+            value={form.visibility}
+            onChange={(e) => set('visibility', e.target.value as StaffGb['visibility'])}
+            className="min-h-12 rounded-[var(--radius-control)] border border-[#9ca3af] bg-surface px-3 text-base"
+          >
+            <option value="visible">Todos los clientes con cuenta</option>
+            <option value="vip">Solo el club VIP</option>
+            <option value="hidden">Nadie (oculto)</option>
+          </select>
+        </div>
+        <label className="flex items-center gap-3 text-base font-semibold">
+          <input
+            type="checkbox"
+            className="size-5 accent-[var(--color-action)]"
+            checked={form.privateMode}
+            onChange={(e) => set('privateMode', e.target.checked)}
+          />
+          Modo privado: solo los de la lista de miembros
+        </label>
+        <div className="grid gap-4 md:grid-cols-3">
+          <Field
+            label="Cierra el (opcional)"
+            type="date"
+            value={form.closesAt}
+            onChange={(e) => set('closesAt', e.target.value)}
+            error={errors.fields.closesAt}
+          />
+          <Field
+            label="Mínimo de unidades (opcional)"
+            inputMode="numeric"
+            value={form.minUnits}
+            onChange={(e) => set('minUnits', e.target.value.replace(/\D/g, ''))}
+            error={errors.fields.minUnits}
+          />
+          <Field
+            label="Cancelar impagados tras (horas)"
+            inputMode="numeric"
+            value={form.autoCancelHours}
+            onChange={(e) => set('autoCancelHours', e.target.value.replace(/\D/g, ''))}
+            error={errors.fields.autoCancelHours}
+          />
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="terms" className="text-[15px] font-semibold">
+            Condiciones del GB
+          </label>
+          <p className="m-0 text-sm text-ink-muted">
+            El cliente las acepta antes de su primer pedido. Si las cambias, las tendrá que aceptar de nuevo.
+          </p>
+          <textarea
+            id="terms"
+            rows={6}
+            value={form.terms}
+            onChange={(e) => set('terms', e.target.value)}
+            className="rounded-[var(--radius-control)] border border-[#9ca3af] bg-surface p-3 text-base"
+          />
+        </div>
+        <Button type="submit" busy={busy} className="self-start">
+          Guardar cambios
+        </Button>
+      </form>
+    </Card>
+  );
+}
+
+export function StaffProductsPage() {
+  const { id, gb } = useStaffGb();
+  const catalog = useQuery(staffCatalogQuery(id));
+  const queryClient = useQueryClient();
+  const [category, setCategory] = useState('');
+  const refresh = () => queryClient.invalidateQueries({ queryKey: ['staff', 'gb', id, 'catalog'] });
+  const addCategory = useMutation({
+    mutationFn: () => staffApi.addCategory(id, category),
+    onSuccess: async () => {
+      setCategory('');
+      await refresh();
+    },
+  });
+  const removeCategory = useMutation({
+    mutationFn: (categoryId: string) => staffApi.deleteCategory(id, categoryId),
+    onSuccess: refresh,
+  });
+  const currency = gb.data?.currency ?? 'USD';
+
+  return (
+    <>
+      <h1 className="m-0 text-[28px] tracking-tight">{gb.data?.name ?? 'GB'}</h1>
+      <GbTabs id={id} />
+      <div className="flex flex-wrap items-start gap-5">
+        <section className="flex min-w-0 flex-[999_1_480px] flex-col gap-3" aria-label="Productos">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="m-0 text-lg">Productos</h2>
+            <Link
+              to="/staff/gb/$id/producto/$productId"
+              params={{ id, productId: 'nuevo' }}
+              className={buttonClass('primary')}
+            >
+              + Nuevo producto
+            </Link>
+          </div>
+          {catalog.data?.products.length === 0 && (
+            <Card>
+              <p className="m-0">Aún no hay productos. Crea el primero.</p>
+            </Card>
+          )}
+          {catalog.data?.products.map((p) => (
+            <Link
+              key={p.id}
+              to="/staff/gb/$id/producto/$productId"
+              params={{ id, productId: p.id }}
+              className="flex items-center justify-between gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-4 text-ink no-underline"
+            >
+              <span className="flex flex-col gap-1">
+                <strong>{p.name}</strong>
+                <span className="text-sm text-ink-muted">
+                  {p.variants
+                    .filter((v) => v.active)
+                    .map((v) => `${v.name} · ${money(v.priceCents, currency)}`)
+                    .join('  ·  ')}
+                </span>
+              </span>
+              {!p.visible && <Badge>Oculto</Badge>}
+            </Link>
+          ))}
+        </section>
+        <Card className="flex-[1_1_280px]">
+          <h2 className="m-0 text-lg">Categorías</h2>
+          <ul className="m-0 flex list-none flex-col gap-2 p-0">
+            {catalog.data?.categories.map((c) => (
+              <li key={c.id} className="flex items-center justify-between gap-2">
+                <span>{c.name}</span>
+                <button
+                  type="button"
+                  className="min-h-11 px-2 text-sm font-semibold text-danger"
+                  onClick={() => {
+                    if (window.confirm(`¿Quitar la categoría «${c.name}»? Sus productos se quedan sin categoría.`))
+                      removeCategory.mutate(c.id);
+                  }}
+                >
+                  Quitar
+                </button>
+              </li>
+            ))}
+          </ul>
+          <form
+            className="flex flex-col gap-2"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (category.trim()) addCategory.mutate();
+            }}
+          >
+            <Field label="Nueva categoría" value={category} onChange={(e) => setCategory(e.target.value)} />
+            {addCategory.isError && <Notice tone="danger">{errorMessage(addCategory.error)}</Notice>}
+            <Button type="submit" tone="secondary" busy={addCategory.isPending}>
+              Añadir categoría
+            </Button>
+          </form>
+        </Card>
+      </div>
+    </>
+  );
+}
+
+const productRoute = getRouteApi('/staff/staff/gb/$id/producto/$productId');
+
+interface VariantForm {
+  id?: string;
+  name: string;
+  price: string;
+  stock: string;
+  tiers: { min: string; price: string }[];
+}
+
+function toForm(product: Product | undefined): { base: Omit<ProductInput, 'variants'>; variants: VariantForm[] } {
+  return {
+    base: {
+      name: product?.name ?? '',
+      description: product?.description ?? '',
+      categoryId: product?.categoryId ?? null,
+      imageFileId: product?.imageFileId ?? null,
+      visible: product?.visible ?? true,
+    },
+    variants: product?.variants
+      .filter((v) => v.active)
+      .map((v) => ({
+        id: v.id,
+        name: v.name,
+        price: formatCents(v.priceCents),
+        stock: v.stock === null ? '' : String(v.stock),
+        tiers: v.tiers.map((t) => ({ min: String(t.minQuantity), price: formatCents(t.unitPriceCents) })),
+      })) ?? [{ name: '', price: '', stock: '', tiers: [] }],
+  };
+}
+
+export function ProductEditorPage() {
+  const { id, productId } = productRoute.useParams();
+  const isNew = productId === 'nuevo';
+  const catalog = useQuery(staffCatalogQuery(id));
+  const product = catalog.data?.products.find((p) => p.id === productId);
+  if (!catalog.data) return <p className="m-0 text-ink-muted">Cargando…</p>;
+  if (!isNew && !product) return <Notice tone="danger">Este producto no existe.</Notice>;
+  return <ProductEditor key={productId} gbId={id} product={product} categories={catalog.data.categories} />;
+}
+
+function ProductEditor({
+  gbId,
+  product,
+  categories,
+}: {
+  gbId: string;
+  product: Product | undefined;
+  categories: { id: string; name: string }[];
+}) {
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const initial = toForm(product);
+  const [base, setBase] = useState(initial.base);
+  const [variants, setVariants] = useState<VariantForm[]>(initial.variants);
+  const [imageUrl, setImageUrl] = useState(product?.imageUrl ?? null);
+  const { busy, errors, run } = useSubmit();
+  const [uploadError, setUploadError] = useState<string | null>(null);
+
+  const editVariant = (i: number, patch: Partial<VariantForm>) =>
+    setVariants((vs) => vs.map((v, j) => (j === i ? { ...v, ...patch } : v)));
+
+  const upload = async (file: File | undefined) => {
+    if (!file) return;
+    setUploadError(null);
+    try {
+      const res = await staffApi.uploadImage(gbId, file);
+      setBase((b) => ({ ...b, imageFileId: res.id }));
+      setImageUrl(res.url);
+    } catch (error) {
+      setUploadError(errorMessage(error));
+    }
+  };
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    void run(async () => {
+      const body: ProductInput = {
+        ...base,
+        variants: variants.map((v) => ({
+          ...(v.id ? { id: v.id } : {}),
+          name: v.name,
+          priceCents: parseCents(v.price) ?? 0,
+          stock: v.stock === '' ? null : Number(v.stock),
+          tiers: v.tiers
+            .filter((t) => t.min !== '' || t.price !== '')
+            .map((t) => ({ minQuantity: Number(t.min), unitPriceCents: parseCents(t.price) ?? 0 })),
+        })),
+      };
+      if (product) await staffApi.updateProduct(gbId, product.id, body);
+      else await staffApi.createProduct(gbId, body);
+      await queryClient.invalidateQueries({ queryKey: ['staff', 'gb', gbId, 'catalog'] });
+      await navigate({ to: '/staff/gb/$id/productos', params: { id: gbId } });
+    });
+  };
+
+  const remove = async () => {
+    if (!product || !window.confirm(`¿Borrar «${product.name}»? Para que no se vea sin borrarlo, desmarca «Visible».`))
+      return;
+    await staffApi.deleteProduct(gbId, product.id);
+    await queryClient.invalidateQueries({ queryKey: ['staff', 'gb', gbId, 'catalog'] });
+    await navigate({ to: '/staff/gb/$id/productos', params: { id: gbId } });
+  };
+
+  const input = 'min-h-12 w-full rounded-[var(--radius-control)] border border-[#9ca3af] bg-surface px-3 text-base';
+
+  return (
+    <form className="mx-auto flex w-full max-w-[880px] flex-col gap-5" onSubmit={submit} noValidate>
+      <Link to="/staff/gb/$id/productos" params={{ id: gbId }} className="text-[15px] font-semibold text-action">
+        ← Volver a productos
+      </Link>
+      <h1 className="m-0 text-[28px] tracking-tight">{product ? 'Editar producto' : 'Nuevo producto'}</h1>
+      {errors.message && <Notice tone="danger">{errors.message}</Notice>}
+
+      <Card>
+        <h2 className="m-0 text-lg">Lo básico</h2>
+        <div className="flex flex-wrap gap-4">
+          <label className="flex size-40 flex-none cursor-pointer flex-col items-center justify-center gap-1.5 overflow-hidden rounded-[14px] border-2 border-dashed border-[#9ca3af] text-center text-sm text-ink-soft">
+            {imageUrl ? <img src={imageUrl} alt="" className="size-full object-cover" /> : 'Subir foto'}
+            <input
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              className="sr-only"
+              onChange={(e) => void upload(e.target.files?.[0])}
+            />
+          </label>
+          <div className="flex flex-[1_1_320px] flex-col gap-3.5">
+            {uploadError && <Notice tone="danger">{uploadError}</Notice>}
+            <Field
+              label="Nombre"
+              value={base.name}
+              onChange={(e) => setBase({ ...base, name: e.target.value })}
+              error={errors.fields.name}
+            />
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="category" className="text-[15px] font-semibold">
+                Categoría
+              </label>
+              <select
+                id="category"
+                className={input}
+                value={base.categoryId ?? ''}
+                onChange={(e) => setBase({ ...base, categoryId: e.target.value || null })}
+              >
+                <option value="">Sin categoría</option>
+                {categories.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <Field
+              label="Descripción corta (opcional)"
+              value={base.description}
+              onChange={(e) => setBase({ ...base, description: e.target.value })}
+            />
+          </div>
+        </div>
+      </Card>
+
+      <Card>
+        <h2 className="m-0 text-lg">Versiones y precios</h2>
+        <p className="m-0 text-sm text-ink-muted">
+          Si el producto solo tiene una versión, deja una fila. El stock vacío significa «sin límite».
+        </p>
+        {errors.fields.variants && <Notice tone="danger">{errors.fields.variants}</Notice>}
+        {variants.map((v, i) => (
+          <fieldset key={i} className="m-0 flex flex-col gap-3 rounded-[12px] border border-line p-3">
+            <legend className="px-1 text-sm font-semibold text-ink-muted">Versión {i + 1}</legend>
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-[2fr_1fr_1fr_auto] md:items-end">
+              <Field
+                label="Versión"
+                placeholder="Ej.: 10 mg · vial"
+                value={v.name}
+                onChange={(e) => editVariant(i, { name: e.target.value })}
+                error={errors.fields[`variants.${i}.name`]}
+              />
+              <Field
+                label="Precio"
+                inputMode="decimal"
+                placeholder="45,00"
+                value={v.price}
+                onChange={(e) => editVariant(i, { price: e.target.value })}
+                error={errors.fields[`variants.${i}.priceCents`]}
+              />
+              <Field
+                label="Stock"
+                inputMode="numeric"
+                placeholder="Sin límite"
+                value={v.stock}
+                onChange={(e) => editVariant(i, { stock: e.target.value.replace(/\D/g, '') })}
+              />
+              <Button
+                tone="danger"
+                aria-label={`Quitar la versión ${i + 1}`}
+                disabled={variants.length === 1}
+                onClick={() => setVariants((vs) => vs.filter((_, j) => j !== i))}
+              >
+                ×
+              </Button>
+            </div>
+            <div className="flex flex-col gap-2">
+              <span className="text-sm font-semibold">Descuento por cantidad (opcional)</span>
+              {v.tiers.map((t, k) => (
+                <div key={k} className="flex flex-wrap items-center gap-2 text-base">
+                  <span>Desde</span>
+                  <input
+                    aria-label="Unidades mínimas"
+                    inputMode="numeric"
+                    className={`${input} !w-20`}
+                    value={t.min}
+                    onChange={(e) =>
+                      editVariant(i, {
+                        tiers: v.tiers.map((x, n) => (n === k ? { ...x, min: e.target.value.replace(/\D/g, '') } : x)),
+                      })
+                    }
+                  />
+                  <span>unidades, cada una a</span>
+                  <input
+                    aria-label="Precio por unidad"
+                    inputMode="decimal"
+                    className={`${input} !w-28`}
+                    value={t.price}
+                    onChange={(e) =>
+                      editVariant(i, { tiers: v.tiers.map((x, n) => (n === k ? { ...x, price: e.target.value } : x)) })
+                    }
+                  />
+                  <button
+                    type="button"
+                    className="min-h-11 px-2 text-sm font-semibold text-danger"
+                    onClick={() => editVariant(i, { tiers: v.tiers.filter((_, n) => n !== k) })}
+                  >
+                    Quitar
+                  </button>
+                </div>
+              ))}
+              {errors.fields[`variants.${i}.tiers`] && (
+                <p role="alert" className="m-0 text-sm font-semibold text-danger">
+                  {errors.fields[`variants.${i}.tiers`]}
+                </p>
+              )}
+              <button
+                type="button"
+                className="min-h-11 self-start rounded-[10px] border border-dashed border-action px-3.5 text-[15px] font-semibold text-action"
+                onClick={() => editVariant(i, { tiers: [...v.tiers, { min: '', price: '' }] })}
+              >
+                + Añadir tramo
+              </button>
+            </div>
+          </fieldset>
+        ))}
+        <button
+          type="button"
+          className="min-h-11 self-start rounded-[10px] border border-dashed border-action px-3.5 text-[15px] font-semibold text-action"
+          onClick={() => setVariants((vs) => [...vs, { name: '', price: '', stock: '', tiers: [] }])}
+        >
+          + Añadir versión
+        </button>
+      </Card>
+
+      <Card>
+        <label className="flex items-center gap-3 text-base font-semibold">
+          <input
+            type="checkbox"
+            className="size-5 accent-[var(--color-action)]"
+            checked={base.visible}
+            onChange={(e) => setBase({ ...base, visible: e.target.checked })}
+          />
+          Visible para los clientes
+        </label>
+        <p className="m-0 text-sm text-ink-muted">Desmárcalo para esconderlo sin borrarlo.</p>
+      </Card>
+
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        {product ? (
+          <Button tone="danger" onClick={() => void remove()}>
+            Borrar producto…
+          </Button>
+        ) : (
+          <span />
+        )}
+        <Button type="submit" busy={busy}>
+          Guardar
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+const listsRoute = getRouteApi('/staff/staff/gb/$id/listas');
+
+export function AccessListCard({ gbId, kind, help }: { gbId: string | null; kind: AccessKind; help: string }) {
+  const queryClient = useQueryClient();
+  const list = useQuery(staffListQuery(gbId, kind));
+  const [email, setEmail] = useState('');
+  const key = staffListQuery(gbId, kind).queryKey;
+  const add = useMutation({
+    mutationFn: () => staffApi.addToList(gbId, kind, email),
+    onSuccess: async () => {
+      setEmail('');
+      await queryClient.invalidateQueries({ queryKey: key });
+    },
+  });
+  const remove = useMutation({
+    mutationFn: (entryId: string) => staffApi.removeFromList(gbId, kind, entryId),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: key }),
+  });
+  return (
+    <Card>
+      <h2 className="m-0 text-lg">{LIST_LABEL[kind]}</h2>
+      <p className="m-0 text-sm text-ink-muted">{help}</p>
+      <ul className="m-0 flex list-none flex-col gap-1 p-0">
+        {list.data?.map((e) => (
+          <li key={e.id} className="flex items-center justify-between gap-2 border-b border-line py-1.5">
+            <span className="break-all">{e.email}</span>
+            <button
+              type="button"
+              className="min-h-11 px-2 text-sm font-semibold text-danger"
+              onClick={() => remove.mutate(e.id)}
+            >
+              Quitar
+            </button>
+          </li>
+        ))}
+        {list.data?.length === 0 && <li className="text-ink-muted">Nadie todavía.</li>}
+      </ul>
+      <form
+        className="flex flex-col gap-2"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (email.trim()) add.mutate();
+        }}
+      >
+        <Field label="Añadir por correo" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+        {add.isError && <Notice tone="danger">{errorMessage(add.error)}</Notice>}
+        <Button type="submit" tone="secondary" busy={add.isPending}>
+          Añadir
+        </Button>
+      </form>
+    </Card>
+  );
+}
+
+export function StaffListsPage() {
+  const { id } = listsRoute.useParams();
+  const gb = useQuery(staffGbQuery(id));
+  return (
+    <>
+      <h1 className="m-0 text-[28px] tracking-tight">{gb.data?.name ?? 'GB'}</h1>
+      <GbTabs id={id} />
+      <div className="grid gap-4 lg:grid-cols-3">
+        <AccessListCard gbId={id} kind="vip" help="Ven el GB cuando está marcado «Solo el club VIP»." />
+        <AccessListCard gbId={id} kind="member" help="Los únicos que lo ven con el modo privado activado." />
+        <AccessListCard gbId={id} kind="blocked" help="No ven este GB aunque cumplan lo demás." />
+      </div>
+      {gb.data?.closesAt && <p className="m-0 text-sm text-ink-muted">Cierra el {day(gb.data.closesAt)}.</p>}
+    </>
+  );
+}

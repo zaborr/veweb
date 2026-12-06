@@ -1,8 +1,12 @@
 import { QueryClient } from '@tanstack/react-query';
 import { createRootRoute, createRoute, createRouter, Outlet, redirect } from '@tanstack/react-router';
 import { CustomerShell } from './components/Shell';
+import { StaffShell } from './components/StaffShell';
 import { Card } from './components/ui';
 import { meQuery } from './features/auth/session';
+import { AdminPage } from './pages/admin';
+import { CatalogPage, HomePage } from './pages/customer';
+import { ProductEditorPage, StaffGbPage, StaffHomePage, StaffListsPage, StaffProductsPage } from './pages/staff';
 import {
   AccountPage,
   EmailBanner,
@@ -114,11 +118,8 @@ function Soon({ title }: { title: string }) {
   );
 }
 
-const homeRoute = createRoute({
-  getParentRoute: () => appLayout,
-  path: '/',
-  component: () => <Soon title="Tus GB" />,
-});
+const homeRoute = createRoute({ getParentRoute: () => appLayout, path: '/', component: HomePage });
+const catalogRoute = createRoute({ getParentRoute: () => appLayout, path: '/gb/$slug', component: CatalogPage });
 const cartRoute = createRoute({
   getParentRoute: () => appLayout,
   path: '/carrito',
@@ -135,6 +136,52 @@ const accountRoute = createRoute({
   component: AccountPage,
 });
 
+/** Administration: admins past the app code only. */
+const staffLayout = createRoute({
+  getParentRoute: () => rootRoute,
+  id: 'staff',
+  beforeLoad: async () => {
+    const me = await queryClient.ensureQueryData(meQuery);
+    if (!me.account) throw redirect({ to: '/entrar' });
+    if (!me.isAdmin) throw redirect({ to: '/' });
+    if (!me.elevated) throw redirect({ to: me.secondStep === 'setup' ? '/configurar-codigo' : '/codigo' });
+    return { isSuperadmin: me.account.isSuperadmin };
+  },
+  component: function StaffLayout() {
+    const { isSuperadmin } = staffLayout.useRouteContext();
+    return (
+      <StaffShell isSuperadmin={isSuperadmin}>
+        <Outlet />
+      </StaffShell>
+    );
+  },
+});
+const staffHomeRoute = createRoute({ getParentRoute: () => staffLayout, path: '/staff', component: StaffHomePage });
+const staffGbRoute = createRoute({ getParentRoute: () => staffLayout, path: '/staff/gb/$id', component: StaffGbPage });
+const staffProductsRoute = createRoute({
+  getParentRoute: () => staffLayout,
+  path: '/staff/gb/$id/productos',
+  component: StaffProductsPage,
+});
+const productEditorRoute = createRoute({
+  getParentRoute: () => staffLayout,
+  path: '/staff/gb/$id/producto/$productId',
+  component: ProductEditorPage,
+});
+const staffListsRoute = createRoute({
+  getParentRoute: () => staffLayout,
+  path: '/staff/gb/$id/listas',
+  component: StaffListsPage,
+});
+const adminRoute = createRoute({
+  getParentRoute: () => staffLayout,
+  path: '/admin',
+  beforeLoad: ({ context }) => {
+    if (!context.isSuperadmin) throw redirect({ to: '/staff' });
+  },
+  component: AdminPage,
+});
+
 const routeTree = rootRoute.addChildren([
   publicLayout.addChildren([
     signInRoute,
@@ -145,7 +192,15 @@ const routeTree = rootRoute.addChildren([
     secondStepRoute,
     totpSetupRoute,
   ]),
-  appLayout.addChildren([homeRoute, cartRoute, ordersRoute, accountRoute]),
+  appLayout.addChildren([homeRoute, catalogRoute, cartRoute, ordersRoute, accountRoute]),
+  staffLayout.addChildren([
+    staffHomeRoute,
+    staffGbRoute,
+    staffProductsRoute,
+    productEditorRoute,
+    staffListsRoute,
+    adminRoute,
+  ]),
 ]);
 
 export const router = createRouter({ routeTree, defaultPreload: 'intent' });

@@ -52,3 +52,26 @@ export async function api<T>(path: string, init: { method?: string; body?: unkno
 export function errorMessage(error: unknown): string {
   return error instanceof ApiError ? error.message : FALLBACK;
 }
+
+/** Uploads one file as multipart form data (field `file`). */
+export async function apiUpload<T>(path: string, file: File): Promise<T> {
+  const form = new FormData();
+  form.append('file', file);
+  let res: Response;
+  try {
+    res = await fetch(`/api${path}`, {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { accept: 'application/json', 'x-veweb': '1' },
+      body: form,
+    });
+  } catch {
+    throw new ApiError(0, 'offline', OFFLINE);
+  }
+  const data: unknown = await res.json().catch(() => null);
+  if (!res.ok) {
+    const error = (data as ErrorBody | null)?.error;
+    throw new ApiError(res.status, error?.code ?? 'error', error?.message ?? FALLBACK, error?.fields ?? {});
+  }
+  return data as T;
+}
