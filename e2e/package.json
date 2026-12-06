@@ -1,0 +1,22 @@
+{
+  "name": "@veweb/e2e",
+  "version": "0.1.0",
+  "private": true,
+  "description": "End-to-end tests in a real browser: customer and administrator.",
+  "type": "module",
+  "scripts": {
+    "seed": "tsx seed.ts",
+    "typecheck": "tsc -p tsconfig.json",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@veweb/db": "*",
+    "drizzle-orm": "^0.45.2",
+    "pg": "^8.22.0",
+    "tsx": "^4.22.4"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.57.0",
+    "@types/pg": "^8.20.0"
+  }
+}
