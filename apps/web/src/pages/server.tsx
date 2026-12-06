@@ -27,7 +27,8 @@ const DONE: Record<ServerAction, (detail: string) => string> = {
 /** Asked before running: these stop the web for a while. */
 const CONFIRM: Partial<Record<ServerAction, string>> = {
   update: 'La web se reinicia con la versión nueva (antes se hace una copia). ¿Seguimos?',
-  reboot: 'El servidor se apaga y vuelve a encender: la web y el bot no responden un par de minutos. ¿Seguimos?',
+  reboot:
+    'El servidor se apaga y vuelve a encender: la web y el bot no responden un par de minutos. ¿Seguimos?',
   restart: 'La web deja de responder unos segundos. ¿Seguimos?',
   apt: 'Se instalan las actualizaciones del sistema. Puede tardar unos minutos. ¿Seguimos?',
 };
@@ -48,19 +49,37 @@ const uptime = (s: number | null) => {
   return days > 0 ? `${days} días` : `${Math.floor(s / 3600)} h`;
 };
 
-function Meter({ label, used, total, warnAt = 0.85 }: { label: string; used: number; total: number; warnAt?: number }) {
+function Meter({
+  label,
+  used,
+  total,
+  warnAt = 0.85,
+}: {
+  label: string;
+  used: number;
+  total: number;
+  warnAt?: number;
+}) {
   const share = total > 0 ? used / total : 0;
   const pct = Math.round(share * 100);
   return (
     <div className="flex flex-col gap-1.5">
       <div className="flex justify-between text-[15px]">
         <span className="font-semibold">{label}</span>
-        <span className={share >= warnAt ? 'font-bold text-danger' : 'text-ink-soft'}>
-          {pct} % usado
-        </span>
+        <span className={share >= warnAt ? 'font-bold text-danger' : 'text-ink-soft'}>{pct} % usado</span>
       </div>
-      <div className="h-2.5 rounded-full bg-line" role="progressbar" aria-label={label} aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
-        <div className={`h-2.5 rounded-full ${share >= warnAt ? 'bg-danger' : 'bg-action'}`} style={{ width: `${Math.min(100, pct)}%` }} />
+      <div
+        className="h-2.5 rounded-full bg-line"
+        role="progressbar"
+        aria-label={label}
+        aria-valuenow={pct}
+        aria-valuemin={0}
+        aria-valuemax={100}
+      >
+        <div
+          className={`h-2.5 rounded-full ${share >= warnAt ? 'bg-danger' : 'bg-action'}`}
+          style={{ width: `${Math.min(100, pct)}%` }}
+        />
       </div>
     </div>
   );
@@ -89,8 +108,9 @@ function MailCard({ mail }: { mail: ServerInfo['mail'] }) {
       </Row>
       <p className="m-0 text-sm text-ink-muted">
         El contador vuelve a cero a las{' '}
-        {new Date(mail.resetsAt).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}. Si se llega al
-        límite, los correos esperan al día siguiente; los de entrar y recuperar la contraseña salen primero.
+        {new Date(mail.resetsAt).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}. Si se
+        llega al límite, los correos esperan al día siguiente; los de entrar y recuperar la contraseña salen
+        primero.
       </p>
     </Card>
   );
@@ -129,14 +149,19 @@ export function ServerPage() {
         </Notice>
       )}
       {!server.busy && last?.finishedAt && (
-        <Notice tone={last.ok ? 'ok' : 'danger'} title={last.ok ? DONE[last.action]?.(last.detail) : `${ACTION_NAME[last.action]}: ha fallado`}>
+        <Notice
+          tone={last.ok ? 'ok' : 'danger'}
+          title={last.ok ? DONE[last.action]?.(last.detail) : `${ACTION_NAME[last.action]}: ha fallado`}
+        >
           <span className="text-sm">
             {ago(last.finishedAt)} · {last.by}
           </span>
           {last.log && (
             <details>
               <summary className="cursor-pointer text-sm font-semibold">Ver el registro</summary>
-              <pre className="mt-2 max-h-64 overflow-auto whitespace-pre-wrap rounded-[8px] bg-surface p-2 text-xs">{last.log}</pre>
+              <pre className="mt-2 max-h-64 overflow-auto whitespace-pre-wrap rounded-[8px] bg-surface p-2 text-xs">
+                {last.log}
+              </pre>
             </details>
           )}
         </Notice>
@@ -158,14 +183,20 @@ export function ServerPage() {
             <Card>
               <div className="flex items-center justify-between gap-2">
                 <h2 className="m-0 text-lg">La web</h2>
-                {s.updates > 0 ? <Badge tone="warn">Hay versión nueva</Badge> : <Badge tone="ok">Al día</Badge>}
+                {s.updates > 0 ? (
+                  <Badge tone="warn">Hay versión nueva</Badge>
+                ) : (
+                  <Badge tone="ok">Al día</Badge>
+                )}
               </div>
               <Row label="Versión">
                 {s.version ?? '—'}
                 {s.versionDate ? ` · ${new Date(s.versionDate).toLocaleDateString('es-ES')}` : ''}
               </Row>
               {s.updates > 0 && (
-                <Row label={s.updates === 1 ? '1 cambio nuevo' : `${s.updates} cambios nuevos`}>{s.updatesLatest}</Row>
+                <Row label={s.updates === 1 ? '1 cambio nuevo' : `${s.updates} cambios nuevos`}>
+                  {s.updatesLatest}
+                </Row>
               )}
               <Row label="Partes">
                 <span className="flex flex-wrap justify-end gap-1.5">
@@ -188,9 +219,20 @@ export function ServerPage() {
                 <h2 className="m-0 text-lg">Máquina</h2>
                 <span className="text-sm text-ink-muted">Comprobado {ago(s.checkedAt)}</span>
               </div>
-              {s.disk && <Meter label={`Disco · quedan ${gb(s.disk.availableKb)}`} used={s.disk.totalKb - s.disk.availableKb} total={s.disk.totalKb} />}
+              {s.disk && (
+                <Meter
+                  label={`Disco · quedan ${gb(s.disk.availableKb)}`}
+                  used={s.disk.totalKb - s.disk.availableKb}
+                  total={s.disk.totalKb}
+                />
+              )}
               {s.memory && (
-                <Meter label={`Memoria · ${gb(s.memory.totalKb)}`} used={s.memory.totalKb - s.memory.availableKb} total={s.memory.totalKb} warnAt={0.9} />
+                <Meter
+                  label={`Memoria · ${gb(s.memory.totalKb)}`}
+                  used={s.memory.totalKb - s.memory.availableKb}
+                  total={s.memory.totalKb}
+                  warnAt={0.9}
+                />
               )}
               <Row label="Encendido">{uptime(s.uptimeSeconds)}</Row>
               <Row label="Carga">
@@ -212,9 +254,13 @@ export function ServerPage() {
                 <>
                   <Row label="Actualizaciones pendientes">
                     {s.system.pending}
-                    {s.system.security > 0 && <strong className="text-danger"> ({s.system.security} de seguridad)</strong>}
+                    {s.system.security > 0 && (
+                      <strong className="text-danger"> ({s.system.security} de seguridad)</strong>
+                    )}
                   </Row>
-                  <Row label="Actualizaciones automáticas">{s.system.automatic ? 'Activadas' : 'Desactivadas'}</Row>
+                  <Row label="Actualizaciones automáticas">
+                    {s.system.automatic ? 'Activadas' : 'Desactivadas'}
+                  </Row>
                 </>
               ) : (
                 <Row label="Actualizaciones">No disponible</Row>

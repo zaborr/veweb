@@ -120,17 +120,30 @@ describe.skipIf(!TEST_DATABASE_URL)('Servidor page', () => {
     await t.deps.db.insert(emailOutbox).values([
       { toEmail: 'a@example.com', template: 'news', status: 'sent', sentAt: now },
       { toEmail: 'b@example.com', template: 'news', status: 'sent', sentAt: now },
-      { toEmail: 'c@example.com', template: 'news', status: 'sent', sentAt: new Date(now.getTime() - 2 * 86_400_000) },
+      {
+        toEmail: 'c@example.com',
+        template: 'news',
+        status: 'sent',
+        sentAt: new Date(now.getTime() - 2 * 86_400_000),
+      },
       { toEmail: 'd@example.com', template: 'news', status: 'pending' },
       { toEmail: 'e@example.com', template: 'news', status: 'failed' },
     ]);
     const plain = await mailUsage(t.deps);
-    expect(plain).toMatchObject({ limit: 300, sentToday: 2, queued: 1, failedLastDay: 1, brevoRemaining: null });
+    expect(plain).toMatchObject({
+      limit: 300,
+      sentToday: 2,
+      queued: 1,
+      failedLastDay: 1,
+      brevoRemaining: null,
+    });
 
     const asked: string[] = [];
     const fakeFetch = (async (url: string) => {
       asked.push(url);
-      return new Response(JSON.stringify({ plan: [{ type: 'free', creditsType: 'sendLimit', credits: 298 }] }));
+      return new Response(
+        JSON.stringify({ plan: [{ type: 'free', creditsType: 'sendLimit', credits: 298 }] }),
+      );
     }) as unknown as typeof fetch;
     const brevo = await mailUsage(
       { ...t.deps, config: { ...t.deps.config, MAIL_PROVIDER: 'brevo', BREVO_API_KEY: 'key' } },

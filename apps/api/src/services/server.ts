@@ -116,7 +116,11 @@ export async function serverState(dir: string | undefined): Promise<ServerState>
       backup: backupAt ? { at: backupAt, bytes: num(s.backup_size) ?? 0 } : null,
       system:
         s.apt_pending !== undefined
-          ? { pending: num(s.apt_pending) ?? 0, security: num(s.apt_security) ?? 0, automatic: s.unattended === 'on' }
+          ? {
+              pending: num(s.apt_pending) ?? 0,
+              security: num(s.apt_security) ?? 0,
+              automatic: s.unattended === 'on',
+            }
           : null,
       rebootRequired: s.reboot === '1',
     },
@@ -129,7 +133,11 @@ export async function serverState(dir: string | undefined): Promise<ServerState>
       finishedAt: seconds(t.finished),
       ok: t.ok === '1',
       detail: t.detail ?? '',
-      log: ((await readText(join(dir, 'last-task.log'))) ?? '').split('\n').slice(-30).join('\n').slice(-4000),
+      log: ((await readText(join(dir, 'last-task.log'))) ?? '')
+        .split('\n')
+        .slice(-30)
+        .join('\n')
+        .slice(-4000),
     },
   };
 }
@@ -142,7 +150,10 @@ export async function requestServerAction(
 ): Promise<string> {
   const state = await serverState(dir);
   if (!dir || !state.installed) {
-    throw ApiError.badRequest('not_installed', 'El servidor no tiene instalada esta parte. Mira deploy/README.md.');
+    throw ApiError.badRequest(
+      'not_installed',
+      'El servidor no tiene instalada esta parte. Mira deploy/README.md.',
+    );
   }
   if (state.busy) {
     throw ApiError.conflict('busy', 'Ya hay una tarea en marcha. Espera a que termine.');
@@ -154,7 +165,10 @@ export async function requestServerAction(
     await writeFile(join(dir, 'task.tmp'), body, { mode: 0o640 });
     await rename(join(dir, 'task.tmp'), join(dir, 'task'));
   } catch {
-    throw ApiError.badRequest('not_writable', 'No se pudo dejar la tarea al servidor: revisa la instalación.');
+    throw ApiError.badRequest(
+      'not_writable',
+      'No se pudo dejar la tarea al servidor: revisa la instalación.',
+    );
   }
   return id;
 }
@@ -176,7 +190,9 @@ async function brevoCredits(deps: Deps, fetchImpl: typeof fetch): Promise<number
       signal: AbortSignal.timeout(5000),
     });
     if (res.ok) {
-      const body = (await res.json()) as { plan?: { type?: string; creditsType?: string; credits?: number }[] };
+      const body = (await res.json()) as {
+        plan?: { type?: string; creditsType?: string; credits?: number }[];
+      };
       const plan = body.plan?.find((p) => p.type !== 'sms' && p.creditsType === 'sendLimit');
       value = typeof plan?.credits === 'number' ? Math.floor(plan.credits) : null;
     }
@@ -199,11 +215,16 @@ export async function mailUsage(deps: Deps, fetchImpl: typeof fetch = fetch) {
     .select({ n: count() })
     .from(emailOutbox)
     .where(and(eq(emailOutbox.status, 'sent'), gte(emailOutbox.sentAt, since)));
-  const [queued] = await deps.db.select({ n: count() }).from(emailOutbox).where(eq(emailOutbox.status, 'pending'));
+  const [queued] = await deps.db
+    .select({ n: count() })
+    .from(emailOutbox)
+    .where(eq(emailOutbox.status, 'pending'));
   const [failed] = await deps.db
     .select({ n: count() })
     .from(emailOutbox)
-    .where(and(eq(emailOutbox.status, 'failed'), gte(emailOutbox.createdAt, new Date(now.getTime() - 86_400_000))));
+    .where(
+      and(eq(emailOutbox.status, 'failed'), gte(emailOutbox.createdAt, new Date(now.getTime() - 86_400_000))),
+    );
   return {
     provider: deps.config.MAIL_PROVIDER,
     limit: deps.config.MAIL_DAILY_LIMIT,
