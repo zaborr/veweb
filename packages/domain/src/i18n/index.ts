@@ -56,3 +56,14 @@ export function tr(lang: Lang, spanish: string, vars?: Vars): string {
 export function render(lang: Lang, text: string | Msg): string {
   return typeof text === 'string' ? text : tr(lang, text.es, text.vars);
 }
+
+/**
+ * A text an organiser wrote in Spanish and, optionally, English: Spanish for
+ * Spanish, English for every other language; each falls back to the other
+ * when empty.
+ */
+export function localized(lang: Lang, es: string, en: string | null | undefined): string {
+  const english = en?.trim() ? en : null;
+  if (lang === 'es') return es.trim() ? es : (english ?? es);
+  return english ?? es;
+}

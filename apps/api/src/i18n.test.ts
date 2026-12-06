@@ -27,8 +27,8 @@ function spanishTexts(): Set<string> {
   const found = new Set<string>();
   for (const file of ROOTS.flatMap(files)) {
     const src = readFileSync(file, 'utf8')
-      .replace(/^\s*\/\/.*$/gm, '')
-      .replace(/\/\*[\s\S]*?\*\//g, '');
+      .replace(/(^|\s)\/\/.*$/gm, '$1')
+      .replace(/^\s*\/\*[\s\S]*?\*\//gm, '');
     for (const m of src.matchAll(/'((?:[^'\\\n]|\\.)*)'/g)) {
       const text = m[1]!.replace(/\\(.)/g, '$1');
       if (

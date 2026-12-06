@@ -12,6 +12,21 @@ import { ApiError } from '../lib/errors';
  * request there for them.
  */
 
+/**
+ * Leaves out where the code comes from: repository addresses and the
+ * account and branch names in merge messages.
+ */
+export function hideSource(text: string): string {
+  return text
+    .split('\n')
+    .filter((line) => !/^\s*From\s+\S*github\.com/i.test(line))
+    .join('\n')
+    .replace(/Merge pull request #\d+ from \S+/g, 'Merge')
+    .replace(/Merge branch '[^']*'(?: of \S+)?(?: into \S+)?/g, 'Merge')
+    .replace(/(?:https?:\/\/|git@)github\.com[/:]\S*/gi, '')
+    .replace(/\b[\w.-]+\/[\w.-]+\.git\b/g, '');
+}
+
 export const SERVER_ACTIONS = ['status', 'update', 'apt', 'reboot', 'backup', 'restart', 'prune'] as const;
 export type ServerAction = (typeof SERVER_ACTIONS)[number];
 
@@ -114,7 +129,7 @@ export async function serverState(dir: string | undefined): Promise<ServerState>
       version: s.version || null,
       versionDate: seconds(s.version_date),
       updates: num(s.updates) ?? 0,
-      updatesLatest: s.updates_latest || null,
+      updatesLatest: hideSource(s.updates_latest ?? '') || null,
       backup: backupAt ? { at: backupAt, bytes: num(s.backup_size) ?? 0 } : null,
       offsite: {
         enabled: s.offsite === 'on',
@@ -141,7 +156,7 @@ export async function serverState(dir: string | undefined): Promise<ServerState>
       finishedAt: seconds(t.finished),
       ok: t.ok === '1',
       detail: t.detail ?? '',
-      log: ((await readText(join(dir, 'last-task.log'))) ?? '')
+      log: hideSource((await readText(join(dir, 'last-task.log'))) ?? '')
         .split('\n')
         .slice(-30)
         .join('\n')

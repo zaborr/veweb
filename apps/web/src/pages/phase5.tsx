@@ -80,7 +80,7 @@ function JoinForm({ slug, testing, currency }: { slug: string; testing: Customer
     <div className="flex flex-col gap-3">
       <p className="m-0 text-[15px]">
         {t('Tu parte:')} <strong>{money(testing.feeCents, currency)}</strong>
-        {t('. Si quieres, puedes aportar algo más para que se hagan más análisis.')}
+        {t('. Si quieres, puedes aportar algo más.')}
       </p>
       <Field
         label={t('Aportación extra (opcional)')}
@@ -536,9 +536,7 @@ export function StaffBroadcastPage() {
       <Card>
         <h2 className="m-0 text-lg">{t('Escribir a los compradores')}</h2>
         <p className="m-0 text-sm text-ink-muted">
-          {t(
-            'Les llega al buzón de la web. A quien tenga los avisos activados le llega además un correo que solo dice que hay una novedad.',
-          )}
+          {t('Les llega al buzón de la web, y un aviso por correo a quien los tenga activados.')}
         </p>
         <Field
           label={t('Título')}

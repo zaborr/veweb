@@ -204,4 +204,6 @@ export const it: Record<string, string> = {
     "C'è già un account con questa email. Entra con quella o recupera la password.",
   'Ya hay una cuenta con este correo. Usa otro.': "C'è già un account con questa email. Usane un'altra.",
   'Ya hay una tarea en marcha. Espera a que termine.': "C'è già un'operazione in corso. Aspetta che finisca.",
+  'Esta categoría no existe.': 'Questa categoria non esiste.',
+  'Esta parte es solo para administradores.': 'Questa parte è solo per gli amministratori.',
 };

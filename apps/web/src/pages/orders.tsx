@@ -558,7 +558,7 @@ function PayForm({ order }: { order: Order }) {
             <Notice tone="danger">
               {t('Usa solo la red')} <strong>{method.chainName}</strong> {t('y la moneda')}{' '}
               <strong>{method.token}</strong>
-              {t('. Si envías por otra red, el dinero se pierde y no se puede recuperar.')}
+              {t('. Si envías por otra red, el dinero se pierde.')}
             </Notice>
           </Card>
           <Card>
@@ -578,9 +578,7 @@ function PayForm({ order }: { order: Order }) {
               {t('Ya he pagado')}
             </Button>
             <span className="text-sm text-ink-muted">
-              {t(
-                'Lo comprobamos nosotros y te avisamos por correo. Si no encuentras el código, pulsa igualmente y te ayudamos.',
-              )}
+              {t('Lo comprobamos y te avisamos. Si no encuentras el código, pulsa igualmente.')}
             </span>
           </Card>
         </>
@@ -654,12 +652,12 @@ const NOW_TEXT: Record<
   awaiting_payment: { title: t('Falta el pago'), text: t('Paga tu pedido para que cuente.'), tone: 'warn' },
   payment_review: {
     title: t('Estamos comprobando tu pago'),
-    text: t('No tienes que hacer nada. Te escribiremos cuando esté confirmado.'),
+    text: t('Te avisaremos cuando esté confirmado.'),
     tone: 'info',
   },
   paid: {
     title: t('Pagado'),
-    text: t('Lo enviaremos cuando llegue el material. No tienes que hacer nada.'),
+    text: t('Lo enviaremos cuando llegue el material.'),
     tone: 'ok',
   },
   shipped: { title: t('Enviado'), text: t('Tu pedido está de camino.'), tone: 'ok' },

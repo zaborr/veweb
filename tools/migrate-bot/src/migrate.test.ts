@@ -41,6 +41,7 @@ create table users (telegram_id bigint primary key, first_name text not null, us
 create table web_admins (id serial primary key, username text not null unique, role text not null,
   telegram_id bigint unique, password_hash text not null, created_at timestamptz not null default now());
 create table shops (id uuid primary key, slug text not null, name text not null, description text not null default '',
+  name_en text, description_en text,
   is_visible boolean not null default true, vip_only boolean not null default false, closed_at timestamptz,
   closes_at timestamptz, vip_club jsonb not null default '{}', blacklist jsonb not null default '{}',
   admin_ids jsonb not null default '[]', owner_ids jsonb not null default '[]', payment_setup jsonb,
@@ -49,6 +50,7 @@ create table shops (id uuid primary key, slug text not null, name text not null,
   sort_order int not null default 0, created_at timestamptz not null default now());
 create table categories (id uuid primary key, shop_id uuid not null, title text not null, sort_order int not null default 0);
 create table products (id uuid primary key, shop_id uuid not null, category_id uuid, title text not null,
+  title_en text, description_en text,
   description text not null default '', price int not null, image_url text, stock int, is_active boolean not null default true,
   vip_only boolean not null default false, kind text not null default 'sale', price_tiers jsonb not null default '[]',
   created_at timestamptz not null default now());
@@ -62,7 +64,7 @@ create table orders (id uuid primary key, shop_id uuid not null, user_id bigint,
   payment_log jsonb not null default '[]', closed_at timestamptz, anonymized_at timestamptz,
   created_at timestamptz not null default now(), updated_at timestamptz not null default now());
 create table order_items (id uuid primary key default gen_random_uuid(), order_id uuid not null, product_id uuid not null,
-  title text not null, variant_id uuid, variant_label text, unit_price int not null, quantity int not null, subtotal int not null);
+  title text not null, title_en text, variant_id uuid, variant_label text, unit_price int not null, quantity int not null, subtotal int not null);
 create table testings (id uuid primary key, shop_id uuid not null, product_id uuid not null, lab text not null,
   contribution int not null, fee_mode text not null, tiers jsonb not null, status text not null default 'open', draw jsonb,
   report jsonb, created_at timestamptz not null default now());

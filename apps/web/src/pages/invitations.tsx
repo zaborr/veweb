@@ -19,9 +19,7 @@ function NewLink({ link, onClose }: { link: string; onClose: () => void }) {
   const [copied, setCopied] = useState(false);
   return (
     <Notice tone="ok" title={t('Enlace listo')}>
-      <span>
-        {t('Cópialo y envíaselo. Por seguridad no se puede volver a ver: si lo pierdes, crea otro.')}
-      </span>
+      <span>{t('Cópialo y envíaselo. No se puede volver a ver.')}</span>
       <code className="break-all rounded-[8px] bg-surface p-2 text-[14px]">{link}</code>
       <div className="flex flex-wrap gap-2">
         <Button
@@ -75,7 +73,7 @@ function NewInvitation({ onLink }: { onLink: (link: string) => void }) {
             checked={kind === 'personal'}
             onChange={() => setKind('personal')}
           />
-          {t('Una persona (el enlace vale una vez)')}
+          {t('Una persona')}
         </label>
         <label className="flex min-h-11 items-center gap-3">
           <input
@@ -84,7 +82,7 @@ function NewInvitation({ onLink }: { onLink: (link: string) => void }) {
             checked={kind === 'group'}
             onChange={() => setKind('group')}
           />
-          {t('Un grupo (el mismo enlace para varias personas)')}
+          {t('Un grupo')}
         </label>
       </fieldset>
       {kind === 'personal' ? (
@@ -114,7 +112,7 @@ function NewInvitation({ onLink }: { onLink: (link: string) => void }) {
       />
       <Field
         label={t('Nota para ti (opcional)')}
-        help={t('Para recordar a quién se lo diste. Solo la ve la administración.')}
+        help={t('Para recordar a quién se lo diste.')}
         value={note}
         onChange={(e) => setNote(e.target.value)}
       />
@@ -148,7 +146,7 @@ function ClaimBotAccount({ onLink }: { onLink: (link: string) => void }) {
       <h2 className="m-0 text-lg">{t('Cuentas del bot sin reclamar')}</h2>
       <p className="m-0 text-[15px] text-ink-muted">
         {t(
-          'Quien tenía usuario web en el bot puede entrar con él y su contraseña. Para el resto, busca su @usuario de Telegram (o tg: y su número) y envíale su enlace: al abrirlo crea su contraseña y se queda con sus pedidos.',
+          'Quien tenía usuario web en el bot entra con él y su contraseña. Al resto, búscalo por su @usuario de Telegram y envíale su enlace.',
         )}
       </p>
       <Field

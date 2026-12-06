@@ -42,7 +42,7 @@ git fetch --quiet origin main 2>/dev/null
   kv version "$(git rev-parse --short HEAD 2>/dev/null)"
   kv version_date "$(git log -1 --format=%ct 2>/dev/null)"
   kv updates "$(git rev-list --count HEAD..origin/main 2>/dev/null || echo 0)"
-  kv updates_latest "$(git log -1 --format=%s origin/main 2>/dev/null | cut -c 1-120)"
+  kv updates_latest "$(git log -1 --no-merges --format=%s origin/main 2>/dev/null | cut -c 1-120)"
 
   last=$(ls -t backups/veweb-*.sql.gz 2>/dev/null | head -n 1)
   if [ -n "$last" ]; then

@@ -6,6 +6,8 @@ import { requireElevated } from '../auth/guards';
 import { requireAccount } from '../auth/session';
 import type { AppEnv } from '../context';
 import { ApiError } from '../lib/errors';
+import { requestLang } from '../lib/lang';
+import { localized } from '@veweb/domain';
 import { idParam, readBody } from '../lib/validate';
 import { audit } from '../services/audit';
 import { gbForAccount, managedGb } from '../services/gbs';
@@ -13,6 +15,7 @@ import {
   addressBody,
   addressesOf,
   cancelOrder,
+  cartFor,
   cartOf,
   orderView,
   ordersOf,
@@ -57,19 +60,32 @@ export function customerOrderRoutes() {
     const account = requireAccount(c);
     const rows = await c
       .get('deps')
-      .db.select({ slug: gbs.slug, name: gbs.name, lines: count(), units: sum(cartItems.quantity) })
+      .db.select({
+        slug: gbs.slug,
+        name: gbs.name,
+        nameEn: gbs.nameEn,
+        lines: count(),
+        units: sum(cartItems.quantity),
+      })
       .from(cartItems)
       .innerJoin(gbs, eq(gbs.id, cartItems.gbId))
       .where(eq(cartItems.accountId, account.id))
-      .groupBy(gbs.slug, gbs.name);
-    return c.json({ carts: rows.map((r) => ({ ...r, units: Number(r.units ?? 0) })) });
+      .groupBy(gbs.slug, gbs.name, gbs.nameEn);
+    const lang = requestLang(c);
+    return c.json({
+      carts: rows.map(({ nameEn, ...r }) => ({
+        ...r,
+        name: localized(lang, r.name, nameEn),
+        units: Number(r.units ?? 0),
+      })),
+    });
   });
 
   app.get('/gbs/:slug/cart', async (c) => {
     const deps = c.get('deps');
     const account = requireAccount(c);
     const { gb } = await gbForAccount(deps, account, c.req.param('slug'));
-    return c.json({ cart: await cartOf(deps, account, gb) });
+    return c.json({ cart: cartFor(await cartOf(deps, account, gb), requestLang(c)) });
   });
 
   app.put('/gbs/:slug/cart/:variantId', async (c) => {
@@ -81,7 +97,7 @@ export function customerOrderRoutes() {
       z.object({ quantity: z.number().int().min(0).max(1000, 'Como mucho 1000 unidades.') }),
     );
     await setCartQuantity(deps, account, gb, idParam(c.req.param('variantId')), body.quantity);
-    return c.json({ cart: await cartOf(deps, account, gb) });
+    return c.json({ cart: cartFor(await cartOf(deps, account, gb), requestLang(c)) });
   });
 
   app.post('/gbs/:slug/orders', async (c) => {
@@ -97,7 +113,7 @@ export function customerOrderRoutes() {
       }),
     );
     const order = await placeOrder(deps, account, gb, body);
-    return c.json({ order: await orderView(deps, order, true) }, 201);
+    return c.json({ order: await orderView(deps, order, true, requestLang(c)) }, 201);
   });
 
   app.get('/orders', async (c) => {
@@ -119,7 +135,9 @@ export function customerOrderRoutes() {
   app.get('/orders/:id', async (c) => {
     const deps = c.get('deps');
     const order = await ownOrder(deps, requireAccount(c), idParam(c.req.param('id')));
-    return c.json({ order: await orderView(deps, order, order.status === 'awaiting_payment') });
+    return c.json({
+      order: await orderView(deps, order, order.status === 'awaiting_payment', requestLang(c)),
+    });
   });
 
   app.post('/orders/:id/cancel', async (c) => {

@@ -18,6 +18,10 @@ export interface PublicGb {
 }
 
 export interface StaffGb extends Omit<PublicGb, 'isAdmin'> {
+  /** English versions of the organiser's texts (null: the Spanish one). */
+  nameEn: string | null;
+  descriptionEn: string | null;
+  termsEn: string | null;
   visibility: 'visible' | 'hidden' | 'vip';
   privateMode: boolean;
   terms: string;
@@ -44,6 +48,9 @@ export interface Product {
   categoryId: string | null;
   name: string;
   description: string;
+  /** Only for admins: the English versions. */
+  nameEn?: string | null;
+  descriptionEn?: string | null;
   imageUrl: string | null;
   imageFileId: string | null;
   visible: boolean;
@@ -54,6 +61,7 @@ export interface Product {
 export interface Category {
   id: string;
   name: string;
+  nameEn?: string | null;
   position: number;
 }
 
@@ -65,6 +73,8 @@ export interface Catalog {
 export interface ProductInput {
   name: string;
   description: string;
+  nameEn: string;
+  descriptionEn: string;
   categoryId: string | null;
   imageFileId: string | null;
   visible: boolean;
@@ -138,7 +148,8 @@ export const staffApi = {
     api<{ gb: StaffGb }>(`/staff/gbs/${id}`, { method: 'PATCH', body }),
   setStatus: (id: string, action: 'open' | 'close' | 'finish') =>
     api<{ gb: StaffGb }>(`/staff/gbs/${id}/status`, { body: { action } }),
-  addCategory: (id: string, name: string) => api(`/staff/gbs/${id}/categories`, { body: { name } }),
+  addCategory: (id: string, name: string, nameEn: string) =>
+    api(`/staff/gbs/${id}/categories`, { body: { name, nameEn } }),
   deleteCategory: (id: string, categoryId: string) =>
     api(`/staff/gbs/${id}/categories/${categoryId}`, { method: 'DELETE' }),
   createProduct: (id: string, body: ProductInput) =>

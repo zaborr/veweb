@@ -161,9 +161,7 @@ export function ForgotPasswordPage() {
     >
       {sent ? (
         <Notice tone="ok" title={t('Revisa tu correo')}>
-          {t(
-            'Si hay una cuenta con ese correo, te acabamos de enviar el enlace. Caduca en 1 hora. Mira también en la carpeta de spam.',
-          )}
+          {t('Si hay una cuenta con ese correo, te hemos enviado el enlace. Mira también en spam.')}
         </Notice>
       ) : (
         <form className="flex flex-col gap-4" onSubmit={submit} noValidate>
@@ -203,9 +201,7 @@ export function ClaimPage() {
   return (
     <FormShell
       title={t('Tu cuenta, ahora en la web')}
-      lead={t(
-        'Ya tienes tus pedidos aquí. Solo falta tu correo, para entrar con él a partir de ahora y recuperar la contraseña si la olvidas.',
-      )}
+      lead={t('Ya tienes tus pedidos aquí. Solo falta tu correo para entrar a partir de ahora.')}
     >
       <form className="flex flex-col gap-4" onSubmit={submit} noValidate>
         {errors.message && <Notice tone="danger">{errors.message}</Notice>}
@@ -245,9 +241,7 @@ export function ResetPasswordPage() {
       {done ? (
         <>
           <Notice tone="ok" title={t('Contraseña cambiada')}>
-            {t(
-              'Ya puedes entrar con la nueva. Por seguridad hemos cerrado la sesión en los demás dispositivos.',
-            )}
+            {t('Ya puedes entrar con la nueva.')}
           </Notice>
           <Link to="/entrar" className={buttonClass('primary', true)}>
             {t('Entrar')}
@@ -281,7 +275,7 @@ export function SecondStepPage() {
   return (
     <FormShell
       title={t('Código de tu app')}
-      lead={t('Abre tu app de códigos (Google Authenticator, Aegis…) y escribe los 6 números de veweb.')}
+      lead={t('Abre tu app de códigos y escribe los 6 números de veweb.')}
       footer={t('¿Has perdido el móvil? Escribe uno de tus códigos de recuperación.')}
     >
       <CodeForm
@@ -480,13 +474,11 @@ function AccountSettings({
           checked={emailNotifications}
           onChange={(e) => save.mutate({ emailNotifications: e.target.checked })}
         />
-        {t('Avisarme por correo cuando haya novedades (el correo no lleva datos, solo te invita a entrar).')}
+        {t('Avisarme por correo cuando haya novedades')}
       </label>
       <Field
         label={t('Frase de seguridad (opcional)')}
-        help={t(
-          'Una frase que solo tú conoces. La verás arriba en cada página: si algún día no aparece, no estás en la web buena.',
-        )}
+        help={t('La verás arriba en cada página. Si no aparece, no estás en la web buena.')}
         value={phrase}
         onChange={(e) => setPhrase(e.target.value)}
       />

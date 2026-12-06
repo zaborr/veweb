@@ -1,7 +1,7 @@
 import { parseCents, formatCents } from '@veweb/domain';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { getRouteApi, Link, useNavigate, useParams } from '@tanstack/react-router';
-import { useState, type FormEvent } from 'react';
+import { useState, type FormEvent, type ReactNode } from 'react';
 import { GbTabs } from '../components/StaffShell';
 import { Badge, Button, buttonClass, Card, Field, Notice } from '../components/ui';
 import { useSubmit } from '../features/auth/forms';
@@ -150,6 +150,9 @@ function SettingsForm({ gb }: { gb: StaffGb }) {
   const [form, setForm] = useState({
     name: gb.name,
     description: gb.description,
+    nameEn: gb.nameEn ?? '',
+    descriptionEn: gb.descriptionEn ?? '',
+    termsEn: gb.termsEn ?? '',
     visibility: gb.visibility,
     privateMode: gb.privateMode,
     closesAt: gb.closesAt ? gb.closesAt.slice(0, 10) : '',
@@ -169,6 +172,9 @@ function SettingsForm({ gb }: { gb: StaffGb }) {
       await staffApi.updateGb(gb.id, {
         name: form.name,
         description: form.description,
+        nameEn: form.nameEn,
+        descriptionEn: form.descriptionEn,
+        termsEn: form.termsEn,
         visibility: form.visibility,
         privateMode: form.privateMode,
         closesAt: form.closesAt ? new Date(`${form.closesAt}T23:59:00`).toISOString() : null,
@@ -264,6 +270,32 @@ function SettingsForm({ gb }: { gb: StaffGb }) {
             className="rounded-[var(--radius-control)] border border-[#9ca3af] bg-surface p-3 text-base"
           />
         </div>
+        <EnglishVersion open={Boolean(gb.nameEn || gb.descriptionEn || gb.termsEn)}>
+          <Field
+            label={t('Nombre en inglés')}
+            value={form.nameEn}
+            onChange={(e) => set('nameEn', e.target.value)}
+            error={errors.fields.nameEn}
+          />
+          <Field
+            label={t('Descripción en inglés')}
+            value={form.descriptionEn}
+            onChange={(e) => set('descriptionEn', e.target.value)}
+            error={errors.fields.descriptionEn}
+          />
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="terms-en" className="text-[15px] font-semibold">
+              {t('Condiciones en inglés')}
+            </label>
+            <textarea
+              id="terms-en"
+              rows={6}
+              value={form.termsEn}
+              onChange={(e) => set('termsEn', e.target.value)}
+              className="rounded-[var(--radius-control)] border border-[#9ca3af] bg-surface p-3 text-base"
+            />
+          </div>
+        </EnglishVersion>
         <Button type="submit" busy={busy} className="self-start">
           {t('Guardar cambios')}
         </Button>
@@ -272,16 +304,44 @@ function SettingsForm({ gb }: { gb: StaffGb }) {
   );
 }
 
+/**
+ * The English version of an organiser's texts, folded away: whoever uses the
+ * web in English, Italian or Portuguese sees it; empty, they see the Spanish.
+ */
+function EnglishVersion({ open, children }: { open: boolean; children: ReactNode }) {
+  // Opens by itself only if there is already an English text; then it is the person's call.
+  const [isOpen, setOpen] = useState(open);
+  return (
+    <details
+      open={isOpen}
+      onToggle={(e) => setOpen(e.currentTarget.open)}
+      className="rounded-[12px] border border-line p-3"
+    >
+      <summary className="min-h-11 cursor-pointer content-center text-[15px] font-semibold">
+        {t('Versión en inglés (opcional)')}
+      </summary>
+      <p className="mt-1 mb-3 text-sm text-ink-muted">
+        {t(
+          'La ve quien usa la web en inglés, italiano o portugués. Lo que dejes vacío se muestra en español.',
+        )}
+      </p>
+      <div className="flex flex-col gap-3.5">{children}</div>
+    </details>
+  );
+}
+
 export function StaffProductsPage() {
   const { id, gb } = useStaffGb();
   const catalog = useQuery(staffCatalogQuery(id));
   const queryClient = useQueryClient();
   const [category, setCategory] = useState('');
+  const [categoryEn, setCategoryEn] = useState('');
   const refresh = () => queryClient.invalidateQueries({ queryKey: ['staff', 'gb', id, 'catalog'] });
   const addCategory = useMutation({
-    mutationFn: () => staffApi.addCategory(id, category),
+    mutationFn: () => staffApi.addCategory(id, category, categoryEn),
     onSuccess: async () => {
       setCategory('');
+      setCategoryEn('');
       await refresh();
     },
   });
@@ -337,7 +397,10 @@ export function StaffProductsPage() {
           <ul className="m-0 flex list-none flex-col gap-2 p-0">
             {catalog.data?.categories.map((c) => (
               <li key={c.id} className="flex items-center justify-between gap-2">
-                <span>{c.name}</span>
+                <span>
+                  {c.name}
+                  {c.nameEn && <span className="text-ink-muted"> · {c.nameEn}</span>}
+                </span>
                 <button
                   type="button"
                   className="min-h-11 px-2 text-sm font-semibold text-danger"
@@ -369,6 +432,11 @@ export function StaffProductsPage() {
               value={category}
               onChange={(e) => setCategory(e.target.value)}
             />
+            <Field
+              label={t('En inglés (opcional)')}
+              value={categoryEn}
+              onChange={(e) => setCategoryEn(e.target.value)}
+            />
             {addCategory.isError && <Notice tone="danger">{errorMessage(addCategory.error)}</Notice>}
             <Button type="submit" tone="secondary" busy={addCategory.isPending}>
               {t('Añadir categoría')}
@@ -398,6 +466,8 @@ function toForm(product: Product | undefined): {
     base: {
       name: product?.name ?? '',
       description: product?.description ?? '',
+      nameEn: product?.nameEn ?? '',
+      descriptionEn: product?.descriptionEn ?? '',
       categoryId: product?.categoryId ?? null,
       imageFileId: product?.imageFileId ?? null,
       visible: product?.visible ?? true,
@@ -555,6 +625,19 @@ function ProductEditor({
               value={base.description}
               onChange={(e) => setBase({ ...base, description: e.target.value })}
             />
+            <EnglishVersion open={Boolean(base.nameEn || base.descriptionEn)}>
+              <Field
+                label={t('Nombre en inglés')}
+                value={base.nameEn}
+                onChange={(e) => setBase({ ...base, nameEn: e.target.value })}
+                error={errors.fields.nameEn}
+              />
+              <Field
+                label={t('Descripción en inglés')}
+                value={base.descriptionEn}
+                onChange={(e) => setBase({ ...base, descriptionEn: e.target.value })}
+              />
+            </EnglishVersion>
           </div>
         </div>
       </Card>
@@ -562,7 +645,7 @@ function ProductEditor({
       <Card>
         <h2 className="m-0 text-lg">{t('Versiones y precios')}</h2>
         <p className="m-0 text-sm text-ink-muted">
-          {t('Si el producto solo tiene una versión, deja una fila. El stock vacío significa «sin límite».')}
+          {t('Si el producto solo tiene una versión, deja una fila. Stock vacío: sin límite.')}
         </p>
         {errors.fields.variants && <Notice tone="danger">{errors.fields.variants}</Notice>}
         {variants.map((v, i) => (

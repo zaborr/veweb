@@ -19,9 +19,21 @@ const cents = z
   .positive('El precio tiene que ser mayor que cero.')
   .max(100_000_000);
 
+/** An optional English text: blank becomes null, left out stays as it was. */
+const english = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max)
+    .nullish()
+    .transform((v) => (v === undefined ? undefined : v || null));
+
 const productBody = z.object({
   name: z.string().trim().min(1, 'Escribe el nombre del producto.').max(120),
   description: z.string().trim().max(2000).default(''),
+  /** English versions; empty means "the Spanish one". */
+  nameEn: english(120),
+  descriptionEn: english(2000),
   categoryId: z.uuid().nullable().default(null),
   imageFileId: z.uuid().nullable().default(null),
   visible: z.boolean().default(true),
@@ -45,6 +57,7 @@ const productBody = z.object({
 
 const categoryBody = z.object({
   name: z.string().trim().min(1, 'Escribe el nombre de la categoría.').max(60),
+  nameEn: english(60),
   position: z.number().int().min(0).optional(),
 });
 
@@ -70,7 +83,7 @@ export function staffCatalogRoutes() {
     const body = await readBody(c, categoryBody);
     const [cat] = await deps.db
       .insert(categories)
-      .values({ gbId: gb.id, name: body.name, position: body.position ?? 0 })
+      .values({ gbId: gb.id, name: body.name, nameEn: body.nameEn, position: body.position ?? 0 })
       .returning();
     await audit(deps, actor, 'category.create', { gbId: gb.id, type: 'category', id: cat?.id });
     return c.json({ category: cat }, 201);

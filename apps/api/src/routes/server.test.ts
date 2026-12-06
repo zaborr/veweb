@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { emailOutbox } from '@veweb/db';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
-import { mailUsage, parseKeyValues, resetBrevoCache } from '../services/server';
+import { hideSource, mailUsage, parseKeyValues, resetBrevoCache } from '../services/server';
 import { createAccount, signedIn } from '../test/accounts';
 import { TEST_DATABASE_URL, useTestApi } from '../test/helpers';
 
@@ -155,5 +155,20 @@ describe.skipIf(!TEST_DATABASE_URL)('Servidor page', () => {
     );
     expect(brevo.brevoRemaining).toBe(298);
     expect(asked).toEqual(['https://api.brevo.com/v3/account']);
+  });
+});
+
+describe('hideSource', () => {
+  it('leaves out the repository and the GitHub account', () => {
+    const log = [
+      'From https://github.com/someone/somerepo',
+      '   abc..def  main -> origin/main',
+      'Updated to 1a2b3c Merge pull request #46 from someone/feat-x',
+      "Merge branch 'main' of github.com:someone/somerepo",
+      'see git@github.com:someone/somerepo.git',
+    ].join('\n');
+    const out = hideSource(log);
+    expect(out).not.toMatch(/someone|somerepo|github/i);
+    expect(out).toContain('Updated to 1a2b3c Merge');
   });
 });
