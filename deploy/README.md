@@ -104,12 +104,13 @@ and in veweb's `.env`:
 
 ### Copying it (once)
 
-Into an empty veweb, before anyone uses it. First see what would be copied,
-then copy:
+Into an empty veweb, before anyone uses it. It runs in the `worker`
+container, the one on the network shared with the bot. First see what would
+be copied, then copy:
 
 ```sh
-docker compose run --rm api node_modules/.bin/tsx tools/migrate-bot/src/index.ts
-docker compose run --rm api node_modules/.bin/tsx tools/migrate-bot/src/index.ts --write
+docker compose run --rm worker node_modules/.bin/tsx tools/migrate-bot/src/index.ts
+docker compose run --rm worker node_modules/.bin/tsx tools/migrate-bot/src/index.ts --write
 ```
 
 What is copied: every bot user as an account waiting to be claimed (web
