@@ -18,11 +18,7 @@ export function AddressesCard() {
   return (
     <Card>
       <h2 className="m-0 text-[17px]">{t('Mis direcciones')}</h2>
-      <p className="m-0 text-sm text-ink-muted">
-        {t(
-          'Al hacer un pedido eliges una de ellas.',
-        )}
-      </p>
+      <p className="m-0 text-sm text-ink-muted">{t('Al hacer un pedido eliges una de ellas.')}</p>
       {list.data?.length === 0 && !editing && <p className="m-0">{t('Todavía no tienes ninguna.')}</p>}
       {list.data?.map((a) =>
         editing !== 'new' && editing?.id === a.id ? (
@@ -119,11 +115,7 @@ export function SecurityCard({ isRoot }: { isRoot: boolean }) {
           {errors.message && !errors.fields.current && !errors.fields.password && (
             <Notice tone="danger">{errors.message}</Notice>
           )}
-          {done && (
-            <Notice tone="ok">
-              {t('Contraseña cambiada.')}
-            </Notice>
-          )}
+          {done && <Notice tone="ok">{t('Contraseña cambiada.')}</Notice>}
           <Field
             label={t('Contraseña actual')}
             type="password"

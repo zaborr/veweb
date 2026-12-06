@@ -144,9 +144,7 @@ export function SignUpForm({
         {t('Crear cuenta')}
       </Button>
       <p className="m-0 text-sm text-ink-muted">
-        {t(
-          'Te enviaremos un correo: pulsa su botón y ya podrás comprar.',
-        )}
+        {t('Te enviaremos un correo: pulsa su botón y ya podrás comprar.')}
       </p>
     </form>
   );

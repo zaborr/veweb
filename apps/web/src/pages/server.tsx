@@ -28,9 +28,7 @@ const DONE: Record<ServerAction, (detail: string) => string> = {
 /** Asked before running: these stop the web for a while. */
 const CONFIRM: Partial<Record<ServerAction, string>> = {
   update: t('La web se reinicia con la versión nueva. ¿Seguimos?'),
-  reboot: t(
-    'La web y el bot dejarán de responder un par de minutos. ¿Seguimos?',
-  ),
+  reboot: t('La web y el bot dejarán de responder un par de minutos. ¿Seguimos?'),
   restart: t('La web deja de responder unos segundos. ¿Seguimos?'),
   apt: t('Se instalan las actualizaciones del sistema. Puede tardar unos minutos. ¿Seguimos?'),
 };
@@ -321,9 +319,7 @@ export function ServerPage() {
                 )}
               </Row>
               <p className="m-0 text-sm text-ink-muted">
-                {t(
-                  'Se hace sola cada noche y antes de cada actualización.',
-                )}
+                {t('Se hace sola cada noche y antes de cada actualización.')}
               </p>
               <div className="flex flex-wrap gap-2">{button('backup')}</div>
             </Card>

@@ -13,10 +13,10 @@ fi
 
 git fetch --quiet origin
 if [ "$(git rev-list --count HEAD..origin/main)" -eq 0 ]; then
-  echo "Already up to date ($(git log -1 --format='%h %s'))."
+  echo "Already up to date ($(git log -1 --no-merges --format='%h %s'))."
   exit 0
 fi
-git log --oneline HEAD..origin/main
+git log --oneline --no-merges HEAD..origin/main
 
 # From deploy/: Compose reads compose.yml, .env and compose.override.yml there.
 compose() { (cd deploy && docker compose "$@"); }
@@ -27,4 +27,4 @@ fi
 git merge --ff-only --quiet origin/main
 compose up -d --build --remove-orphans
 docker image prune -f >/dev/null
-echo "Updated to $(git log -1 --format='%h %s')."
+echo "Updated to $(git log -1 --no-merges --format='%h %s')."

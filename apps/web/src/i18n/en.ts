@@ -664,40 +664,57 @@ export const en: Record<string, string> = {
   'Referencia del cliente:': "Customer's reference:",
   'No encontramos esta página': "We can't find this page",
   'Puede que el enlace esté mal o que ya no exista.': 'The link may be wrong or no longer exist.',
-  "Nombre en inglés": "Name in English",
-  "Descripción en inglés": "Description in English",
-  "Condiciones en inglés": "Terms in English",
-  "Versión en inglés (opcional)": "English version (optional)",
-  "La ve quien usa la web en inglés, italiano o portugués. Lo que dejes vacío se muestra en español.": "Shown to whoever uses the web in English, Italian or Portuguese. Whatever you leave empty is shown in Spanish.",
-  "En inglés (opcional)": "In English (optional)",
-  "Avisarme por correo cuando haya novedades": "Email me when there is news",
-  "Abre tu app de códigos y escribe los 6 números de veweb.": "Open your authenticator app and type veweb's 6 digits.",
-  "Cópialo y envíaselo. No se puede volver a ver.": "Copy it and send it. It cannot be shown again.",
-  "El contador vuelve a cero a las {a}. Si se llega al límite, los correos salen al día siguiente.": "The counter goes back to zero at {a}. If the limit is reached, emails go out the next day.",
-  "La web se reinicia con la versión nueva. ¿Seguimos?": "The web restarts with the new version. Go ahead?",
-  "Les llega al buzón de la web, y un aviso por correo a quien los tenga activados.": "It reaches their inbox on the web, and an email notice to those who have them on.",
-  "Lo comprobamos y te avisamos. Si no encuentras el código, pulsa igualmente.": "We check it and let you know. If you can't find the code, tap anyway.",
-  "No podrá entrar. Sus pedidos no cambian. ¿Bloquear?": "They will not be able to sign in. Their orders do not change. Block?",
-  "Para cambiar una wallet, añade la nueva y desactiva la antigua.": "To change a wallet, add the new one and turn off the old one.",
-  "Pasado este tiempo se borran la dirección y el teléfono de los pedidos enviados.": "After this time the address and phone of shipped orders are deleted.",
-  "Puedes salir de esta página: la tarea sigue sola.": "You can leave this page: the task goes on by itself.",
-  "Quien tenía usuario web en el bot entra con él y su contraseña. Al resto, búscalo por su @usuario de Telegram y envíale su enlace.": "Those who had a web username in the bot sign in with it and their password. For the rest, search their Telegram @username and send them their link.",
-  "Al hacer un pedido eliges una de ellas.": "When ordering you pick one of them.",
-  "Se hace sola cada noche y antes de cada actualización.": "It runs by itself every night and before each update.",
-  "Si el producto solo tiene una versión, deja una fila. Stock vacío: sin límite.": "If the product has only one version, leave one row. Empty stock: no limit.",
-  "Si hay una cuenta con ese correo, te hemos enviado el enlace. Mira también en spam.": "If there is an account with that email, we have sent you the link. Check spam too.",
-  "Sin zonas, el pedido no pide dirección.": "Without zones, the order asks for no address.",
-  "Te enviaremos un correo: pulsa su botón y ya podrás comprar.": "We'll send you an email: tap its button and you can buy.",
-  "Tendrá que volver a configurar la app de códigos. ¿Seguimos?": "They will have to set up the authenticator app again. Go ahead?",
-  "Un grupo": "A group",
-  "La verás arriba en cada página. Si no aparece, no estás en la web buena.": "You'll see it on top of every page. If it doesn't show, you are not on the real site.",
-  "Ya puedes entrar con la nueva.": "You can now sign in with the new one.",
-  "Contraseña cambiada.": "Password changed.",
-  "Ya tienes tus pedidos aquí. Solo falta tu correo para entrar a partir de ahora.": "Your orders are already here. All that is missing is your email, to sign in from now on.",
-  ". Si envías por otra red, el dinero se pierde.": ". If you send on another network, the money is lost.",
-  ". Si quieres, puedes aportar algo más.": ". If you like, you can add something extra.",
-  "Para recordar a quién se lo diste.": "To remember who you gave it to.",
-  "Lo enviaremos cuando llegue el material.": "We'll ship it when the goods arrive.",
-  "Te avisaremos cuando esté confirmado.": "We'll let you know when it is confirmed.",
-  "La web y el bot dejarán de responder un par de minutos. ¿Seguimos?": "The web and the bot will stop answering for a couple of minutes. Go ahead?",
+  'Nombre en inglés': 'Name in English',
+  'Descripción en inglés': 'Description in English',
+  'Condiciones en inglés': 'Terms in English',
+  'Versión en inglés (opcional)': 'English version (optional)',
+  'La ve quien usa la web en inglés, italiano o portugués. Lo que dejes vacío se muestra en español.':
+    'Shown to whoever uses the web in English, Italian or Portuguese. Whatever you leave empty is shown in Spanish.',
+  'En inglés (opcional)': 'In English (optional)',
+  'Avisarme por correo cuando haya novedades': 'Email me when there is news',
+  'Abre tu app de códigos y escribe los 6 números de veweb.':
+    "Open your authenticator app and type veweb's 6 digits.",
+  'Cópialo y envíaselo. No se puede volver a ver.': 'Copy it and send it. It cannot be shown again.',
+  'El contador vuelve a cero a las {a}. Si se llega al límite, los correos salen al día siguiente.':
+    'The counter goes back to zero at {a}. If the limit is reached, emails go out the next day.',
+  'La web se reinicia con la versión nueva. ¿Seguimos?': 'The web restarts with the new version. Go ahead?',
+  'Les llega al buzón de la web, y un aviso por correo a quien los tenga activados.':
+    'It reaches their inbox on the web, and an email notice to those who have them on.',
+  'Lo comprobamos y te avisamos. Si no encuentras el código, pulsa igualmente.':
+    "We check it and let you know. If you can't find the code, tap anyway.",
+  'No podrá entrar. Sus pedidos no cambian. ¿Bloquear?':
+    'They will not be able to sign in. Their orders do not change. Block?',
+  'Para cambiar una wallet, añade la nueva y desactiva la antigua.':
+    'To change a wallet, add the new one and turn off the old one.',
+  'Pasado este tiempo se borran la dirección y el teléfono de los pedidos enviados.':
+    'After this time the address and phone of shipped orders are deleted.',
+  'Puedes salir de esta página: la tarea sigue sola.': 'You can leave this page: the task goes on by itself.',
+  'Quien tenía usuario web en el bot entra con él y su contraseña. Al resto, búscalo por su @usuario de Telegram y envíale su enlace.':
+    'Those who had a web username in the bot sign in with it and their password. For the rest, search their Telegram @username and send them their link.',
+  'Al hacer un pedido eliges una de ellas.': 'When ordering you pick one of them.',
+  'Se hace sola cada noche y antes de cada actualización.':
+    'It runs by itself every night and before each update.',
+  'Si el producto solo tiene una versión, deja una fila. Stock vacío: sin límite.':
+    'If the product has only one version, leave one row. Empty stock: no limit.',
+  'Si hay una cuenta con ese correo, te hemos enviado el enlace. Mira también en spam.':
+    'If there is an account with that email, we have sent you the link. Check spam too.',
+  'Sin zonas, el pedido no pide dirección.': 'Without zones, the order asks for no address.',
+  'Te enviaremos un correo: pulsa su botón y ya podrás comprar.':
+    "We'll send you an email: tap its button and you can buy.",
+  'Tendrá que volver a configurar la app de códigos. ¿Seguimos?':
+    'They will have to set up the authenticator app again. Go ahead?',
+  'Un grupo': 'A group',
+  'La verás arriba en cada página. Si no aparece, no estás en la web buena.':
+    "You'll see it on top of every page. If it doesn't show, you are not on the real site.",
+  'Ya puedes entrar con la nueva.': 'You can now sign in with the new one.',
+  'Contraseña cambiada.': 'Password changed.',
+  'Ya tienes tus pedidos aquí. Solo falta tu correo para entrar a partir de ahora.':
+    'Your orders are already here. All that is missing is your email, to sign in from now on.',
+  '. Si envías por otra red, el dinero se pierde.': '. If you send on another network, the money is lost.',
+  '. Si quieres, puedes aportar algo más.': '. If you like, you can add something extra.',
+  'Para recordar a quién se lo diste.': 'To remember who you gave it to.',
+  'Lo enviaremos cuando llegue el material.': "We'll ship it when the goods arrive.",
+  'Te avisaremos cuando esté confirmado.': "We'll let you know when it is confirmed.",
+  'La web y el bot dejarán de responder un par de minutos. ¿Seguimos?':
+    'The web and the bot will stop answering for a couple of minutes. Go ahead?',
 };

@@ -321,7 +321,9 @@ function EnglishVersion({ open, children }: { open: boolean; children: ReactNode
         {t('Versión en inglés (opcional)')}
       </summary>
       <p className="mt-1 mb-3 text-sm text-ink-muted">
-        {t('La ve quien usa la web en inglés, italiano o portugués. Lo que dejes vacío se muestra en español.')}
+        {t(
+          'La ve quien usa la web en inglés, italiano o portugués. Lo que dejes vacío se muestra en español.',
+        )}
       </p>
       <div className="flex flex-col gap-3.5">{children}</div>
     </details>

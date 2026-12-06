@@ -161,9 +161,7 @@ export function ForgotPasswordPage() {
     >
       {sent ? (
         <Notice tone="ok" title={t('Revisa tu correo')}>
-          {t(
-            'Si hay una cuenta con ese correo, te hemos enviado el enlace. Mira también en spam.',
-          )}
+          {t('Si hay una cuenta con ese correo, te hemos enviado el enlace. Mira también en spam.')}
         </Notice>
       ) : (
         <form className="flex flex-col gap-4" onSubmit={submit} noValidate>
@@ -203,9 +201,7 @@ export function ClaimPage() {
   return (
     <FormShell
       title={t('Tu cuenta, ahora en la web')}
-      lead={t(
-        'Ya tienes tus pedidos aquí. Solo falta tu correo para entrar a partir de ahora.',
-      )}
+      lead={t('Ya tienes tus pedidos aquí. Solo falta tu correo para entrar a partir de ahora.')}
     >
       <form className="flex flex-col gap-4" onSubmit={submit} noValidate>
         {errors.message && <Notice tone="danger">{errors.message}</Notice>}
@@ -245,9 +241,7 @@ export function ResetPasswordPage() {
       {done ? (
         <>
           <Notice tone="ok" title={t('Contraseña cambiada')}>
-            {t(
-              'Ya puedes entrar con la nueva.',
-            )}
+            {t('Ya puedes entrar con la nueva.')}
           </Notice>
           <Link to="/entrar" className={buttonClass('primary', true)}>
             {t('Entrar')}
@@ -484,9 +478,7 @@ function AccountSettings({
       </label>
       <Field
         label={t('Frase de seguridad (opcional)')}
-        help={t(
-          'La verás arriba en cada página. Si no aparece, no estás en la web buena.',
-        )}
+        help={t('La verás arriba en cada página. Si no aparece, no estás en la web buena.')}
         value={phrase}
         onChange={(e) => setPhrase(e.target.value)}
       />

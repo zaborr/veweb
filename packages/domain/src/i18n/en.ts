@@ -203,6 +203,6 @@ export const en: Record<string, string> = {
     'There is already an account with this email. Sign in with it or reset the password.',
   'Ya hay una cuenta con este correo. Usa otro.': 'There is already an account with this email. Use another.',
   'Ya hay una tarea en marcha. Espera a que termine.': 'A task is already running. Wait for it to finish.',
-  "Esta categoría no existe.": "This category does not exist.",
-  "Esta parte es solo para administradores.": "This part is for administrators only.",
+  'Esta categoría no existe.': 'This category does not exist.',
+  'Esta parte es solo para administradores.': 'This part is for administrators only.',
 };

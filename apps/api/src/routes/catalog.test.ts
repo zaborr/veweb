@@ -43,7 +43,7 @@ describe.skipIf(!TEST_DATABASE_URL)('catalogue', () => {
     expect(created.status).toBe(201);
 
     const catalog = await admin.call('GET', `/staff/gbs/${gb.id}/catalog`);
-    expect(catalog.body?.categories).toEqual([{ id: cat.body?.category.id, name: 'Viales', position: 0 }]);
+    expect(catalog.body?.categories).toEqual([{ id: cat.body?.category.id, name: 'Viales', nameEn: null, position: 0 }]);
     expect(catalog.body?.products[0]).toMatchObject({
       name: 'Producto A',
       categoryId: cat.body?.category.id,

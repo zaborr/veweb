@@ -536,9 +536,7 @@ export function StaffBroadcastPage() {
       <Card>
         <h2 className="m-0 text-lg">{t('Escribir a los compradores')}</h2>
         <p className="m-0 text-sm text-ink-muted">
-          {t(
-            'Les llega al buzón de la web, y un aviso por correo a quien los tenga activados.',
-          )}
+          {t('Les llega al buzón de la web, y un aviso por correo a quien los tenga activados.')}
         </p>
         <Field
           label={t('Título')}

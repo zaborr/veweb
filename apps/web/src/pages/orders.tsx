@@ -578,9 +578,7 @@ function PayForm({ order }: { order: Order }) {
               {t('Ya he pagado')}
             </Button>
             <span className="text-sm text-ink-muted">
-              {t(
-                'Lo comprobamos y te avisamos. Si no encuentras el código, pulsa igualmente.',
-              )}
+              {t('Lo comprobamos y te avisamos. Si no encuentras el código, pulsa igualmente.')}
             </span>
           </Card>
         </>

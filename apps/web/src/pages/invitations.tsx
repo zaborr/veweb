@@ -19,9 +19,7 @@ function NewLink({ link, onClose }: { link: string; onClose: () => void }) {
   const [copied, setCopied] = useState(false);
   return (
     <Notice tone="ok" title={t('Enlace listo')}>
-      <span>
-        {t('Cópialo y envíaselo. No se puede volver a ver.')}
-      </span>
+      <span>{t('Cópialo y envíaselo. No se puede volver a ver.')}</span>
       <code className="break-all rounded-[8px] bg-surface p-2 text-[14px]">{link}</code>
       <div className="flex flex-wrap gap-2">
         <Button

@@ -73,7 +73,10 @@ export async function catalogOf(deps: Deps, gbId: string, forCustomer: boolean, 
       id: p.id,
       categoryId: p.categoryId,
       ...(forCustomer
-        ? { name: localized(lang, p.name, p.nameEn), description: localized(lang, p.description, p.descriptionEn) }
+        ? {
+            name: localized(lang, p.name, p.nameEn),
+            description: localized(lang, p.description, p.descriptionEn),
+          }
         : { name: p.name, description: p.description, nameEn: p.nameEn, descriptionEn: p.descriptionEn }),
       imageUrl: p.imageFileId ? `/api/files/${p.imageFileId}` : null,
       imageFileId: p.imageFileId,

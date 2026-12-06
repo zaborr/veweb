@@ -665,40 +665,57 @@ export const pt: Record<string, string> = {
   'Referencia del cliente:': 'Referência do cliente:',
   'No encontramos esta página': 'Não encontramos esta página',
   'Puede que el enlace esté mal o que ya no exista.': 'Pode ser que o link esteja errado ou já não exista.',
-  "Nombre en inglés": "Nome em inglês",
-  "Descripción en inglés": "Descrição em inglês",
-  "Condiciones en inglés": "Condições em inglês",
-  "Versión en inglés (opcional)": "Versão em inglês (opcional)",
-  "La ve quien usa la web en inglés, italiano o portugués. Lo que dejes vacío se muestra en español.": "Vê-a quem usa a web em inglês, italiano ou português. O que deixares vazio aparece em espanhol.",
-  "En inglés (opcional)": "Em inglês (opcional)",
-  "Avisarme por correo cuando haya novedades": "Avisar-me por email quando houver novidades",
-  "Abre tu app de códigos y escribe los 6 números de veweb.": "Abre a tua app de códigos e escreve os 6 números do veweb.",
-  "Cópialo y envíaselo. No se puede volver a ver.": "Copia-o e envia-lho. Não se pode voltar a ver.",
-  "El contador vuelve a cero a las {a}. Si se llega al límite, los correos salen al día siguiente.": "O contador volta a zero às {a}. Se se atingir o limite, os emails saem no dia seguinte.",
-  "La web se reinicia con la versión nueva. ¿Seguimos?": "A web reinicia com a versão nova. Continuamos?",
-  "Les llega al buzón de la web, y un aviso por correo a quien los tenga activados.": "Chega-lhes à caixa da web, e um aviso por email a quem os tem ativos.",
-  "Lo comprobamos y te avisamos. Si no encuentras el código, pulsa igualmente.": "Nós verificamos e avisamos-te. Se não encontrares o código, carrega na mesma.",
-  "No podrá entrar. Sus pedidos no cambian. ¿Bloquear?": "Não poderá entrar. As encomendas não mudam. Bloquear?",
-  "Para cambiar una wallet, añade la nueva y desactiva la antigua.": "Para mudar uma wallet, adiciona a nova e desativa a antiga.",
-  "Pasado este tiempo se borran la dirección y el teléfono de los pedidos enviados.": "Passado este tempo apagam-se a morada e o telefone das encomendas enviadas.",
-  "Puedes salir de esta página: la tarea sigue sola.": "Podes sair desta página: a tarefa continua sozinha.",
-  "Quien tenía usuario web en el bot entra con él y su contraseña. Al resto, búscalo por su @usuario de Telegram y envíale su enlace.": "Quem tinha utilizador web no bot entra com ele e a sua palavra-passe. Os restantes, procura-os pelo @utilizador do Telegram e envia-lhes o link.",
-  "Al hacer un pedido eliges una de ellas.": "Ao fazer uma encomenda escolhes uma delas.",
-  "Se hace sola cada noche y antes de cada actualización.": "Faz-se sozinha todas as noites e antes de cada atualização.",
-  "Si el producto solo tiene una versión, deja una fila. Stock vacío: sin límite.": "Se o produto só tiver uma versão, deixa uma linha. Stock vazio: sem limite.",
-  "Si hay una cuenta con ese correo, te hemos enviado el enlace. Mira también en spam.": "Se houver uma conta com esse email, enviámos-te o link. Vê também no spam.",
-  "Sin zonas, el pedido no pide dirección.": "Sem zonas, a encomenda não pede morada.",
-  "Te enviaremos un correo: pulsa su botón y ya podrás comprar.": "Vamos enviar-te um email: carrega no botão e já podes comprar.",
-  "Tendrá que volver a configurar la app de códigos. ¿Seguimos?": "Terá de voltar a configurar a app de códigos. Continuamos?",
-  "Un grupo": "Um grupo",
-  "La verás arriba en cada página. Si no aparece, no estás en la web buena.": "Vais vê-la em cima em cada página. Se não aparecer, não estás no site certo.",
-  "Ya puedes entrar con la nueva.": "Já podes entrar com a nova.",
-  "Contraseña cambiada.": "Palavra-passe alterada.",
-  "Ya tienes tus pedidos aquí. Solo falta tu correo para entrar a partir de ahora.": "As tuas encomendas já estão aqui. Só falta o teu email para entrares a partir de agora.",
-  ". Si envías por otra red, el dinero se pierde.": ". Se enviares por outra rede, o dinheiro perde-se.",
-  ". Si quieres, puedes aportar algo más.": ". Se quiseres, podes contribuir com algo mais.",
-  "Para recordar a quién se lo diste.": "Para lembrar a quem o deste.",
-  "Lo enviaremos cuando llegue el material.": "Vamos enviá-la quando chegar o material.",
-  "Te avisaremos cuando esté confirmado.": "Avisamos-te quando estiver confirmado.",
-  "La web y el bot dejarán de responder un par de minutos. ¿Seguimos?": "A web e o bot vão deixar de responder durante um par de minutos. Continuamos?",
+  'Nombre en inglés': 'Nome em inglês',
+  'Descripción en inglés': 'Descrição em inglês',
+  'Condiciones en inglés': 'Condições em inglês',
+  'Versión en inglés (opcional)': 'Versão em inglês (opcional)',
+  'La ve quien usa la web en inglés, italiano o portugués. Lo que dejes vacío se muestra en español.':
+    'Vê-a quem usa a web em inglês, italiano ou português. O que deixares vazio aparece em espanhol.',
+  'En inglés (opcional)': 'Em inglês (opcional)',
+  'Avisarme por correo cuando haya novedades': 'Avisar-me por email quando houver novidades',
+  'Abre tu app de códigos y escribe los 6 números de veweb.':
+    'Abre a tua app de códigos e escreve os 6 números do veweb.',
+  'Cópialo y envíaselo. No se puede volver a ver.': 'Copia-o e envia-lho. Não se pode voltar a ver.',
+  'El contador vuelve a cero a las {a}. Si se llega al límite, los correos salen al día siguiente.':
+    'O contador volta a zero às {a}. Se se atingir o limite, os emails saem no dia seguinte.',
+  'La web se reinicia con la versión nueva. ¿Seguimos?': 'A web reinicia com a versão nova. Continuamos?',
+  'Les llega al buzón de la web, y un aviso por correo a quien los tenga activados.':
+    'Chega-lhes à caixa da web, e um aviso por email a quem os tem ativos.',
+  'Lo comprobamos y te avisamos. Si no encuentras el código, pulsa igualmente.':
+    'Nós verificamos e avisamos-te. Se não encontrares o código, carrega na mesma.',
+  'No podrá entrar. Sus pedidos no cambian. ¿Bloquear?':
+    'Não poderá entrar. As encomendas não mudam. Bloquear?',
+  'Para cambiar una wallet, añade la nueva y desactiva la antigua.':
+    'Para mudar uma wallet, adiciona a nova e desativa a antiga.',
+  'Pasado este tiempo se borran la dirección y el teléfono de los pedidos enviados.':
+    'Passado este tempo apagam-se a morada e o telefone das encomendas enviadas.',
+  'Puedes salir de esta página: la tarea sigue sola.': 'Podes sair desta página: a tarefa continua sozinha.',
+  'Quien tenía usuario web en el bot entra con él y su contraseña. Al resto, búscalo por su @usuario de Telegram y envíale su enlace.':
+    'Quem tinha utilizador web no bot entra com ele e a sua palavra-passe. Os restantes, procura-os pelo @utilizador do Telegram e envia-lhes o link.',
+  'Al hacer un pedido eliges una de ellas.': 'Ao fazer uma encomenda escolhes uma delas.',
+  'Se hace sola cada noche y antes de cada actualización.':
+    'Faz-se sozinha todas as noites e antes de cada atualização.',
+  'Si el producto solo tiene una versión, deja una fila. Stock vacío: sin límite.':
+    'Se o produto só tiver uma versão, deixa uma linha. Stock vazio: sem limite.',
+  'Si hay una cuenta con ese correo, te hemos enviado el enlace. Mira también en spam.':
+    'Se houver uma conta com esse email, enviámos-te o link. Vê também no spam.',
+  'Sin zonas, el pedido no pide dirección.': 'Sem zonas, a encomenda não pede morada.',
+  'Te enviaremos un correo: pulsa su botón y ya podrás comprar.':
+    'Vamos enviar-te um email: carrega no botão e já podes comprar.',
+  'Tendrá que volver a configurar la app de códigos. ¿Seguimos?':
+    'Terá de voltar a configurar a app de códigos. Continuamos?',
+  'Un grupo': 'Um grupo',
+  'La verás arriba en cada página. Si no aparece, no estás en la web buena.':
+    'Vais vê-la em cima em cada página. Se não aparecer, não estás no site certo.',
+  'Ya puedes entrar con la nueva.': 'Já podes entrar com a nova.',
+  'Contraseña cambiada.': 'Palavra-passe alterada.',
+  'Ya tienes tus pedidos aquí. Solo falta tu correo para entrar a partir de ahora.':
+    'As tuas encomendas já estão aqui. Só falta o teu email para entrares a partir de agora.',
+  '. Si envías por otra red, el dinero se pierde.': '. Se enviares por outra rede, o dinheiro perde-se.',
+  '. Si quieres, puedes aportar algo más.': '. Se quiseres, podes contribuir com algo mais.',
+  'Para recordar a quién se lo diste.': 'Para lembrar a quem o deste.',
+  'Lo enviaremos cuando llegue el material.': 'Vamos enviá-la quando chegar o material.',
+  'Te avisaremos cuando esté confirmado.': 'Avisamos-te quando estiver confirmado.',
+  'La web y el bot dejarán de responder un par de minutos. ¿Seguimos?':
+    'A web e o bot vão deixar de responder durante um par de minutos. Continuamos?',
 };

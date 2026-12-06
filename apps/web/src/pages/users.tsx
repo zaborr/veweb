@@ -131,9 +131,7 @@ const ACTIONS: Record<UserAction, { label: string; confirm?: string; done: strin
   },
   'reset-totp': {
     label: t('Quitar su app de códigos'),
-    confirm: t(
-      'Tendrá que volver a configurar la app de códigos. ¿Seguimos?',
-    ),
+    confirm: t('Tendrá que volver a configurar la app de códigos. ¿Seguimos?'),
     done: t('App de códigos quitada.'),
   },
 };
