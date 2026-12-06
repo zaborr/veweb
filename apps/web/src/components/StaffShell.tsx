@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Link, useNavigate, useRouterState } from '@tanstack/react-router';
 import { useState, type ReactNode } from 'react';
 import { staffSummaryQuery } from '../features/orders/api';
+import { LanguagePicker } from './LanguagePicker';
 import { t } from '../i18n';
 
 const item =
@@ -37,6 +38,7 @@ function MenuItems({ isSuperadmin, onPick }: { isSuperadmin: boolean; onPick?: (
           </Link>
         </>
       )}
+      <LanguagePicker className="px-3 py-1" />
       <Link to="/" className={item} onClick={onPick}>
         {t('← Volver a la web')}
       </Link>
@@ -54,7 +56,7 @@ export function StaffShell({ children, isSuperadmin }: { children: ReactNode; is
     <div className="flex min-h-dvh flex-col bg-page md:flex-row">
       <header className="sticky top-0 z-20 border-b border-line bg-surface md:hidden">
         <div className="flex items-center justify-between px-4 py-2">
-          <span className="text-lg font-bold">{t('veweb · admin')}</span>
+          <span className="text-lg font-bold">veweb · admin</span>
           <button
             type="button"
             className="flex min-h-11 items-center gap-2 rounded-[10px] border border-line px-3.5 text-[15px] font-semibold"
@@ -77,7 +79,7 @@ export function StaffShell({ children, isSuperadmin }: { children: ReactNode; is
         )}
       </header>
       <aside className="hidden w-[230px] flex-none flex-col gap-1 border-r border-line bg-surface px-3 py-5 md:flex">
-        <span className="px-3 pb-3 text-xl font-bold">{t('veweb · admin')}</span>
+        <span className="px-3 pb-3 text-xl font-bold">veweb · admin</span>
         <nav aria-label={t('Administración')} className="flex flex-col gap-1">
           <MenuItems isSuperadmin={isSuperadmin} />
         </nav>
@@ -99,14 +101,14 @@ function Count({ n, label }: { n: number | undefined; label: string }) {
 }
 
 const GB_SECTIONS = [
-  { to: '/staff/gb/$id', label: 'Resumen y ajustes', exact: true },
-  { to: '/staff/gb/$id/pagos', label: 'Pagos por revisar', count: 'payments' },
-  { to: '/staff/gb/$id/pedidos', label: 'Pedidos', count: 'ship' },
-  { to: '/staff/gb/$id/productos', label: 'Productos' },
-  { to: '/staff/gb/$id/envio-y-pagos', label: 'Envío y formas de pago' },
-  { to: '/staff/gb/$id/testings', label: 'Testings' },
-  { to: '/staff/gb/$id/mensajes', label: 'Mensajes' },
-  { to: '/staff/gb/$id/listas', label: 'Listas de acceso' },
+  { to: '/staff/gb/$id', label: t('Resumen y ajustes'), exact: true },
+  { to: '/staff/gb/$id/pagos', label: t('Pagos por revisar'), count: 'payments' },
+  { to: '/staff/gb/$id/pedidos', label: t('Pedidos'), count: 'ship' },
+  { to: '/staff/gb/$id/productos', label: t('Productos') },
+  { to: '/staff/gb/$id/envio-y-pagos', label: t('Envío y formas de pago') },
+  { to: '/staff/gb/$id/testings', label: t('Testings') },
+  { to: '/staff/gb/$id/mensajes', label: t('Mensajes') },
+  { to: '/staff/gb/$id/listas', label: t('Listas de acceso') },
 ] as const;
 
 /**
@@ -163,7 +165,7 @@ export function GbTabs({ id }: { id: string }) {
           >
             {s.label}
             {'count' in s && (
-              <Count n={counts[s.count]} label={s.count === 'payments' ? 'por revisar' : 'para enviar'} />
+              <Count n={counts[s.count]} label={s.count === 'payments' ? t('por revisar') : t('para enviar')} />
             )}
           </Link>
         ))}

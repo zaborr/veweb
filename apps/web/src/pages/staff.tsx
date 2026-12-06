@@ -77,17 +77,17 @@ const STATUS_ACTIONS: Record<
   StaffGb['status'],
   { action: 'open' | 'close' | 'finish'; label: string; help: string }[]
 > = {
-  draft: [{ action: 'open', label: 'Abrir el GB', help: 'Los clientes con acceso podrán verlo y comprar.' }],
+  draft: [{ action: 'open', label: t('Abrir el GB'), help: t('Los clientes con acceso podrán verlo y comprar.') }],
   open: [
     {
       action: 'close',
-      label: 'Cerrar el GB…',
-      help: 'No se aceptan más pedidos; los pagos y envíos siguen.',
+      label: t('Cerrar el GB…'),
+      help: t('No se aceptan más pedidos; los pagos y envíos siguen.'),
     },
   ],
   closed: [
-    { action: 'open', label: 'Reabrir', help: 'Vuelve a aceptar pedidos.' },
-    { action: 'finish', label: 'Marcar como terminado', help: 'Cuando todo está enviado.' },
+    { action: 'open', label: t('Reabrir'), help: t('Vuelve a aceptar pedidos.') },
+    { action: 'finish', label: t('Marcar como terminado'), help: t('Cuando todo está enviado.') },
   ],
   finished: [],
 };
@@ -122,7 +122,7 @@ export function StaffGbPage() {
                 tone={a.action === 'open' ? 'primary' : 'secondary'}
                 busy={status.isPending}
                 onClick={() => {
-                  if (a.action === 'close' && !window.confirm('¿Cerrar el GB? No se aceptarán más pedidos.'))
+                  if (a.action === 'close' && !window.confirm(t('¿Cerrar el GB? No se aceptarán más pedidos.')))
                     return;
                   status.mutate(a.action);
                 }}
@@ -337,7 +337,7 @@ export function StaffProductsPage() {
                   onClick={() => {
                     if (
                       window.confirm(
-                        `¿Quitar la categoría «${c.name}»? Sus productos se quedan sin categoría.`,
+                        t('¿Quitar la categoría «{name}»? Sus productos se quedan sin categoría.', { name: c.name }),
                       )
                     )
                       removeCategory.mutate(c.id);
@@ -469,7 +469,7 @@ function ProductEditor({
   const remove = async () => {
     if (
       !product ||
-      !window.confirm(`¿Borrar «${product.name}»? Para que no se vea sin borrarlo, desmarca «Visible».`)
+      !window.confirm(t('¿Borrar «{name}»? Para que no se vea sin borrarlo, desmarca «Visible».', { name: product.name }))
     )
       return;
     await staffApi.deleteProduct(gbId, product.id);
@@ -489,14 +489,14 @@ function ProductEditor({
       >
         {t('← Volver a productos')}
       </Link>
-      <h1 className="m-0 text-[28px] tracking-tight">{product ? 'Editar producto' : 'Nuevo producto'}</h1>
+      <h1 className="m-0 text-[28px] tracking-tight">{product ? t('Editar producto') : t('Nuevo producto')}</h1>
       {errors.message && <Notice tone="danger">{errors.message}</Notice>}
 
       <Card>
         <h2 className="m-0 text-lg">{t('Lo básico')}</h2>
         <div className="flex flex-wrap gap-4">
           <label className="flex size-40 flex-none cursor-pointer flex-col items-center justify-center gap-1.5 overflow-hidden rounded-[14px] border-2 border-dashed border-[#9ca3af] text-center text-sm text-ink-soft">
-            {imageUrl ? <img src={imageUrl} alt="" className="size-full object-cover" /> : 'Subir foto'}
+            {imageUrl ? <img src={imageUrl} alt="" className="size-full object-cover" /> : t('Subir foto')}
             <input
               type="file"
               accept="image/jpeg,image/png,image/webp"
@@ -573,7 +573,7 @@ function ProductEditor({
               />
               <Button
                 tone="danger"
-                aria-label={`Quitar la versión ${i + 1}`}
+                aria-label={t('Quitar la versión {a}', { a: i + 1 })}
                 disabled={variants.length === 1}
                 onClick={() => setVariants((vs) => vs.filter((_, j) => j !== i))}
               >

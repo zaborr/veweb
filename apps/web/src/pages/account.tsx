@@ -39,7 +39,7 @@ export function AddressesCard() {
             className="flex flex-wrap items-start justify-between gap-3 border-b border-line py-3 last:border-0"
           >
             <div className="flex flex-col text-[15px]">
-              <strong>{a.label || 'Dirección'}</strong>
+              <strong>{a.label || t('Dirección')}</strong>
               <span>{a.name}</span>
               <span className="text-ink-soft">
                 {a.line1}
@@ -56,7 +56,7 @@ export function AddressesCard() {
                 tone="danger"
                 busy={remove.isPending && remove.variables === a.id}
                 onClick={() => {
-                  if (window.confirm('¿Borrar esta dirección? Los pedidos ya hechos no cambian.'))
+                  if (window.confirm(t('¿Borrar esta dirección? Los pedidos ya hechos no cambian.')))
                     remove.mutate(a.id);
                 }}
               >

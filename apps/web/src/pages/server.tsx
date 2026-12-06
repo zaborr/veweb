@@ -3,51 +3,51 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Badge, Button, Card, Notice } from '../components/ui';
 import { serverApi, serverQuery, type ServerAction, type ServerInfo } from '../features/server/api';
 import { errorMessage } from '../lib/api';
-import { t } from '../i18n';
+import { locale, t } from '../i18n';
 
 const ACTION_NAME: Record<ServerAction, string> = {
-  status: 'Comprobar ahora',
-  update: 'Actualizar la web',
-  apt: 'Actualizar el sistema',
-  reboot: 'Reiniciar el servidor',
-  backup: 'Hacer una copia',
-  restart: 'Reiniciar la web',
-  prune: 'Liberar espacio',
+  status: t('Comprobar ahora'),
+  update: t('Actualizar la web'),
+  apt: t('Actualizar el sistema'),
+  reboot: t('Reiniciar el servidor'),
+  backup: t('Hacer una copia'),
+  restart: t('Reiniciar la web'),
+  prune: t('Liberar espacio'),
 };
 
 const DONE: Record<ServerAction, (detail: string) => string> = {
-  status: () => 'Datos al día.',
-  update: (d) => `Web actualizada (versión ${d}).`,
-  apt: (d) => `Sistema actualizado: ${d} paquetes.`,
-  reboot: () => 'El servidor se ha reiniciado.',
-  backup: (d) => `Copia hecha (${d}).`,
-  restart: () => 'La web se ha reiniciado.',
-  prune: (d) => `Liberados ${d} MB.`,
+  status: () => t('Datos al día.'),
+  update: (d) => t('Web actualizada (versión {d}).', { d }),
+  apt: (d) => t('Sistema actualizado: {d} paquetes.', { d }),
+  reboot: () => t('El servidor se ha reiniciado.'),
+  backup: (d) => t('Copia hecha ({d}).', { d }),
+  restart: () => t('La web se ha reiniciado.'),
+  prune: (d) => t('Liberados {d} MB.', { d }),
 };
 
 /** Asked before running: these stop the web for a while. */
 const CONFIRM: Partial<Record<ServerAction, string>> = {
-  update: 'La web se reinicia con la versión nueva (antes se hace una copia). ¿Seguimos?',
+  update: t('La web se reinicia con la versión nueva (antes se hace una copia). ¿Seguimos?'),
   reboot:
-    'El servidor se apaga y vuelve a encender: la web y el bot no responden un par de minutos. ¿Seguimos?',
-  restart: 'La web deja de responder unos segundos. ¿Seguimos?',
-  apt: 'Se instalan las actualizaciones del sistema. Puede tardar unos minutos. ¿Seguimos?',
+    t('El servidor se apaga y vuelve a encender: la web y el bot no responden un par de minutos. ¿Seguimos?'),
+  restart: t('La web deja de responder unos segundos. ¿Seguimos?'),
+  apt: t('Se instalan las actualizaciones del sistema. Puede tardar unos minutos. ¿Seguimos?'),
 };
 
 const gb = (kb: number) => `${(kb / 1024 / 1024).toFixed(1).replace('.', ',')} GB`;
 const ago = (iso: string | null) => {
   if (!iso) return '—';
   const minutes = Math.round((Date.now() - new Date(iso).getTime()) / 60_000);
-  if (minutes < 1) return 'ahora mismo';
-  if (minutes < 60) return `hace ${minutes} min`;
+  if (minutes < 1) return t('ahora mismo');
+  if (minutes < 60) return t('hace {minutes} min', { minutes });
   const hours = Math.round(minutes / 60);
-  if (hours < 48) return `hace ${hours} h`;
-  return `hace ${Math.round(hours / 24)} días`;
+  if (hours < 48) return t('hace {hours} h', { hours });
+  return t('hace {a} días', { a: Math.round(hours / 24) });
 };
 const uptime = (s: number | null) => {
   if (s === null) return '—';
   const days = Math.floor(s / 86_400);
-  return days > 0 ? `${days} días` : `${Math.floor(s / 3600)} h`;
+  return days > 0 ? t('{days} días', { days }) : `${Math.floor(s / 3600)} h`;
 };
 
 function Meter({
@@ -100,7 +100,7 @@ function MailCard({ mail }: { mail: ServerInfo['mail'] }) {
   return (
     <Card>
       <h2 className="m-0 text-lg">{t('Correos de hoy')}</h2>
-      <Meter label={`${mail.sentToday} de ${mail.limit} enviados`} used={mail.sentToday} total={mail.limit} />
+      <Meter label={t('{sentToday} de {limit} enviados', { sentToday: mail.sentToday, limit: mail.limit })} used={mail.sentToday} total={mail.limit} />
       <Row label={t('Quedan hoy')}>{left}</Row>
       {mail.brevoRemaining !== null && <Row label={t('Brevo dice que quedan')}>{mail.brevoRemaining}</Row>}
       <Row label={t('Esperando para salir')}>{mail.queued}</Row>
@@ -108,7 +108,7 @@ function MailCard({ mail }: { mail: ServerInfo['mail'] }) {
         {mail.failedLastDay > 0 ? <strong className="text-danger">{mail.failedLastDay}</strong> : 0}
       </Row>
       <p className="m-0 text-sm text-ink-muted">
-        {t('El contador vuelve a cero a las {a}. Si se llega al límite, los correos esperan al día siguiente; los de entrar y recuperar la contraseña salen primero.', { a: new Date(mail.resetsAt).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }) })}
+        {t('El contador vuelve a cero a las {a}. Si se llega al límite, los correos esperan al día siguiente; los de entrar y recuperar la contraseña salen primero.', { a: new Date(mail.resetsAt).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' }) })}
       </p>
     </Card>
   );
@@ -142,14 +142,14 @@ export function ServerPage() {
       <h1 className="m-0 text-[28px] tracking-tight">{t('Servidor')}</h1>
       {run.isError && <Notice tone="danger">{errorMessage(run.error)}</Notice>}
       {server.busy && last && (
-        <Notice tone="info" title={`${ACTION_NAME[last.action] ?? 'Tarea'}: en marcha…`}>
+        <Notice tone="info" title={t('{a}: en marcha…', { a: ACTION_NAME[last.action] ?? 'Tarea' })}>
           {t('Puedes salir de esta página: la tarea sigue sola. Si la web se reinicia, vuelve en un minuto.')}
         </Notice>
       )}
       {!server.busy && last?.finishedAt && (
         <Notice
           tone={last.ok ? 'ok' : 'danger'}
-          title={last.ok ? DONE[last.action]?.(last.detail) : `${ACTION_NAME[last.action]}: ha fallado`}
+          title={last.ok ? DONE[last.action]?.(last.detail) : t('{a}: ha fallado', { a: ACTION_NAME[last.action] })}
         >
           <span className="text-sm">
             {ago(last.finishedAt)} · {last.by}
@@ -189,10 +189,10 @@ export function ServerPage() {
               </div>
               <Row label={t('Versión')}>
                 {s.version ?? '—'}
-                {s.versionDate ? ` · ${new Date(s.versionDate).toLocaleDateString('es-ES')}` : ''}
+                {s.versionDate ? ` · ${new Date(s.versionDate).toLocaleDateString(locale())}` : ''}
               </Row>
               {s.updates > 0 && (
-                <Row label={s.updates === 1 ? '1 cambio nuevo' : `${s.updates} cambios nuevos`}>
+                <Row label={s.updates === 1 ? t('1 cambio nuevo') : t('{updates} cambios nuevos', { updates: s.updates })}>
                   {s.updatesLatest}
                 </Row>
               )}
@@ -219,14 +219,14 @@ export function ServerPage() {
               </div>
               {s.disk && (
                 <Meter
-                  label={`Disco · quedan ${gb(s.disk.availableKb)}`}
+                  label={t('Disco · quedan {a}', { a: gb(s.disk.availableKb) })}
                   used={s.disk.totalKb - s.disk.availableKb}
                   total={s.disk.totalKb}
                 />
               )}
               {s.memory && (
                 <Meter
-                  label={`Memoria · ${gb(s.memory.totalKb)}`}
+                  label={t('Memoria · {a}', { a: gb(s.memory.totalKb) })}
                   used={s.memory.totalKb - s.memory.availableKb}
                   total={s.memory.totalKb}
                   warnAt={0.9}
@@ -257,7 +257,7 @@ export function ServerPage() {
                     )}
                   </Row>
                   <Row label={t('Actualizaciones automáticas')}>
-                    {s.system.automatic ? 'Activadas' : 'Desactivadas'}
+                    {s.system.automatic ? t('Activadas') : t('Desactivadas')}
                   </Row>
                 </>
               ) : (
@@ -282,13 +282,13 @@ export function ServerPage() {
               </Row>
               <Row label={t('Copia cifrada en Backblaze B2')}>
                 {!s.offsite.enabled ? (
-                  'Sin configurar'
+                  t('Sin configurar')
                 ) : s.offsite.failedAt ? (
                   <strong className="text-danger">
                     {t('Falló {a} {b}', { a: ago(s.offsite.failedAt), b: s.offsite.error ? ` (${s.offsite.error})` : '' })}
                   </strong>
                 ) : (
-                  `Subida ${ago(s.offsite.okAt)}`
+                  t('Subida {a}', { a: ago(s.offsite.okAt) })
                 )}
               </Row>
               <p className="m-0 text-sm text-ink-muted">

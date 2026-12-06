@@ -57,7 +57,7 @@ export function CartsPage() {
           <span className="flex flex-col">
             <strong>{c.name}</strong>
             <span className="text-sm text-ink-muted">
-              {c.units === 1 ? '1 unidad' : `${c.units} unidades`}
+              {c.units === 1 ? t('1 unidad') : t('{units} unidades', { units: c.units })}
             </span>
           </span>
           <span className={buttonClass('primary')}>{t('Revisar')}</span>
@@ -68,14 +68,14 @@ export function CartsPage() {
 }
 
 const emptyAddress: AddressInput = {
-  label: 'Casa',
+  label: t('Casa'),
   name: '',
   line1: '',
   line2: '',
   postcode: '',
   city: '',
   region: '',
-  country: 'España',
+  country: t('España'),
   phone: '',
 };
 
@@ -268,7 +268,7 @@ export function CheckoutPage() {
               <QuantityStepper
                 value={i.quantity}
                 max={i.stock ?? undefined}
-                label={`unidades de ${i.productName}`}
+                label={t('unidades de {productName}', { productName: i.productName })}
                 onChange={(quantity) => setQuantity.mutate({ variantId: i.variantId, quantity })}
               />
               <strong className="min-w-20 text-right">{money(i.lineCents, currency)}</strong>
@@ -294,7 +294,7 @@ export function CheckoutPage() {
                     onChange={() => setZoneId(z.id)}
                   />
                   {z.name} · {money(z.priceCents, currency)}
-                  {z.freeFromCents !== null && ` (gratis desde ${money(z.freeFromCents, currency)})`}
+                  {z.freeFromCents !== null && ` ${t('(gratis desde {a})', { a: money(z.freeFromCents, currency) })}`}
                 </label>
               ))}
               {errors.fields.zoneId && (
@@ -342,7 +342,7 @@ export function CheckoutPage() {
               className="min-h-11 self-start text-[15px] font-semibold text-action"
               onClick={() => setAdding(true)}
             >
-              + {addresses.data?.length ? 'Usar otra dirección' : 'Añadir la dirección de envío'}
+              + {addresses.data?.length ? t('Usar otra dirección') : t('Añadir la dirección de envío')}
             </button>
           )}
         </Card>
@@ -356,7 +356,7 @@ export function CheckoutPage() {
         {needsShipping && (
           <div className="flex justify-between text-[15px]">
             <span>{t('Envío')}</span>
-            <span>{zone ? money(shipping, currency) : 'Elige zona'}</span>
+            <span>{zone ? money(shipping, currency) : t('Elige zona')}</span>
           </div>
         )}
         <div className="flex justify-between border-t border-line pt-3 text-[22px] font-bold">
@@ -405,7 +405,7 @@ function CopyButton({ value, label }: { value: string; label: string }) {
   return (
     <button
       type="button"
-      aria-label={`Copiar ${label}`}
+      aria-label={t('Copiar {label}', { label })}
       className="min-h-11 flex-none rounded-[10px] border border-action bg-surface px-3.5 text-[15px] font-semibold text-action"
       onClick={() => {
         void navigator.clipboard?.writeText(value).then(() => {
@@ -414,7 +414,7 @@ function CopyButton({ value, label }: { value: string; label: string }) {
         });
       }}
     >
-      {done ? 'Copiado' : 'Copiar'}
+      {done ? t('Copiado') : t('Copiar')}
     </button>
   );
 }
@@ -557,7 +557,7 @@ function PayForm({ order }: { order: Order }) {
             <Field
               label={t('Pega aquí el código de la operación (hash)')}
               help={t('Lo encuentras en tu wallet, en el detalle del envío.')}
-              placeholder={method.chain === 'solana' ? 'Firma de la operación' : '0x…'}
+              placeholder={method.chain === 'solana' ? t('Firma de la operación') : '0x…'}
               value={txHash}
               onChange={(e) => setTxHash(e.target.value)}
               error={errors.fields.txHash}
@@ -627,29 +627,29 @@ export function OrdersPage() {
 const orderRoute = getRouteApi('/app/pedidos/$id');
 
 const STEPS: { key: string; title: string; sub: string }[] = [
-  { key: 'placed', title: 'Pedido hecho', sub: '' },
-  { key: 'reported', title: 'Pago enviado', sub: 'Lo has avisado tú' },
-  { key: 'paid', title: 'Pago confirmado', sub: 'Lo confirma el organizador' },
-  { key: 'shipped', title: 'Enviado', sub: 'Cuando cierre el GB y llegue el material' },
+  { key: 'placed', title: t('Pedido hecho'), sub: '' },
+  { key: 'reported', title: t('Pago enviado'), sub: t('Lo has avisado tú') },
+  { key: 'paid', title: t('Pago confirmado'), sub: t('Lo confirma el organizador') },
+  { key: 'shipped', title: t('Enviado'), sub: t('Cuando cierre el GB y llegue el material') },
 ];
 
 const NOW_TEXT: Record<
   Order['status'],
   { title: string; text: string; tone: 'info' | 'warn' | 'ok' | 'danger' }
 > = {
-  awaiting_payment: { title: 'Falta el pago', text: 'Paga tu pedido para que cuente.', tone: 'warn' },
+  awaiting_payment: { title: t('Falta el pago'), text: t('Paga tu pedido para que cuente.'), tone: 'warn' },
   payment_review: {
-    title: 'Estamos comprobando tu pago',
-    text: 'No tienes que hacer nada. Te escribiremos cuando esté confirmado.',
+    title: t('Estamos comprobando tu pago'),
+    text: t('No tienes que hacer nada. Te escribiremos cuando esté confirmado.'),
     tone: 'info',
   },
   paid: {
-    title: 'Pagado',
-    text: 'Lo enviaremos cuando llegue el material. No tienes que hacer nada.',
+    title: t('Pagado'),
+    text: t('Lo enviaremos cuando llegue el material. No tienes que hacer nada.'),
     tone: 'ok',
   },
-  shipped: { title: 'Enviado', text: 'Tu pedido está de camino.', tone: 'ok' },
-  cancelled: { title: 'Cancelado', text: 'Este pedido ya no sigue adelante.', tone: 'danger' },
+  shipped: { title: t('Enviado'), text: t('Tu pedido está de camino.'), tone: 'ok' },
+  cancelled: { title: t('Cancelado'), text: t('Este pedido ya no sigue adelante.'), tone: 'danger' },
 };
 
 export function OrderPage() {
@@ -707,13 +707,13 @@ export function OrderPage() {
                   <div className="flex flex-col pb-4">
                     <strong className={done || current ? 'text-ink' : 'font-medium text-ink-muted'}>
                       {s.title}
-                      <span className="sr-only">{done ? ' (hecho)' : current ? ' (ahora)' : ''}</span>
+                      <span className="sr-only">{done ? t(' (hecho)') : current ? t(' (ahora)') : ''}</span>
                     </strong>
                     <span className="text-sm text-ink-muted">
                       {s.key === 'placed'
                         ? day(o.createdAt)
                         : s.key === 'shipped' && o.tracking
-                          ? `Seguimiento: ${o.tracking}`
+                          ? t('Seguimiento: {tracking}', { tracking: o.tracking })
                           : s.sub}
                     </span>
                   </div>
@@ -751,7 +751,7 @@ export function OrderPage() {
           tone="danger"
           busy={cancel.isPending}
           onClick={() => {
-            if (window.confirm('¿Cancelar este pedido?')) cancel.mutate();
+            if (window.confirm(t('¿Cancelar este pedido?'))) cancel.mutate();
           }}
         >
           {t('Cancelar el pedido')}

@@ -56,7 +56,7 @@ function TierProgress({
             <span className={i < covered ? 'font-semibold text-ok-ink' : 'text-ink-soft'}>
               {tier.name} · {money(tier.costCents, currency)}
             </span>
-            <span className="sr-only">{i < covered ? '(cubierto)' : '(falta)'}</span>
+            <span className="sr-only">{i < covered ? t('(cubierto)') : t('(falta)')}</span>
           </li>
         ))}
       </ul>
@@ -115,7 +115,7 @@ export function TestingsPage() {
   return (
     <div className="mx-auto flex w-full max-w-[720px] flex-col gap-4">
       <Link to="/gb/$slug" params={{ slug }} className="text-[15px] font-semibold text-action">
-        ← {gb.data?.name ?? 'Volver'}
+        ← {gb.data?.name ?? t('Volver')}
       </Link>
       <h1 className="m-0 text-[26px] tracking-tight">{t('Testings de laboratorio')}</h1>
       <p className="m-0 text-ink-muted">
@@ -131,7 +131,7 @@ export function TestingsPage() {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="m-0 text-lg">{testing.title}</h2>
             <Badge tone={testing.status === 'reported' ? 'ok' : testing.status === 'open' ? 'info' : 'neutral'}>
-              {testing.status === 'open' ? 'Abierto' : testing.status === 'closed' ? 'Cerrado' : 'Informe listo'}
+              {testing.status === 'open' ? t('Abierto') : testing.status === 'closed' ? t('Cerrado') : t('Informe listo')}
             </Badge>
           </div>
           <span className="text-sm text-ink-muted">Laboratorio: {testing.labName}</span>
@@ -361,11 +361,11 @@ function StaffTestingCard({ gbId, testing, currency }: { gbId: string; testing: 
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="m-0 text-lg">{testing.title}</h2>
         <Badge>
-          {testing.status === 'open' ? 'Abierto' : testing.status === 'closed' ? 'Cerrado' : 'Informe enviado'}
+          {testing.status === 'open' ? t('Abierto') : testing.status === 'closed' ? t('Cerrado') : t('Informe enviado')}
         </Badge>
       </div>
       <span className="text-sm text-ink-muted">
-        {t('{labName} · cuota {b} · {c}', { labName: testing.labName, b: money(testing.feeCents, currency), c: testing.feeMode === 'mandatory' ? 'obligatoria con el producto' : 'voluntaria' })}
+        {t('{labName} · cuota {b} · {c}', { labName: testing.labName, b: money(testing.feeCents, currency), c: testing.feeMode === 'mandatory' ? t('obligatoria con el producto') : 'voluntaria' })}
       </span>
       <TierProgress tiers={testing.tiers} covered={testing.covered} potCents={testing.potCents} currency={currency} />
       <details>
@@ -376,9 +376,9 @@ function StaffTestingCard({ gbId, testing, currency }: { gbId: string; testing: 
           {testing.entries.map((e) => (
             <li key={e.id}>
               #{e.orderNumber} · {e.email ?? '—'} · {money(e.amountCents, currency)} ·{' '}
-              {e.paid ? 'pagado' : 'sin pagar'}
-              {e.volunteer ? ' · voluntario' : ''}
-              {e.winner ? ' · le toca donar' : ''}
+              {e.paid ? 'pagado' : t('sin pagar')}
+              {e.volunteer ? t(' · voluntario') : ''}
+              {e.winner ? t(' · le toca donar') : ''}
             </li>
           ))}
         </ul>
@@ -410,12 +410,12 @@ function StaffTestingCard({ gbId, testing, currency }: { gbId: string; testing: 
         </div>
       ) : (
         <Notice tone="ok" title={t('Sorteo hecho')}>
-          {t('Le toca donar a {a} (pedido #{orderNumber}). Bloque', { a: winner?.email ?? 'un participante', orderNumber: winner?.orderNumber })} 
+          {t('Le toca donar a {a} (pedido #{orderNumber}). Bloque', { a: winner?.email ?? t('un participante'), orderNumber: winner?.orderNumber })} 
           <code className="break-all">{testing.draw.blockHash}</code>{t(', {a} voluntarios.', { a: testing.draw.candidates.length })}
         </Notice>
       )}
       <label className={`${buttonClass('secondary')} cursor-pointer self-start`}>
-        {upload.isPending ? 'Subiendo…' : 'Subir el informe (PDF o foto)'}
+        {upload.isPending ? t('Subiendo…') : t('Subir el informe (PDF o foto)')}
         <input
           type="file"
           accept="application/pdf,image/*"

@@ -2,6 +2,7 @@ import { useState, type FormEvent, type ReactNode } from 'react';
 import { ApiError, errorMessage } from '../../lib/api';
 import { Button, Field, Notice } from '../../components/ui';
 import { t } from '../../i18n';
+import { LanguagePicker } from '../../components/LanguagePicker';
 
 /** Field errors from the API, plus a general message. */
 export interface FormErrors {
@@ -48,12 +49,13 @@ export function FormShell({
   return (
     <div className="mx-auto flex w-full max-w-[420px] flex-col gap-6 px-6 py-10">
       <div className="flex flex-col gap-1.5">
-        <span className="text-[22px] font-bold tracking-tight">{t('veweb')}</span>
+        <span className="text-[22px] font-bold tracking-tight">veweb</span>
         <h1 className="m-0 text-[28px] tracking-tight">{title}</h1>
         {lead && <p className="m-0 text-base text-ink-muted">{lead}</p>}
       </div>
       {children}
       {footer && <div className="mt-auto text-center text-sm text-ink-muted">{footer}</div>}
+      <LanguagePicker className="self-center" />
     </div>
   );
 }

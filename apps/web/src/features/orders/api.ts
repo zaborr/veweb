@@ -1,5 +1,6 @@
 import { queryOptions } from '@tanstack/react-query';
 import { api } from '../../lib/api';
+import { t } from '../../i18n';
 
 export type OrderStatus = 'awaiting_payment' | 'payment_review' | 'paid' | 'shipped' | 'cancelled';
 
@@ -105,23 +106,23 @@ export interface Payment {
 
 export const ORDER_STATUS: Record<OrderStatus, { label: string; tone: 'neutral' | 'info' | 'ok' | 'warn' }> =
   {
-    awaiting_payment: { label: 'Esperando pago', tone: 'neutral' },
-    payment_review: { label: 'Pago por revisar', tone: 'warn' },
-    paid: { label: 'Pagado · por enviar', tone: 'info' },
-    shipped: { label: 'Enviado', tone: 'ok' },
-    cancelled: { label: 'Cancelado', tone: 'neutral' },
+    awaiting_payment: { label: t('Esperando pago'), tone: 'neutral' },
+    payment_review: { label: t('Pago por revisar'), tone: 'warn' },
+    paid: { label: t('Pagado · por enviar'), tone: 'info' },
+    shipped: { label: t('Enviado'), tone: 'ok' },
+    cancelled: { label: t('Cancelado'), tone: 'neutral' },
   };
 
 /** What the payment check says, for admins, in plain words. */
 export const CHECK_TEXT: Record<Payment['check'], { text: string; good: boolean }> = {
-  pending: { text: 'Comprobando en la blockchain…', good: false },
-  ok: { text: 'Comprobado: importe exacto a la wallet del GB', good: true },
-  short: { text: 'Llega menos de lo esperado', good: false },
-  over: { text: 'Llega más de lo esperado', good: false },
-  failed: { text: 'No se encuentra un envío válido a la wallet', good: false },
-  used: { text: 'Ese hash ya pagó otro pedido', good: false },
-  manual: { text: 'Pago manual: compruébalo tú', good: false },
-  old: { text: 'Ese envío es anterior al pedido: no puede ser su pago', good: false },
+  pending: { text: t('Comprobando en la blockchain…'), good: false },
+  ok: { text: t('Comprobado: importe exacto a la wallet del GB'), good: true },
+  short: { text: t('Llega menos de lo esperado'), good: false },
+  over: { text: t('Llega más de lo esperado'), good: false },
+  failed: { text: t('No se encuentra un envío válido a la wallet'), good: false },
+  used: { text: t('Ese hash ya pagó otro pedido'), good: false },
+  manual: { text: t('Pago manual: compruébalo tú'), good: false },
+  old: { text: t('Ese envío es anterior al pedido: no puede ser su pago'), good: false },
 };
 
 export const cartsQuery = queryOptions({

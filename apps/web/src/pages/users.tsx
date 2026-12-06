@@ -16,11 +16,11 @@ import { day, money } from '../lib/format';
 import { t } from '../i18n';
 
 const FILTERS: { value: UserFilter; label: string }[] = [
-  { value: 'all', label: 'Todos' },
-  { value: 'active', label: 'Activos' },
-  { value: 'claimable', label: 'Del bot, sin reclamar' },
-  { value: 'admins', label: 'Administradores' },
-  { value: 'blocked', label: 'Bloqueados' },
+  { value: 'all', label: t('Todos') },
+  { value: 'active', label: t('Activos') },
+  { value: 'claimable', label: t('Del bot, sin reclamar') },
+  { value: 'admins', label: t('Administradores') },
+  { value: 'blocked', label: t('Bloqueados') },
 ];
 
 function StatusBadge({ status }: { status: UserRow['status'] }) {
@@ -68,7 +68,7 @@ export function UsersPage() {
         </div>
         {list.data && (
           <span className="text-sm text-ink-muted">
-            {list.data.total === 1 ? '1 usuario' : `${list.data.total} usuarios`}
+            {list.data.total === 1 ? t('1 usuario') : t('{total} usuarios', { total: list.data.total })}
           </span>
         )}
       </Card>
@@ -84,7 +84,7 @@ export function UsersPage() {
             <span className="flex min-w-0 flex-col">
               <strong className="truncate">{name(u)}</strong>
               <span className="text-sm text-ink-muted">
-                {t('{a} · desde {b} {c}', { a: u.orders === 1 ? '1 pedido' : `${u.orders} pedidos`, b: day(u.createdAt), c: u.lastSignInAt ? ` · entró ${day(u.lastSignInAt)}` : '' })}
+                {t('{a} · desde {b} {c}', { a: u.orders === 1 ? t('1 pedido') : t('{orders} pedidos', { orders: u.orders }), b: day(u.createdAt), c: u.lastSignInAt ? ` ${t('· entró {a}', { a: day(u.lastSignInAt) })}` : '' })}
               </span>
             </span>
             <span className="flex flex-wrap gap-1.5">
@@ -116,26 +116,26 @@ const detailRoute = getRouteApi('/staff/staff/usuarios/$userId');
 
 const ACTIONS: Record<UserAction, { label: string; confirm?: string; done: string }> = {
   block: {
-    label: 'Bloquear la cuenta',
-    confirm: 'No podrá entrar y se cerrarán sus sesiones. Sus pedidos no cambian. ¿Bloquear?',
-    done: 'Cuenta bloqueada.',
+    label: t('Bloquear la cuenta'),
+    confirm: t('No podrá entrar y se cerrarán sus sesiones. Sus pedidos no cambian. ¿Bloquear?'),
+    done: t('Cuenta bloqueada.'),
   },
-  unblock: { label: 'Desbloquear', done: 'Cuenta desbloqueada.' },
-  'reset-link': { label: 'Enlace para nueva contraseña', done: 'Enlace creado.' },
+  unblock: { label: t('Desbloquear'), done: t('Cuenta desbloqueada.') },
+  'reset-link': { label: t('Enlace para nueva contraseña'), done: t('Enlace creado.') },
   'sign-out': {
-    label: 'Cerrar sus sesiones',
-    confirm: '¿Cerrar la sesión en todos sus aparatos?',
-    done: 'Sesiones cerradas.',
+    label: t('Cerrar sus sesiones'),
+    confirm: t('¿Cerrar la sesión en todos sus aparatos?'),
+    done: t('Sesiones cerradas.'),
   },
   'reset-totp': {
-    label: 'Quitar su app de códigos',
+    label: t('Quitar su app de códigos'),
     confirm:
-      'Tendrá que volver a configurar la app de códigos la próxima vez que entre a la administración. ¿Seguimos?',
-    done: 'App de códigos quitada.',
+      t('Tendrá que volver a configurar la app de códigos la próxima vez que entre a la administración. ¿Seguimos?'),
+    done: t('App de códigos quitada.'),
   },
 };
 
-const LIST_NAME = { vip: 'VIP', member: 'Miembro', blocked: 'Bloqueado' } as const;
+const LIST_NAME = { vip: 'VIP', member: t('Miembro'), blocked: t('Bloqueado') } as const;
 
 export function UserPage() {
   const { userId } = detailRoute.useParams();
@@ -192,16 +192,16 @@ export function UserPage() {
           <dl className="m-0 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-[15px]">
             <dt className="text-ink-muted">{t('Correo')}</dt>
             <dd className="m-0 break-all">
-              {user.email ?? '—'} {user.email && (user.emailVerified ? '(confirmado)' : '(sin confirmar)')}
+              {user.email ?? '—'} {user.email && (user.emailVerified ? t('(confirmado)') : t('(sin confirmar)'))}
             </dd>
             <dt className="text-ink-muted">{t('Usuario del bot')}</dt>
             <dd className="m-0">{user.legacyUsername ?? '—'}</dd>
             <dt className="text-ink-muted">{t('Alta')}</dt>
             <dd className="m-0">{day(user.createdAt)}</dd>
             <dt className="text-ink-muted">{t('Última entrada')}</dt>
-            <dd className="m-0">{user.lastSignInAt ? day(user.lastSignInAt) : 'Nunca'}</dd>
+            <dd className="m-0">{user.lastSignInAt ? day(user.lastSignInAt) : t('Nunca')}</dd>
             <dt className="text-ink-muted">{t('App de códigos')}</dt>
-            <dd className="m-0">{user.hasTotp ? 'Configurada' : 'No'}</dd>
+            <dd className="m-0">{user.hasTotp ? t('Configurada') : 'No'}</dd>
           </dl>
           {user.lockedUntil && new Date(user.lockedUntil) > new Date() && (
             <Notice tone="warn">{t('Bloqueada un rato por demasiados intentos fallidos.')}</Notice>
@@ -267,7 +267,7 @@ export function UserPage() {
           ))}
           {lists.map((l) => (
             <span key={l.id} className="text-[15px]">
-              {t('{a} en {b}', { a: LIST_NAME[l.kind], b: l.gbName ?? 'todos los GB' })}
+              {t('{a} en {b}', { a: LIST_NAME[l.kind], b: l.gbName ?? t('todos los GB') })}
             </span>
           ))}
         </Card>

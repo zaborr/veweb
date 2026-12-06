@@ -114,7 +114,7 @@ export function AdminPage() {
         <p className="m-0 text-[15px]">
           Ahora mismo:{' '}
           <strong>
-            {mode === 'open' ? 'abierto, cualquiera puede crear su cuenta' : 'solo con invitación'}
+            {mode === 'open' ? t('abierto, cualquiera puede crear su cuenta') : t('solo con invitación')}
           </strong>
           .
         </p>
@@ -209,7 +209,7 @@ export function AdminPage() {
                   type="button"
                   className="min-h-11 px-2 text-sm font-semibold text-danger"
                   onClick={() => {
-                    if (window.confirm(`¿Quitar a ${s.email} como superadmin?`)) removeSuper.mutate(s.id);
+                    if (window.confirm(t('¿Quitar a {email} como superadmin?', { email: s.email }))) removeSuper.mutate(s.id);
                   }}
                 >
                   {t('Quitar')}

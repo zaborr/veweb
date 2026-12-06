@@ -176,7 +176,7 @@ function PaymentReview({
         <span>
           Esperado: {money(payment.expectedCents, currency)}
           {payment.receivedUnits
-            ? ` · llegan ${(Number(payment.receivedUnits) / 1e6).toFixed(2).replace('.', ',')}`
+            ? ` ${t('· llegan {a}', { a: (Number(payment.receivedUnits) / 1e6).toFixed(2).replace('.', ',') })}`
             : ''}
           {payment.chain ? ` · ${payment.chain}` : ''}
         </span>
@@ -290,7 +290,7 @@ export function StaffOrderPage() {
         <h1 className="m-0 text-[28px]">{t('Pedido #{number}', { number: o.number })}</h1>
         <Badge tone={ORDER_STATUS[o.status].tone}>{ORDER_STATUS[o.status].label}</Badge>
         <span className="text-[15px] text-ink-muted">
-          {o.email ?? 'cliente sin correo'} · {day(o.createdAt)}
+          {o.email ?? t('cliente sin correo')} · {day(o.createdAt)}
         </span>
       </div>
       <div className="flex flex-wrap items-start gap-4">
@@ -308,8 +308,8 @@ export function StaffOrderPage() {
               .map((p) => (
                 <p key={p.id} className="m-0 text-sm text-ink-muted">
                   {p.decision === 'accepted'
-                    ? `Aceptado: ${money(p.acceptedCents ?? 0, o.currency)}`
-                    : `Rechazado: ${p.note ?? ''}`}{' '}
+                    ? t('Aceptado: {a}', { a: money(p.acceptedCents ?? 0, o.currency) })
+                    : t('Rechazado: {a}', { a: p.note ?? '' })}{' '}
                   · {day(p.createdAt)}
                 </p>
               ))}
@@ -330,7 +330,7 @@ export function StaffOrderPage() {
               </>
             ) : o.status === 'shipped' ? (
               <p className="m-0 font-semibold text-ok-ink">
-                {t('Enviado{a}.', { a: o.tracking ? ` · seguimiento ${o.tracking}` : '' })}
+                {t('Enviado{a}.', { a: o.tracking ? ` ${t('· seguimiento {tracking}', { tracking: o.tracking })}` : '' })}
               </p>
             ) : (
               <p className="m-0 text-ink-muted">
@@ -344,7 +344,7 @@ export function StaffOrderPage() {
               className="self-start"
               busy={cancel.isPending}
               onClick={() => {
-                const reason = window.prompt('¿Por qué se cancela? (lo verá el cliente)');
+                const reason = window.prompt(t('¿Por qué se cancela? (lo verá el cliente)'));
                 if (reason && reason.trim().length >= 3) cancel.mutate(reason.trim());
               }}
             >
@@ -530,7 +530,7 @@ export function StaffSetupPage() {
             <div key={z.id} className="flex items-center justify-between gap-2 border-b border-line py-2">
               <span>
                 <strong>{z.name}</strong> · {money(z.priceCents, currency)}
-                {z.freeFromCents !== null && ` · gratis desde ${money(z.freeFromCents, currency)}`}
+                {z.freeFromCents !== null && ` ${t('· gratis desde {a}', { a: money(z.freeFromCents, currency) })}`}
               </span>
               <button
                 type="button"
@@ -579,7 +579,7 @@ export function StaffSetupPage() {
                 {m.address && <code className="block break-all text-xs text-ink-muted">{m.address}</code>}
               </span>
               <Button tone="secondary" onClick={() => toggleMethod.mutate(m)}>
-                {m.active ? 'Desactivar' : 'Activar'}
+                {m.active ? t('Desactivar') : t('Activar')}
               </Button>
             </div>
           ))}

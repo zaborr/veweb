@@ -8,10 +8,10 @@ import { day } from '../lib/format';
 import { t } from '../i18n';
 
 const STATE: Record<Invitation['state'], { text: string; tone: 'ok' | 'neutral' | 'warn' }> = {
-  active: { text: 'Se puede usar', tone: 'ok' },
-  used: { text: 'Usada', tone: 'neutral' },
-  expired: { text: 'Caducada', tone: 'warn' },
-  revoked: { text: 'Anulada', tone: 'neutral' },
+  active: { text: t('Se puede usar'), tone: 'ok' },
+  used: { text: t('Usada'), tone: 'neutral' },
+  expired: { text: t('Caducada'), tone: 'warn' },
+  revoked: { text: t('Anulada'), tone: 'neutral' },
 };
 
 /** The new link, shown once, with a button to copy it. */
@@ -27,7 +27,7 @@ function NewLink({ link, onClose }: { link: string; onClose: () => void }) {
             void navigator.clipboard?.writeText(link).then(() => setCopied(true));
           }}
         >
-          {copied ? 'Copiado' : 'Copiar el enlace'}
+          {copied ? t('Copiado') : t('Copiar el enlace')}
         </Button>
         <Button tone="secondary" onClick={onClose}>
           {t('Hecho')}
@@ -161,8 +161,8 @@ function ClaimBotAccount({ onLink }: { onLink: (link: string) => void }) {
               <strong>{a.legacyUsername}</strong>
               <span className="text-sm text-ink-muted">
                 {' '}
-                · {a.orders === 1 ? '1 pedido' : `${a.orders} pedidos`}
-                {a.hasPassword ? ' · puede entrar con su contraseña del bot' : ''}
+                · {a.orders === 1 ? t('1 pedido') : t('{orders} pedidos', { orders: a.orders })}
+                {a.hasPassword ? t(' · puede entrar con su contraseña del bot') : ''}
               </span>
             </span>
             <Button
@@ -215,15 +215,15 @@ export function InvitationsPage() {
                 <span className="flex flex-wrap items-center gap-2">
                   <strong>
                     {i.claimUsername
-                      ? `Cuenta del bot ${i.claimUsername}`
+                      ? t('Cuenta del bot {claimUsername}', { claimUsername: i.claimUsername })
                       : i.kind === 'group'
-                        ? `Grupo · ${i.uses} de ${i.maxUses}`
-                        : (i.email ?? 'Una persona')}
+                        ? t('Grupo · {uses} de {maxUses}', { uses: i.uses, maxUses: i.maxUses })
+                        : (i.email ?? t('Una persona'))}
                   </strong>
                   <Badge tone={STATE[i.state].tone}>{STATE[i.state].text}</Badge>
                 </span>
                 <span className="text-sm text-ink-muted">
-                  {t('Creada el {a} {b} {c}', { a: day(i.createdAt), b: i.expiresAt ? ` · vale hasta el ${day(i.expiresAt)}` : '', c: i.note ? ` · ${i.note}` : '' })}
+                  {t('Creada el {a} {b} {c}', { a: day(i.createdAt), b: i.expiresAt ? ` ${t('· vale hasta el {a}', { a: day(i.expiresAt) })}` : '', c: i.note ? ` · ${i.note}` : '' })}
                 </span>
               </span>
               {i.state === 'active' && (

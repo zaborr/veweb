@@ -48,11 +48,11 @@ function Icon({ name }: { name: keyof typeof icon }) {
 }
 
 const tabs = [
-  { to: '/', label: 'Inicio', icon: 'home' },
-  { to: '/carrito', label: 'Carrito', icon: 'cart' },
-  { to: '/pedidos', label: 'Pedidos', icon: 'orders' },
-  { to: '/buzon', label: 'Mensajes', icon: 'inbox' },
-  { to: '/cuenta', label: 'Cuenta', icon: 'account' },
+  { to: '/', label: t('Inicio'), icon: 'home' },
+  { to: '/carrito', label: t('Carrito'), icon: 'cart' },
+  { to: '/pedidos', label: t('Pedidos'), icon: 'orders' },
+  { to: '/buzon', label: t('Mensajes'), icon: 'inbox' },
+  { to: '/cuenta', label: t('Cuenta'), icon: 'account' },
 ] as const;
 
 /**
@@ -70,7 +70,7 @@ export function CustomerShell({ children }: { children: ReactNode }) {
       <header className="hidden border-b border-line bg-surface md:block">
         <div className="mx-auto flex max-w-[1200px] items-center gap-4 px-6 py-3.5">
           <Link to="/" className="text-[22px] font-bold tracking-tight text-ink no-underline">
-            {t('veweb')}
+            veweb
           </Link>
           <nav aria-label={t('Principal')} className="flex gap-2">
             {tabs.map((tab) => (
@@ -113,7 +113,7 @@ export function CustomerShell({ children }: { children: ReactNode }) {
             to="/buzon"
             className="flex items-center justify-between gap-3 rounded-[var(--radius-control)] border-2 border-action bg-action-soft px-4 py-3 font-semibold text-action-ink no-underline md:hidden"
           >
-            <span>{unread === 1 ? 'Tienes 1 mensaje nuevo' : `Tienes ${unread} mensajes nuevos`}</span>
+            <span>{unread === 1 ? t('Tienes 1 mensaje nuevo') : t('Tienes {unread} mensajes nuevos', { unread })}</span>
             <span aria-hidden="true">→</span>
           </Link>
         )}

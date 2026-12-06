@@ -7,6 +7,7 @@ import { authApi, meQuery } from '../features/auth/session';
 import { CodeForm, FormShell, SignInForm, SignUpForm, useSubmit } from '../features/auth/forms';
 import { errorMessage } from '../lib/api';
 import { AddressesCard, SecurityCard } from './account';
+import { LanguagePicker } from '../components/LanguagePicker';
 import { testingsApi } from '../features/testings/api';
 import { t } from '../i18n';
 
@@ -383,10 +384,14 @@ export function AccountPage() {
       )}
       <Card>
         <h2 className="m-0 text-[17px]">{t('Tu correo')}</h2>
-        <p className="m-0">{account.email ?? 'Todavía no has añadido un correo.'}</p>
+        <p className="m-0">{account.email ?? t('Todavía no has añadido un correo.')}</p>
         <p className="m-0 text-sm text-ink-muted">
-          {account.emailVerified ? 'Confirmado.' : 'Sin confirmar.'}
+          {account.emailVerified ? t('Confirmado.') : t('Sin confirmar.')}
         </p>
+      </Card>
+      <Card>
+        <h2 className="m-0 text-[17px]">{t('Idioma')}</h2>
+        <LanguagePicker />
       </Card>
       <AddressesCard />
       <SecurityCard isRoot={account.isRoot} />
@@ -399,7 +404,7 @@ export function AccountPage() {
         <Card>
           <h2 className="m-0 text-[17px]">{t('App de códigos')}</h2>
           <p className="m-0 text-[15px]">
-            {account.hasTotp ? 'Activada.' : 'Necesaria para entrar en la administración.'}
+            {account.hasTotp ? t('Activada.') : t('Necesaria para entrar en la administración.')}
           </p>
           {!account.hasTotp && (
             <Link to="/configurar-codigo" className={buttonClass('secondary')}>

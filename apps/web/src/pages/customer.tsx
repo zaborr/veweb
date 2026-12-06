@@ -48,7 +48,7 @@ function UnpaidOrders() {
   return (
     <Notice
       tone="warn"
-      title={unpaid.length === 1 ? 'Tienes un pedido sin pagar' : `Tienes ${unpaid.length} pedidos sin pagar`}
+      title={unpaid.length === 1 ? t('Tienes un pedido sin pagar') : t('Tienes {length} pedidos sin pagar', { length: unpaid.length })}
     >
       <span>{t('Si no se paga a tiempo, se cancela solo.')}</span>
       <Link
@@ -56,7 +56,7 @@ function UnpaidOrders() {
         params={{ id: first.id }}
         className={`${buttonClass('primary')} self-start`}
       >
-        {unpaid.length === 1 ? 'Pagar ahora' : `Pagar el pedido #${first.number}`}
+        {unpaid.length === 1 ? t('Pagar ahora') : t('Pagar el pedido #{number}', { number: first.number })}
       </Link>
     </Notice>
   );
@@ -153,7 +153,7 @@ export function CatalogPage() {
         <h1 className="m-0 text-[26px] tracking-tight">{gb.data.name}</h1>
         <span className="text-[15px] font-semibold text-ok">
           {STATUS_LABEL[gb.data.status]}
-          {gb.data.closesAt && gb.data.status === 'open' ? ` · cierra el ${day(gb.data.closesAt)}` : ''}
+          {gb.data.closesAt && gb.data.status === 'open' ? ` ${t('· cierra el {a}', { a: day(gb.data.closesAt) })}` : ''}
         </span>
         {gb.data.description && <p className="m-0 text-ink-muted">{gb.data.description}</p>}
         <Link to="/gb/$slug/testings" params={{ slug }} className="text-[15px] font-semibold text-action">
@@ -163,7 +163,7 @@ export function CatalogPage() {
 
       {(catalog.data?.categories.length ?? 0) > 0 && (
         <div className="flex gap-2 overflow-x-auto" role="group" aria-label={t('Categorías')}>
-          {[{ id: null, name: 'Todo' }, ...(catalog.data?.categories ?? [])].map((c) => (
+          {[{ id: null, name: t('Todo') }, ...(catalog.data?.categories ?? [])].map((c) => (
             <button
               key={c.id ?? 'all'}
               type="button"
@@ -219,7 +219,7 @@ export function CatalogPage() {
                           <QuantityStepper
                             value={inCart(v.id)}
                             max={v.stock ?? undefined}
-                            label={`unidades de ${p.name} ${v.name}`}
+                            label={t('unidades de {name} {b}', { name: p.name, b: v.name })}
                             onChange={(quantity) => setQuantity.mutate({ variantId: v.id, quantity })}
                           />
                         </div>
@@ -240,7 +240,7 @@ export function CatalogPage() {
             params={{ slug }}
             className={`${buttonClass('primary', true)} w-full justify-between shadow-lg`}
           >
-            <span>{t('Ver carrito · {a}', { a: cart.data.units === 1 ? '1 unidad' : `${cart.data.units} unidades` })}</span>
+            <span>{t('Ver carrito · {a}', { a: cart.data.units === 1 ? t('1 unidad') : t('{units} unidades', { units: cart.data.units }) })}</span>
             <span>{money(cart.data.itemsCents, currency)}</span>
           </Link>
         </div>

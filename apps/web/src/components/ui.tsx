@@ -38,7 +38,7 @@ export function Button({ tone = 'primary', big, busy, className, children, disab
       aria-busy={busy || undefined}
       className={cx(buttonClass(tone, big), className)}
     >
-      {busy ? 'Un momento…' : children}
+      {busy ? t('Un momento…') : children}
     </button>
   );
 }
