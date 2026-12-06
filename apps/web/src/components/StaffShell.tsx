@@ -35,10 +35,17 @@ export function StaffShell({ children, isSuperadmin }: { children: ReactNode; is
 
 /** Tabs of one GB: summary, products, lists. */
 export function GbTabs({ id }: { id: string }) {
-  const tab = 'rounded-[10px] px-3.5 py-2.5 text-[15px] font-medium text-ink-soft no-underline hover:bg-surface';
+  const tab =
+    'rounded-[10px] px-3.5 py-2.5 text-[15px] font-medium text-ink-soft no-underline hover:bg-surface';
   return (
     <nav aria-label="Secciones del GB" className="flex flex-wrap gap-2">
-      <Link to="/staff/gb/$id" params={{ id }} className={tab} activeProps={active} activeOptions={{ exact: true }}>
+      <Link
+        to="/staff/gb/$id"
+        params={{ id }}
+        className={tab}
+        activeProps={active}
+        activeOptions={{ exact: true }}
+      >
         Resumen y ajustes
       </Link>
       <Link to="/staff/gb/$id/productos" params={{ id }} className={tab} activeProps={active}>

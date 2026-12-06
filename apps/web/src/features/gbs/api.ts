@@ -133,22 +133,27 @@ export const staffListQuery = (id: string | null, kind: AccessKind) =>
   });
 
 export const staffApi = {
-  updateGb: (id: string, body: Partial<StaffGb>) => api<{ gb: StaffGb }>(`/staff/gbs/${id}`, { method: 'PATCH', body }),
+  updateGb: (id: string, body: Partial<StaffGb>) =>
+    api<{ gb: StaffGb }>(`/staff/gbs/${id}`, { method: 'PATCH', body }),
   setStatus: (id: string, action: 'open' | 'close' | 'finish') =>
     api<{ gb: StaffGb }>(`/staff/gbs/${id}/status`, { body: { action } }),
   addCategory: (id: string, name: string) => api(`/staff/gbs/${id}/categories`, { body: { name } }),
   deleteCategory: (id: string, categoryId: string) =>
     api(`/staff/gbs/${id}/categories/${categoryId}`, { method: 'DELETE' }),
-  createProduct: (id: string, body: ProductInput) => api<{ id: string }>(`/staff/gbs/${id}/products`, { body }),
+  createProduct: (id: string, body: ProductInput) =>
+    api<{ id: string }>(`/staff/gbs/${id}/products`, { body }),
   updateProduct: (id: string, productId: string, body: ProductInput) =>
     api<{ id: string }>(`/staff/gbs/${id}/products/${productId}`, { method: 'PUT', body }),
   deleteProduct: (id: string, productId: string) =>
     api(`/staff/gbs/${id}/products/${productId}`, { method: 'DELETE' }),
-  uploadImage: (id: string, file: File) => apiUpload<{ id: string; url: string }>(`/staff/gbs/${id}/images`, file),
+  uploadImage: (id: string, file: File) =>
+    apiUpload<{ id: string; url: string }>(`/staff/gbs/${id}/images`, file),
   addToList: (id: string | null, kind: AccessKind, email: string) =>
     api(id ? `/staff/gbs/${id}/access/${kind}` : `/admin/access/${kind}`, { body: { email } }),
   removeFromList: (id: string | null, kind: AccessKind, entryId: string) =>
-    api(id ? `/staff/gbs/${id}/access/${kind}/${entryId}` : `/admin/access/${kind}/${entryId}`, { method: 'DELETE' }),
+    api(id ? `/staff/gbs/${id}/access/${kind}/${entryId}` : `/admin/access/${kind}/${entryId}`, {
+      method: 'DELETE',
+    }),
 };
 
 export const adminApi = {
@@ -164,6 +169,9 @@ export const adminApi = {
     api<{ settings: { registrationMode: 'open' | 'invite'; retentionDays: number; banner: string | null } }>(
       '/admin/settings',
     ),
-  updateSettings: (body: { registrationMode?: 'open' | 'invite'; retentionDays?: number; banner?: string | null }) =>
-    api('/admin/settings', { method: 'PATCH', body }),
+  updateSettings: (body: {
+    registrationMode?: 'open' | 'invite';
+    retentionDays?: number;
+    banner?: string | null;
+  }) => api('/admin/settings', { method: 'PATCH', body }),
 };

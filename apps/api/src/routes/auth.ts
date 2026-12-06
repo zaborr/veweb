@@ -1,7 +1,13 @@
 import { Hono } from 'hono';
 import { z } from 'zod';
 import { elevateSession, endSession, requireAccount, startSession } from '../auth/session';
-import { checkSecondStep, confirmTotpSetup, isAdmin, secondStepFor, startTotpSetup } from '../services/secondStep';
+import {
+  checkSecondStep,
+  confirmTotpSetup,
+  isAdmin,
+  secondStepFor,
+  startTotpSetup,
+} from '../services/secondStep';
 import type { AppEnv } from '../context';
 import { limitPerIp } from '../lib/rateLimit';
 import { readBody } from '../lib/validate';

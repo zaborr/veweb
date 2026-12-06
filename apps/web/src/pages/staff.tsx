@@ -59,9 +59,18 @@ function useStaffGb() {
   return { id, gb: useQuery(staffGbQuery(id)) };
 }
 
-const STATUS_ACTIONS: Record<StaffGb['status'], { action: 'open' | 'close' | 'finish'; label: string; help: string }[]> = {
+const STATUS_ACTIONS: Record<
+  StaffGb['status'],
+  { action: 'open' | 'close' | 'finish'; label: string; help: string }[]
+> = {
   draft: [{ action: 'open', label: 'Abrir el GB', help: 'Los clientes con acceso podrán verlo y comprar.' }],
-  open: [{ action: 'close', label: 'Cerrar el GB…', help: 'No se aceptan más pedidos; los pagos y envíos siguen.' }],
+  open: [
+    {
+      action: 'close',
+      label: 'Cerrar el GB…',
+      help: 'No se aceptan más pedidos; los pagos y envíos siguen.',
+    },
+  ],
   closed: [
     { action: 'open', label: 'Reabrir', help: 'Vuelve a aceptar pedidos.' },
     { action: 'finish', label: 'Marcar como terminado', help: 'Cuando todo está enviado.' },
@@ -98,7 +107,8 @@ export function StaffGbPage() {
                 tone={a.action === 'open' ? 'primary' : 'secondary'}
                 busy={status.isPending}
                 onClick={() => {
-                  if (a.action === 'close' && !window.confirm('¿Cerrar el GB? No se aceptarán más pedidos.')) return;
+                  if (a.action === 'close' && !window.confirm('¿Cerrar el GB? No se aceptarán más pedidos.'))
+                    return;
                   status.mutate(a.action);
                 }}
               >
@@ -157,7 +167,12 @@ function SettingsForm({ gb }: { gb: StaffGb }) {
       <form className="flex flex-col gap-4" onSubmit={submit} noValidate>
         {errors.message && <Notice tone="danger">{errors.message}</Notice>}
         {saved && <Notice tone="ok">Cambios guardados.</Notice>}
-        <Field label="Nombre" value={form.name} onChange={(e) => set('name', e.target.value)} error={errors.fields.name} />
+        <Field
+          label="Nombre"
+          value={form.name}
+          onChange={(e) => set('name', e.target.value)}
+          error={errors.fields.name}
+        />
         <Field
           label="Descripción (opcional)"
           help="Una o dos frases que verán los clientes."
@@ -305,7 +320,11 @@ export function StaffProductsPage() {
                   type="button"
                   className="min-h-11 px-2 text-sm font-semibold text-danger"
                   onClick={() => {
-                    if (window.confirm(`¿Quitar la categoría «${c.name}»? Sus productos se quedan sin categoría.`))
+                    if (
+                      window.confirm(
+                        `¿Quitar la categoría «${c.name}»? Sus productos se quedan sin categoría.`,
+                      )
+                    )
                       removeCategory.mutate(c.id);
                   }}
                 >
@@ -343,7 +362,10 @@ interface VariantForm {
   tiers: { min: string; price: string }[];
 }
 
-function toForm(product: Product | undefined): { base: Omit<ProductInput, 'variants'>; variants: VariantForm[] } {
+function toForm(product: Product | undefined): {
+  base: Omit<ProductInput, 'variants'>;
+  variants: VariantForm[];
+} {
   return {
     base: {
       name: product?.name ?? '',
@@ -430,18 +452,26 @@ function ProductEditor({
   };
 
   const remove = async () => {
-    if (!product || !window.confirm(`¿Borrar «${product.name}»? Para que no se vea sin borrarlo, desmarca «Visible».`))
+    if (
+      !product ||
+      !window.confirm(`¿Borrar «${product.name}»? Para que no se vea sin borrarlo, desmarca «Visible».`)
+    )
       return;
     await staffApi.deleteProduct(gbId, product.id);
     await queryClient.invalidateQueries({ queryKey: ['staff', 'gb', gbId, 'catalog'] });
     await navigate({ to: '/staff/gb/$id/productos', params: { id: gbId } });
   };
 
-  const input = 'min-h-12 w-full rounded-[var(--radius-control)] border border-[#9ca3af] bg-surface px-3 text-base';
+  const input =
+    'min-h-12 w-full rounded-[var(--radius-control)] border border-[#9ca3af] bg-surface px-3 text-base';
 
   return (
     <form className="mx-auto flex w-full max-w-[880px] flex-col gap-5" onSubmit={submit} noValidate>
-      <Link to="/staff/gb/$id/productos" params={{ id: gbId }} className="text-[15px] font-semibold text-action">
+      <Link
+        to="/staff/gb/$id/productos"
+        params={{ id: gbId }}
+        className="text-[15px] font-semibold text-action"
+      >
         ← Volver a productos
       </Link>
       <h1 className="m-0 text-[28px] tracking-tight">{product ? 'Editar producto' : 'Nuevo producto'}</h1>
@@ -547,7 +577,9 @@ function ProductEditor({
                     value={t.min}
                     onChange={(e) =>
                       editVariant(i, {
-                        tiers: v.tiers.map((x, n) => (n === k ? { ...x, min: e.target.value.replace(/\D/g, '') } : x)),
+                        tiers: v.tiers.map((x, n) =>
+                          n === k ? { ...x, min: e.target.value.replace(/\D/g, '') } : x,
+                        ),
                       })
                     }
                   />
@@ -558,7 +590,9 @@ function ProductEditor({
                     className={`${input} !w-28`}
                     value={t.price}
                     onChange={(e) =>
-                      editVariant(i, { tiers: v.tiers.map((x, n) => (n === k ? { ...x, price: e.target.value } : x)) })
+                      editVariant(i, {
+                        tiers: v.tiers.map((x, n) => (n === k ? { ...x, price: e.target.value } : x)),
+                      })
                     }
                   />
                   <button
@@ -625,7 +659,15 @@ function ProductEditor({
 
 const listsRoute = getRouteApi('/staff/staff/gb/$id/listas');
 
-export function AccessListCard({ gbId, kind, help }: { gbId: string | null; kind: AccessKind; help: string }) {
+export function AccessListCard({
+  gbId,
+  kind,
+  help,
+}: {
+  gbId: string | null;
+  kind: AccessKind;
+  help: string;
+}) {
   const queryClient = useQueryClient();
   const list = useQuery(staffListQuery(gbId, kind));
   const [email, setEmail] = useState('');
@@ -667,7 +709,12 @@ export function AccessListCard({ gbId, kind, help }: { gbId: string | null; kind
           if (email.trim()) add.mutate();
         }}
       >
-        <Field label="Añadir por correo" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+        <Field
+          label="Añadir por correo"
+          type="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+        />
         {add.isError && <Notice tone="danger">{errorMessage(add.error)}</Notice>}
         <Button type="submit" tone="secondary" busy={add.isPending}>
           Añadir

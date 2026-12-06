@@ -2,7 +2,13 @@ import { useQuery } from '@tanstack/react-query';
 import { getRouteApi, Link } from '@tanstack/react-router';
 import { useState } from 'react';
 import { Badge, Card, Notice } from '../components/ui';
-import { customerCatalogQuery, customerGbQuery, customerGbsQuery, STATUS_LABEL, type PublicGb } from '../features/gbs/api';
+import {
+  customerCatalogQuery,
+  customerGbQuery,
+  customerGbsQuery,
+  STATUS_LABEL,
+  type PublicGb,
+} from '../features/gbs/api';
 import { errorMessage } from '../lib/api';
 import { day, money, tierText } from '../lib/format';
 
@@ -18,7 +24,9 @@ function GbCard({ gb }: { gb: PublicGb }) {
         <strong className="text-lg">{gb.name}</strong>
         <Badge tone={open ? 'ok' : 'neutral'}>{STATUS_LABEL[gb.status]}</Badge>
       </div>
-      {gb.closesAt && open && <span className="text-[15px] text-ink-muted">Cierra el {day(gb.closesAt)}</span>}
+      {gb.closesAt && open && (
+        <span className="text-[15px] text-ink-muted">Cierra el {day(gb.closesAt)}</span>
+      )}
       {gb.description && <span className="line-clamp-2 text-[15px] text-ink-muted">{gb.description}</span>}
       {open && (
         <span className="self-start rounded-[var(--radius-control)] bg-action px-4 py-3 font-semibold text-white">
@@ -72,7 +80,15 @@ const catalogRoute = getRouteApi('/app/gb/$slug');
 function Placeholder() {
   return (
     <div className="grid size-[72px] flex-none place-items-center rounded-[12px] bg-[#eef2f6] text-[#9ca3af]">
-      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+      <svg
+        width="28"
+        height="28"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        aria-hidden="true"
+      >
         <path d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8" />
       </svg>
     </div>
@@ -113,7 +129,9 @@ export function CatalogPage() {
               aria-pressed={category === c.id}
               onClick={() => setCategory(c.id)}
               className={`min-h-11 flex-none rounded-full border px-4 text-[15px] ${
-                category === c.id ? 'border-ink bg-ink font-semibold text-white' : 'border-line-strong bg-surface'
+                category === c.id
+                  ? 'border-ink bg-ink font-semibold text-white'
+                  : 'border-line-strong bg-surface'
               }`}
             >
               {c.name}
@@ -130,7 +148,10 @@ export function CatalogPage() {
       )}
       <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
         {products.map((p) => (
-          <article key={p.id} className="flex gap-3.5 rounded-[var(--radius-card)] border border-line bg-surface p-3.5">
+          <article
+            key={p.id}
+            className="flex gap-3.5 rounded-[var(--radius-card)] border border-line bg-surface p-3.5"
+          >
             {p.imageUrl ? (
               <img src={p.imageUrl} alt="" className="size-[72px] flex-none rounded-[12px] object-cover" />
             ) : (

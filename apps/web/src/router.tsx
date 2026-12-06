@@ -6,7 +6,13 @@ import { Card } from './components/ui';
 import { meQuery } from './features/auth/session';
 import { AdminPage } from './pages/admin';
 import { CatalogPage, HomePage } from './pages/customer';
-import { ProductEditorPage, StaffGbPage, StaffHomePage, StaffListsPage, StaffProductsPage } from './pages/staff';
+import {
+  ProductEditorPage,
+  StaffGbPage,
+  StaffHomePage,
+  StaffListsPage,
+  StaffProductsPage,
+} from './pages/staff';
 import {
   AccountPage,
   EmailBanner,
@@ -119,7 +125,11 @@ function Soon({ title }: { title: string }) {
 }
 
 const homeRoute = createRoute({ getParentRoute: () => appLayout, path: '/', component: HomePage });
-const catalogRoute = createRoute({ getParentRoute: () => appLayout, path: '/gb/$slug', component: CatalogPage });
+const catalogRoute = createRoute({
+  getParentRoute: () => appLayout,
+  path: '/gb/$slug',
+  component: CatalogPage,
+});
 const cartRoute = createRoute({
   getParentRoute: () => appLayout,
   path: '/carrito',
@@ -156,8 +166,16 @@ const staffLayout = createRoute({
     );
   },
 });
-const staffHomeRoute = createRoute({ getParentRoute: () => staffLayout, path: '/staff', component: StaffHomePage });
-const staffGbRoute = createRoute({ getParentRoute: () => staffLayout, path: '/staff/gb/$id', component: StaffGbPage });
+const staffHomeRoute = createRoute({
+  getParentRoute: () => staffLayout,
+  path: '/staff',
+  component: StaffHomePage,
+});
+const staffGbRoute = createRoute({
+  getParentRoute: () => staffLayout,
+  path: '/staff/gb/$id',
+  component: StaffGbPage,
+});
 const staffProductsRoute = createRoute({
   getParentRoute: () => staffLayout,
   path: '/staff/gb/$id/productos',

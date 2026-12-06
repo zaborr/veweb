@@ -97,7 +97,10 @@ export function AdminPage() {
         <h2 className="m-0 text-lg">Registro de cuentas</h2>
         <p className="m-0 text-[15px]">
           Ahora mismo:{' '}
-          <strong>{mode === 'open' ? 'abierto, cualquiera puede crear su cuenta' : 'solo con invitación'}</strong>.
+          <strong>
+            {mode === 'open' ? 'abierto, cualquiera puede crear su cuenta' : 'solo con invitación'}
+          </strong>
+          .
         </p>
         {setMode.isError && <Notice tone="danger">{errorMessage(setMode.error)}</Notice>}
         <div className="flex flex-wrap gap-2">
@@ -137,7 +140,11 @@ export function AdminPage() {
               <summary className="flex min-h-11 cursor-pointer items-center gap-3">
                 <strong>{gb.name}</strong>
                 <Badge tone={gb.status === 'open' ? 'ok' : 'neutral'}>{STATUS_LABEL[gb.status]}</Badge>
-                <Link to="/staff/gb/$id" params={{ id: gb.id }} className="ml-auto text-sm font-semibold text-action">
+                <Link
+                  to="/staff/gb/$id"
+                  params={{ id: gb.id }}
+                  className="ml-auto text-sm font-semibold text-action"
+                >
                   Gestionar
                 </Link>
               </summary>
