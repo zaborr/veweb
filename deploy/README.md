@@ -2,12 +2,12 @@
 
 Everything runs with Docker Compose from `deploy/compose.yml`:
 
-| Service  | What it does                                                         |
-| -------- | -------------------------------------------------------------------- |
-| `db`     | Postgres 18. Not reachable from outside Docker.                      |
-| `api`    | Applies pending migrations, then serves the API.                     |
-| `worker` | Emails, on-chain payment checks, reminders, clean-up.                |
-| `web`    | Caddy with the built site; passes `/api/*` to the API.               |
+| Service  | What it does                                           |
+| -------- | ------------------------------------------------------ |
+| `db`     | Postgres 18. Not reachable from outside Docker.        |
+| `api`    | Applies pending migrations, then serves the API.       |
+| `worker` | Emails, on-chain payment checks, reminders, clean-up.  |
+| `web`    | Caddy with the built site; passes `/api/*` to the API. |
 
 Uploaded images and reports live in the `uploads` volume, the database in
 `pgdata`.

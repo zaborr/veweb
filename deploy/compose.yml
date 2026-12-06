@@ -43,7 +43,11 @@ services:
       DATABASE_URL: postgres://veweb:${POSTGRES_PASSWORD}@db:5432/veweb
       UPLOADS_DIR: /data/uploads
     command:
-      ['sh', '-c', 'node_modules/.bin/tsx packages/db/src/migrate.ts && exec node_modules/.bin/tsx apps/api/src/index.ts']
+      [
+        'sh',
+        '-c',
+        'node_modules/.bin/tsx packages/db/src/migrate.ts && exec node_modules/.bin/tsx apps/api/src/index.ts',
+      ]
     volumes:
       - uploads:/data/uploads
     healthcheck:
