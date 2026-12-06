@@ -71,6 +71,7 @@ export function inboxRoutes() {
         .object({
           emailNotifications: z.boolean(),
           securityPhrase: z.string().trim().max(60, 'Como mucho 60 caracteres.').nullable(),
+          language: z.enum(['es', 'en', 'it', 'pt']),
         })
         .partial(),
     );

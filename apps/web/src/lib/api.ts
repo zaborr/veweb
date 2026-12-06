@@ -1,4 +1,5 @@
 /** An error the API answered, with a message ready to show to the person. */
+import { t } from '../i18n';
 export class ApiError extends Error {
   constructor(
     readonly status: number,
@@ -11,8 +12,8 @@ export class ApiError extends Error {
   }
 }
 
-const FALLBACK = 'Algo ha fallado. Vuelve a intentarlo en un momento.';
-const OFFLINE = 'No hay conexión. Revisa internet y vuelve a intentarlo.';
+const FALLBACK = t('Algo ha fallado. Vuelve a intentarlo en un momento.');
+const OFFLINE = t('No hay conexión. Revisa internet y vuelve a intentarlo.');
 
 interface ErrorBody {
   error?: { code?: string; message?: string; fields?: Record<string, string> };

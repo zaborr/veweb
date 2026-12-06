@@ -1,5 +1,6 @@
 import { queryOptions } from '@tanstack/react-query';
 import { api, apiUpload } from '../../lib/api';
+import { t } from '../../i18n';
 
 export type GbStatus = 'draft' | 'open' | 'closed' | 'finished';
 export type AccessKind = 'vip' | 'member' | 'blocked';
@@ -77,16 +78,16 @@ export interface AccessEntry {
 }
 
 export const STATUS_LABEL: Record<GbStatus, string> = {
-  draft: 'Borrador',
-  open: 'Abierto',
-  closed: 'Cerrado',
-  finished: 'Terminado',
+  draft: t('Borrador'),
+  open: t('Abierto'),
+  closed: t('Cerrado'),
+  finished: t('Terminado'),
 };
 
 export const LIST_LABEL: Record<AccessKind, string> = {
-  vip: 'Club VIP',
-  member: 'Miembros (modo privado)',
-  blocked: 'Bloqueados',
+  vip: t('Club VIP'),
+  member: t('Miembros (modo privado)'),
+  blocked: t('Bloqueados'),
 };
 
 export const customerGbsQuery = queryOptions({

@@ -2,6 +2,8 @@ import { useQuery } from '@tanstack/react-query';
 import { Link, useNavigate, useRouterState } from '@tanstack/react-router';
 import { useState, type ReactNode } from 'react';
 import { staffSummaryQuery } from '../features/orders/api';
+import { LanguagePicker } from './LanguagePicker';
+import { t } from '../i18n';
 
 const item =
   'flex min-h-11 items-center rounded-[10px] px-3 text-[15px] font-medium text-ink-soft no-underline hover:bg-page';
@@ -18,26 +20,27 @@ function MenuItems({ isSuperadmin, onPick }: { isSuperadmin: boolean; onPick?: (
         activeOptions={{ exact: true }}
         onClick={onPick}
       >
-        Mis GB
+        {t('Mis GB')}
       </Link>
       <Link to="/staff/invitaciones" className={item} activeProps={active} onClick={onPick}>
-        Invitaciones
+        {t('Invitaciones')}
       </Link>
       {isSuperadmin && (
         <>
           <Link to="/staff/usuarios" className={item} activeProps={active} onClick={onPick}>
-            Usuarios
+            {t('Usuarios')}
           </Link>
           <Link to="/staff/servidor" className={item} activeProps={active} onClick={onPick}>
-            Servidor
+            {t('Servidor')}
           </Link>
           <Link to="/admin" className={item} activeProps={active} onClick={onPick}>
-            Plataforma
+            {t('Plataforma')}
           </Link>
         </>
       )}
+      <LanguagePicker className="px-3 py-1" />
       <Link to="/" className={item} onClick={onPick}>
-        ← Volver a la web
+        {t('← Volver a la web')}
       </Link>
     </>
   );
@@ -62,13 +65,13 @@ export function StaffShell({ children, isSuperadmin }: { children: ReactNode; is
             onClick={() => setOpen(!open)}
           >
             <span aria-hidden="true">{open ? '✕' : '☰'}</span>
-            Menú
+            {t('Menú')}
           </button>
         </div>
         {open && (
           <nav
             id="staff-menu"
-            aria-label="Administración"
+            aria-label={t('Administración')}
             className="flex flex-col gap-1 border-t border-line px-3 py-2"
           >
             <MenuItems isSuperadmin={isSuperadmin} onPick={() => setOpen(false)} />
@@ -77,7 +80,7 @@ export function StaffShell({ children, isSuperadmin }: { children: ReactNode; is
       </header>
       <aside className="hidden w-[230px] flex-none flex-col gap-1 border-r border-line bg-surface px-3 py-5 md:flex">
         <span className="px-3 pb-3 text-xl font-bold">veweb · admin</span>
-        <nav aria-label="Administración" className="flex flex-col gap-1">
+        <nav aria-label={t('Administración')} className="flex flex-col gap-1">
           <MenuItems isSuperadmin={isSuperadmin} />
         </nav>
       </aside>
@@ -98,14 +101,14 @@ function Count({ n, label }: { n: number | undefined; label: string }) {
 }
 
 const GB_SECTIONS = [
-  { to: '/staff/gb/$id', label: 'Resumen y ajustes', exact: true },
-  { to: '/staff/gb/$id/pagos', label: 'Pagos por revisar', count: 'payments' },
-  { to: '/staff/gb/$id/pedidos', label: 'Pedidos', count: 'ship' },
-  { to: '/staff/gb/$id/productos', label: 'Productos' },
-  { to: '/staff/gb/$id/envio-y-pagos', label: 'Envío y formas de pago' },
-  { to: '/staff/gb/$id/testings', label: 'Testings' },
-  { to: '/staff/gb/$id/mensajes', label: 'Mensajes' },
-  { to: '/staff/gb/$id/listas', label: 'Listas de acceso' },
+  { to: '/staff/gb/$id', label: t('Resumen y ajustes'), exact: true },
+  { to: '/staff/gb/$id/pagos', label: t('Pagos por revisar'), count: 'payments' },
+  { to: '/staff/gb/$id/pedidos', label: t('Pedidos'), count: 'ship' },
+  { to: '/staff/gb/$id/productos', label: t('Productos') },
+  { to: '/staff/gb/$id/envio-y-pagos', label: t('Envío y formas de pago') },
+  { to: '/staff/gb/$id/testings', label: t('Testings') },
+  { to: '/staff/gb/$id/mensajes', label: t('Mensajes') },
+  { to: '/staff/gb/$id/listas', label: t('Listas de acceso') },
 ] as const;
 
 /**
@@ -131,7 +134,7 @@ export function GbTabs({ id }: { id: string }) {
   return (
     <>
       <label className="flex flex-col gap-1.5 text-[15px] font-semibold md:hidden">
-        Sección
+        {t('Sección')}
         <select
           className="min-h-12 rounded-[var(--radius-control)] border border-[#9ca3af] bg-surface px-3 text-base"
           value={current.to}
@@ -150,7 +153,7 @@ export function GbTabs({ id }: { id: string }) {
           })}
         </select>
       </label>
-      <nav aria-label="Secciones del GB" className="hidden flex-wrap gap-2 md:flex">
+      <nav aria-label={t('Secciones del GB')} className="hidden flex-wrap gap-2 md:flex">
         {GB_SECTIONS.map((s) => (
           <Link
             key={s.to}
@@ -162,7 +165,10 @@ export function GbTabs({ id }: { id: string }) {
           >
             {s.label}
             {'count' in s && (
-              <Count n={counts[s.count]} label={s.count === 'payments' ? 'por revisar' : 'para enviar'} />
+              <Count
+                n={counts[s.count]}
+                label={s.count === 'payments' ? t('por revisar') : t('para enviar')}
+              />
             )}
           </Link>
         ))}

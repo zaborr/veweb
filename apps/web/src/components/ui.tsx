@@ -1,4 +1,5 @@
 import { useId, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode } from 'react';
+import { t } from '../i18n';
 
 const cx = (...classes: (string | false | null | undefined)[]) => classes.filter(Boolean).join(' ');
 
@@ -37,7 +38,7 @@ export function Button({ tone = 'primary', big, busy, className, children, disab
       aria-busy={busy || undefined}
       className={cx(buttonClass(tone, big), className)}
     >
-      {busy ? 'Un momento…' : children}
+      {busy ? t('Un momento…') : children}
     </button>
   );
 }
@@ -169,7 +170,7 @@ export function QuantityStepper({
       <button
         type="button"
         className={cx(step, 'border-line-strong bg-surface text-ink')}
-        aria-label="Quitar uno"
+        aria-label={t('Quitar uno')}
         disabled={!canLess}
         onClick={() => onChange(value - 1)}
       >
@@ -181,7 +182,7 @@ export function QuantityStepper({
       <button
         type="button"
         className={cx(step, 'border-action bg-action text-white')}
-        aria-label="Añadir uno"
+        aria-label={t('Añadir uno')}
         disabled={!canMore}
         onClick={() => onChange(value + 1)}
       >
@@ -193,9 +194,5 @@ export function QuantityStepper({
 
 /** Numbered step marker of a flow: "Paso 2 de 3". */
 export function StepLabel({ current, total }: { current: number; total: number }) {
-  return (
-    <span className="text-sm text-ink-muted">
-      Paso {current} de {total}
-    </span>
-  );
+  return <span className="text-sm text-ink-muted">{t('Paso {current} de {total}', { current, total })}</span>;
 }

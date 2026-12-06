@@ -5,6 +5,7 @@ import { Badge, Button, Card, Field, Notice } from '../components/ui';
 import { adminApi, staffGbsQuery, STATUS_LABEL } from '../features/gbs/api';
 import { errorMessage } from '../lib/api';
 import { AccessListCard } from './staff';
+import { t } from '../i18n';
 
 function EmailAdder({ label, onAdd }: { label: string; onAdd: (email: string) => Promise<unknown> }) {
   const [email, setEmail] = useState('');
@@ -23,7 +24,7 @@ function EmailAdder({ label, onAdd }: { label: string; onAdd: (email: string) =>
       <Field label={label} type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
       {add.isError && <Notice tone="danger">{errorMessage(add.error)}</Notice>}
       <Button type="submit" tone="secondary" busy={add.isPending}>
-        Añadir
+        {t('Añadir')}
       </Button>
     </form>
   );
@@ -39,7 +40,7 @@ function GbAdmins({ gbId }: { gbId: string }) {
   });
   return (
     <div className="flex flex-col gap-2">
-      <span className="text-sm font-semibold">Admins de este GB</span>
+      <span className="text-sm font-semibold">{t('Admins de este GB')}</span>
       <ul className="m-0 flex list-none flex-col gap-1 p-0">
         {admins.data?.map((a) => (
           <li key={a.id} className="flex items-center justify-between gap-2">
@@ -49,14 +50,14 @@ function GbAdmins({ gbId }: { gbId: string }) {
               className="min-h-11 px-2 text-sm font-semibold text-danger"
               onClick={() => remove.mutate(a.id)}
             >
-              Quitar
+              {t('Quitar')}
             </button>
           </li>
         ))}
-        {admins.data?.length === 0 && <li className="text-sm text-ink-muted">Ninguno todavía.</li>}
+        {admins.data?.length === 0 && <li className="text-sm text-ink-muted">{t('Ninguno todavía.')}</li>}
       </ul>
       <EmailAdder
-        label="Añadir admin por correo"
+        label={t('Añadir admin por correo')}
         onAdd={async (email) => {
           await adminApi.addAdmin(gbId, email);
           await queryClient.invalidateQueries({ queryKey: key });
@@ -106,39 +107,41 @@ export function AdminPage() {
 
   return (
     <>
-      <h1 className="m-0 text-[28px] tracking-tight">Plataforma</h1>
+      <h1 className="m-0 text-[28px] tracking-tight">{t('Plataforma')}</h1>
 
       <Card>
-        <h2 className="m-0 text-lg">Registro de cuentas</h2>
+        <h2 className="m-0 text-lg">{t('Registro de cuentas')}</h2>
         <p className="m-0 text-[15px]">
-          Ahora mismo:{' '}
+          {t('Ahora mismo:')}{' '}
           <strong>
-            {mode === 'open' ? 'abierto, cualquiera puede crear su cuenta' : 'solo con invitación'}
+            {mode === 'open' ? t('abierto, cualquiera puede crear su cuenta') : t('solo con invitación')}
           </strong>
           .
         </p>
         {setMode.isError && <Notice tone="danger">{errorMessage(setMode.error)}</Notice>}
         <div className="flex flex-wrap gap-2">
           <Button tone={mode === 'invite' ? 'primary' : 'secondary'} onClick={() => setMode.mutate('invite')}>
-            Solo con invitación
+            {t('Solo con invitación')}
           </Button>
           <Button tone={mode === 'open' ? 'primary' : 'secondary'} onClick={() => setMode.mutate('open')}>
-            Abierto
+            {t('Abierto')}
           </Button>
         </div>
       </Card>
 
       <Card>
-        <h2 className="m-0 text-lg">Aviso en todas las páginas y datos</h2>
+        <h2 className="m-0 text-lg">{t('Aviso en todas las páginas y datos')}</h2>
         <Field
-          label="Aviso (opcional)"
-          help="Se ve arriba en todas las páginas. Déjalo vacío para quitarlo."
+          label={t('Aviso (opcional)')}
+          help={t('Se ve arriba en todas las páginas. Déjalo vacío para quitarlo.')}
           value={banner ?? settings.data?.settings.banner ?? ''}
           onChange={(e) => setBanner(e.target.value)}
         />
         <Field
-          label="Días que se guardan las direcciones tras cerrar un GB"
-          help="Pasado este tiempo se borran la dirección y el teléfono de los pedidos enviados; los importes se quedan."
+          label={t('Días que se guardan las direcciones tras cerrar un GB')}
+          help={t(
+            'Pasado este tiempo se borran la dirección y el teléfono de los pedidos enviados; los importes se quedan.',
+          )}
           inputMode="numeric"
           value={retention ?? String(settings.data?.settings.retentionDays ?? '')}
           onChange={(e) => setRetention(e.target.value.replace(/\D/g, ''))}
@@ -150,12 +153,12 @@ export function AdminPage() {
           className="self-start"
           onClick={() => saveSettings.mutate()}
         >
-          Guardar
+          {t('Guardar')}
         </Button>
       </Card>
 
       <Card>
-        <h2 className="m-0 text-lg">GB</h2>
+        <h2 className="m-0 text-lg">{t('GB')}</h2>
         <form
           className="flex flex-col gap-2"
           onSubmit={(e) => {
@@ -164,15 +167,15 @@ export function AdminPage() {
           }}
         >
           <Field
-            label="Crear un GB nuevo"
-            help="Se crea como borrador: nadie lo ve hasta que lo abráis."
-            placeholder="Nombre del GB"
+            label={t('Crear un GB nuevo')}
+            help={t('Se crea como borrador: nadie lo ve hasta que lo abráis.')}
+            placeholder={t('Nombre del GB')}
             value={name}
             onChange={(e) => setName(e.target.value)}
           />
           {create.isError && <Notice tone="danger">{errorMessage(create.error)}</Notice>}
           <Button type="submit" busy={create.isPending} className="self-start">
-            Crear GB
+            {t('Crear GB')}
           </Button>
         </form>
         <div className="flex flex-col gap-3">
@@ -186,7 +189,7 @@ export function AdminPage() {
                   params={{ id: gb.id }}
                   className="ml-auto text-sm font-semibold text-action"
                 >
-                  Gestionar
+                  {t('Gestionar')}
                 </Link>
               </summary>
               <div className="pt-3">
@@ -199,7 +202,7 @@ export function AdminPage() {
 
       <div className="grid gap-4 lg:grid-cols-3">
         <Card>
-          <h2 className="m-0 text-lg">Superadmins</h2>
+          <h2 className="m-0 text-lg">{t('Superadmins')}</h2>
           <ul className="m-0 flex list-none flex-col gap-1 p-0">
             {superadmins.data?.superadmins.map((s) => (
               <li key={s.id} className="flex items-center justify-between gap-2">
@@ -208,24 +211,25 @@ export function AdminPage() {
                   type="button"
                   className="min-h-11 px-2 text-sm font-semibold text-danger"
                   onClick={() => {
-                    if (window.confirm(`¿Quitar a ${s.email} como superadmin?`)) removeSuper.mutate(s.id);
+                    if (window.confirm(t('¿Quitar a {email} como superadmin?', { email: s.email })))
+                      removeSuper.mutate(s.id);
                   }}
                 >
-                  Quitar
+                  {t('Quitar')}
                 </button>
               </li>
             ))}
           </ul>
           <EmailAdder
-            label="Añadir superadmin por correo"
+            label={t('Añadir superadmin por correo')}
             onAdd={async (email) => {
               await adminApi.addSuperadmin(email);
               await queryClient.invalidateQueries({ queryKey: ['admin', 'superadmins'] });
             }}
           />
         </Card>
-        <AccessListCard gbId={null} kind="vip" help="VIP en todos los GB." />
-        <AccessListCard gbId={null} kind="blocked" help="No ven ningún GB." />
+        <AccessListCard gbId={null} kind="vip" help={t('VIP en todos los GB.')} />
+        <AccessListCard gbId={null} kind="blocked" help={t('No ven ningún GB.')} />
       </div>
     </>
   );

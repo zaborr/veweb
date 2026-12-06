@@ -18,6 +18,7 @@ import {
 } from '../features/orders/api';
 import { api, errorMessage } from '../lib/api';
 import { day, money } from '../lib/format';
+import { t } from '../i18n';
 
 /** The tiles on top of a GB's panel: what needs doing first. */
 export function SummaryTiles({ gbId, currency }: { gbId: string; currency: string }) {
@@ -27,7 +28,7 @@ export function SummaryTiles({ gbId, currency }: { gbId: string; currency: strin
   const tile = 'flex flex-col gap-1.5 rounded-[var(--radius-card)] p-4 no-underline';
   return (
     <section
-      aria-label="Necesitan tu atención"
+      aria-label={t('Necesitan tu atención')}
       className="grid gap-3.5 [grid-template-columns:repeat(auto-fit,minmax(200px,1fr))]"
     >
       <Link
@@ -36,8 +37,8 @@ export function SummaryTiles({ gbId, currency }: { gbId: string; currency: strin
         className={`${tile} border-2 border-warn-line bg-warn-soft text-warn-ink`}
       >
         <strong className="text-[34px]">{s.paymentsToReview}</strong>
-        <span className="font-semibold">Pagos por revisar</span>
-        <span className="text-sm">Revisar ahora →</span>
+        <span className="font-semibold">{t('Pagos por revisar')}</span>
+        <span className="text-sm">{t('Revisar ahora →')}</span>
       </Link>
       <Link
         to="/staff/gb/$id/pedidos"
@@ -46,18 +47,20 @@ export function SummaryTiles({ gbId, currency }: { gbId: string; currency: strin
         className={`${tile} border-2 border-action bg-action-soft text-action-ink`}
       >
         <strong className="text-[34px]">{s.toShip}</strong>
-        <span className="font-semibold">Pedidos para enviar</span>
-        <span className="text-sm">Preparar envíos →</span>
+        <span className="font-semibold">{t('Pedidos para enviar')}</span>
+        <span className="text-sm">{t('Preparar envíos →')}</span>
       </Link>
       <div className={`${tile} border border-line bg-surface`}>
         <strong className="text-[34px]">{money(s.paidCents, currency)}</strong>
-        <span className="font-semibold text-ink-soft">Cobrado</span>
-        <span className="text-sm text-ink-muted">de {money(s.orderedCents, currency)} pedidos</span>
+        <span className="font-semibold text-ink-soft">{t('Cobrado')}</span>
+        <span className="text-sm text-ink-muted">
+          {t('de {a} pedidos', { a: money(s.orderedCents, currency) })}
+        </span>
       </div>
       <div className={`${tile} border border-line bg-surface`}>
         <strong className="text-[34px]">{s.unpaidOver48h}</strong>
-        <span className="font-semibold text-ink-soft">Sin pagar hace +48 h</span>
-        <span className="text-sm text-ink-muted">Se cancelan solos al pasar el plazo</span>
+        <span className="font-semibold text-ink-soft">{t('Sin pagar hace +48 h')}</span>
+        <span className="text-sm text-ink-muted">{t('Se cancelan solos al pasar el plazo')}</span>
       </div>
     </section>
   );
@@ -80,14 +83,14 @@ export function StaffOrdersPage() {
       <Card>
         <div className="flex flex-wrap items-end gap-3">
           <Field
-            label="Buscar por número o correo"
+            label={t('Buscar por número o correo')}
             className="min-w-60 flex-1"
             value={buscar}
             onChange={(e) => setBuscar(e.target.value)}
           />
           <div className="flex flex-col gap-1.5">
             <label htmlFor="estado" className="text-[15px] font-semibold">
-              Estado
+              {t('Estado')}
             </label>
             <select
               id="estado"
@@ -95,7 +98,7 @@ export function StaffOrdersPage() {
               value={estado}
               onChange={(e) => void navigate({ search: e.target.value ? { estado: e.target.value } : {} })}
             >
-              <option value="">Todos</option>
+              <option value="">{t('Todos')}</option>
               {(Object.keys(ORDER_STATUS) as OrderStatus[]).map((s) => (
                 <option key={s} value={s}>
                   {ORDER_STATUS[s].label}
@@ -108,10 +111,10 @@ export function StaffOrdersPage() {
           <table className="w-full min-w-[640px] border-collapse text-[15px]">
             <thead>
               <tr className="border-b border-line text-left text-[13px] text-ink-muted">
-                <th className="p-3 font-semibold">Pedido</th>
-                <th className="p-3 font-semibold">Cliente</th>
-                <th className="p-3 font-semibold">Total</th>
-                <th className="p-3 font-semibold">Estado</th>
+                <th className="p-3 font-semibold">{t('Pedido')}</th>
+                <th className="p-3 font-semibold">{t('Cliente')}</th>
+                <th className="p-3 font-semibold">{t('Total')}</th>
+                <th className="p-3 font-semibold">{t('Estado')}</th>
                 <th className="p-3" />
               </tr>
             </thead>
@@ -130,7 +133,7 @@ export function StaffOrdersPage() {
                       params={{ id, orderId: o.id }}
                       className="font-semibold text-action"
                     >
-                      Abrir
+                      {t('Abrir')}
                     </Link>
                   </td>
                 </tr>
@@ -138,7 +141,7 @@ export function StaffOrdersPage() {
             </tbody>
           </table>
           {orders.data?.length === 0 && (
-            <p className="m-0 p-3 text-ink-muted">No hay pedidos con estos filtros.</p>
+            <p className="m-0 p-3 text-ink-muted">{t('No hay pedidos con estos filtros.')}</p>
           )}
         </div>
       </Card>
@@ -173,20 +176,24 @@ function PaymentReview({
       >
         <strong>{check.text}</strong>
         <span>
-          Esperado: {money(payment.expectedCents, currency)}
+          {t('Esperado:')} {money(payment.expectedCents, currency)}
           {payment.receivedUnits
-            ? ` · llegan ${(Number(payment.receivedUnits) / 1e6).toFixed(2).replace('.', ',')}`
+            ? ` ${t('· llegan {a}', { a: (Number(payment.receivedUnits) / 1e6).toFixed(2).replace('.', ',') })}`
             : ''}
           {payment.chain ? ` · ${payment.chain}` : ''}
         </span>
-        {payment.reference && <span>Referencia del cliente: {payment.reference}</span>}
+        {payment.reference && (
+          <span>
+            {t('Referencia del cliente:')} {payment.reference}
+          </span>
+        )}
         {payment.explorerUrl && (
           <a href={payment.explorerUrl} target="_blank" rel="noreferrer" className="font-semibold">
-            Ver la operación en el explorador
+            {t('Ver la operación en el explorador')}
           </a>
         )}
         {!payment.txHash && payment.kind === 'crypto' && (
-          <span>El cliente no encontró el hash: búscalo por importe y hora.</span>
+          <span>{t('El cliente no encontró el hash: búscalo por importe y hora.')}</span>
         )}
       </div>
       {act.isError && <Notice tone="danger">{errorMessage(act.error)}</Notice>}
@@ -198,31 +205,31 @@ function PaymentReview({
             className="flex-[1_1_200px]"
             onClick={() => act.mutate('accept')}
           >
-            Confirmar pago
+            {t('Confirmar pago')}
           </Button>
           <Button tone="secondary" className="flex-[1_1_160px]" onClick={() => setMode('partial')}>
-            Llegó otra cantidad
+            {t('Llegó otra cantidad')}
           </Button>
           <Button tone="danger" className="flex-[1_1_120px]" onClick={() => setMode('reject')}>
-            Rechazar
+            {t('Rechazar')}
           </Button>
         </div>
       )}
       {mode === 'partial' && (
         <div className="flex flex-col gap-2">
           <Field
-            label="¿Cuánto cuenta como pagado?"
-            help="El resto quedará pendiente y el cliente verá que falta por pagar."
+            label={t('¿Cuánto cuenta como pagado?')}
+            help={t('El resto quedará pendiente y el cliente verá que falta por pagar.')}
             inputMode="decimal"
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
           />
           <div className="flex gap-2">
             <Button busy={act.isPending} onClick={() => act.mutate('partial')}>
-              Guardar
+              {t('Guardar')}
             </Button>
             <Button tone="secondary" onClick={() => setMode('idle')}>
-              Volver
+              {t('Volver')}
             </Button>
           </div>
         </div>
@@ -230,16 +237,16 @@ function PaymentReview({
       {mode === 'reject' && (
         <div className="flex flex-col gap-2">
           <Field
-            label="¿Qué falla? (lo verá el cliente)"
+            label={t('¿Qué falla? (lo verá el cliente)')}
             value={note}
             onChange={(e) => setNote(e.target.value)}
           />
           <div className="flex gap-2">
             <Button tone="danger" busy={act.isPending} onClick={() => act.mutate('reject')}>
-              Rechazar el pago
+              {t('Rechazar el pago')}
             </Button>
             <Button tone="secondary" onClick={() => setMode('idle')}>
-              Volver
+              {t('Volver')}
             </Button>
           </div>
         </div>
@@ -262,7 +269,7 @@ export function StaffOrderPage() {
     onSuccess: refresh,
   });
   if (data.isError) return <Notice tone="danger">{errorMessage(data.error)}</Notice>;
-  if (!data.data) return <p className="m-0 text-ink-muted">Cargando…</p>;
+  if (!data.data) return <p className="m-0 text-ink-muted">{t('Cargando…')}</p>;
   const { order: o, payments } = data.data;
   const open = payments.filter((p) => p.decision === null);
   const address = o.address;
@@ -283,21 +290,21 @@ export function StaffOrderPage() {
   return (
     <div className="mx-auto flex w-full max-w-[1120px] flex-col gap-4">
       <Link to="/staff/gb/$id/pedidos" params={{ id }} className="text-[15px] font-semibold text-action">
-        ← Volver a pedidos
+        {t('← Volver a pedidos')}
       </Link>
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="m-0 text-[28px]">Pedido #{o.number}</h1>
+        <h1 className="m-0 text-[28px]">{t('Pedido #{number}', { number: o.number })}</h1>
         <Badge tone={ORDER_STATUS[o.status].tone}>{ORDER_STATUS[o.status].label}</Badge>
         <span className="text-[15px] text-ink-muted">
-          {o.email ?? 'cliente sin correo'} · {day(o.createdAt)}
+          {o.email ?? t('cliente sin correo')} · {day(o.createdAt)}
         </span>
       </div>
       <div className="flex flex-wrap items-start gap-4">
         <div className="flex min-w-0 flex-[999_1_520px] flex-col gap-4">
           <Card>
-            <h2 className="m-0 text-lg">1 · Pago</h2>
+            <h2 className="m-0 text-lg">{t('1 · Pago')}</h2>
             {open.length === 0 && o.status === 'awaiting_payment' && (
-              <p className="m-0 text-ink-muted">El cliente aún no ha avisado de ningún pago.</p>
+              <p className="m-0 text-ink-muted">{t('El cliente aún no ha avisado de ningún pago.')}</p>
             )}
             {open.map((p) => (
               <PaymentReview key={p.id} payment={p} currency={o.currency} onDone={() => void refresh()} />
@@ -307,33 +314,35 @@ export function StaffOrderPage() {
               .map((p) => (
                 <p key={p.id} className="m-0 text-sm text-ink-muted">
                   {p.decision === 'accepted'
-                    ? `Aceptado: ${money(p.acceptedCents ?? 0, o.currency)}`
-                    : `Rechazado: ${p.note ?? ''}`}{' '}
+                    ? t('Aceptado: {a}', { a: money(p.acceptedCents ?? 0, o.currency) })
+                    : t('Rechazado: {a}', { a: p.note ?? '' })}{' '}
                   · {day(p.createdAt)}
                 </p>
               ))}
           </Card>
           <Card className={o.status === 'paid' || o.status === 'shipped' ? '' : 'opacity-80'}>
-            <h2 className="m-0 text-lg">2 · Envío</h2>
+            <h2 className="m-0 text-lg">{t('2 · Envío')}</h2>
             {o.status === 'paid' ? (
               <>
                 <Field
-                  label="Número de seguimiento (opcional)"
+                  label={t('Número de seguimiento (opcional)')}
                   value={tracking}
                   onChange={(e) => setTracking(e.target.value)}
                 />
                 {ship.isError && <Notice tone="danger">{errorMessage(ship.error)}</Notice>}
                 <Button busy={ship.isPending} className="self-start" onClick={() => ship.mutate()}>
-                  Marcar como enviado
+                  {t('Marcar como enviado')}
                 </Button>
               </>
             ) : o.status === 'shipped' ? (
               <p className="m-0 font-semibold text-ok-ink">
-                Enviado{o.tracking ? ` · seguimiento ${o.tracking}` : ''}.
+                {t('Enviado{a}.', {
+                  a: o.tracking ? ` ${t('· seguimiento {tracking}', { tracking: o.tracking })}` : '',
+                })}
               </p>
             ) : (
               <p className="m-0 text-ink-muted">
-                Primero confirma el pago. Después podrás marcarlo como enviado aquí.
+                {t('Primero confirma el pago. Después podrás marcarlo como enviado aquí.')}
               </p>
             )}
           </Card>
@@ -343,17 +352,17 @@ export function StaffOrderPage() {
               className="self-start"
               busy={cancel.isPending}
               onClick={() => {
-                const reason = window.prompt('¿Por qué se cancela? (lo verá el cliente)');
+                const reason = window.prompt(t('¿Por qué se cancela? (lo verá el cliente)'));
                 if (reason && reason.trim().length >= 3) cancel.mutate(reason.trim());
               }}
             >
-              Cancelar el pedido…
+              {t('Cancelar el pedido…')}
             </Button>
           )}
         </div>
         <aside className="flex flex-[1_1_300px] flex-col gap-4">
           <Card>
-            <h2 className="m-0 text-lg">Productos</h2>
+            <h2 className="m-0 text-lg">{t('Productos')}</h2>
             {o.items.map((i, n) => (
               <div key={n} className="flex justify-between gap-3 text-[15px]">
                 <span>
@@ -364,21 +373,21 @@ export function StaffOrderPage() {
             ))}
             {o.shippingCents > 0 && (
               <div className="flex justify-between text-[15px] text-ink-muted">
-                <span>Envío · {o.zoneName}</span>
+                <span>{t('Envío · {zoneName}', { zoneName: o.zoneName })}</span>
                 <span>{money(o.shippingCents, o.currency)}</span>
               </div>
             )}
             <div className="flex justify-between border-t border-line pt-2.5 text-lg font-bold">
-              <span>Total</span>
+              <span>{t('Total')}</span>
               <span>{money(o.totalCents, o.currency)}</span>
             </div>
           </Card>
           {address && (
             <Card>
               <div className="flex items-center justify-between">
-                <h2 className="m-0 text-lg">Dirección</h2>
+                <h2 className="m-0 text-lg">{t('Dirección')}</h2>
                 <Button tone="secondary" onClick={() => void navigator.clipboard?.writeText(addressText)}>
-                  Copiar
+                  {t('Copiar')}
                 </Button>
               </div>
               <p className="m-0 whitespace-pre-line text-[15px] text-ink-soft">{addressText}</p>
@@ -402,10 +411,10 @@ export function StaffPaymentsPage() {
     <>
       <h1 className="m-0 text-[28px] tracking-tight">{gb.data?.name ?? 'GB'}</h1>
       <GbTabs id={id} />
-      <h2 className="m-0 text-lg">Pagos por revisar</h2>
+      <h2 className="m-0 text-lg">{t('Pagos por revisar')}</h2>
       {payments.data?.length === 0 && (
-        <Notice tone="ok" title="Todo al día">
-          No queda ningún pago por revisar.
+        <Notice tone="ok" title={t('Todo al día')}>
+          {t('No queda ningún pago por revisar.')}
         </Notice>
       )}
       <div className="grid gap-3 lg:grid-cols-2">
@@ -417,7 +426,7 @@ export function StaffPaymentsPage() {
                 params={{ id, orderId: p.orderId }}
                 className="text-[17px] font-bold text-ink"
               >
-                Pedido #{p.order?.number}
+                {t('Pedido #{number}', { number: p.order?.number })}
               </Link>
               <span className="text-sm text-ink-muted">{p.order?.email}</span>
             </div>
@@ -521,40 +530,41 @@ export function StaffSetupPage() {
       <GbTabs id={id} />
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>
-          <h2 className="m-0 text-lg">Zonas de envío</h2>
+          <h2 className="m-0 text-lg">{t('Zonas de envío')}</h2>
           <p className="m-0 text-sm text-ink-muted">
-            Sin zonas, el pedido no pide dirección (por ejemplo, entrega en mano).
+            {t('Sin zonas, el pedido no pide dirección (por ejemplo, entrega en mano).')}
           </p>
           {zones.data?.zones.map((z) => (
             <div key={z.id} className="flex items-center justify-between gap-2 border-b border-line py-2">
               <span>
                 <strong>{z.name}</strong> · {money(z.priceCents, currency)}
-                {z.freeFromCents !== null && ` · gratis desde ${money(z.freeFromCents, currency)}`}
+                {z.freeFromCents !== null &&
+                  ` ${t('· gratis desde {a}', { a: money(z.freeFromCents, currency) })}`}
               </span>
               <button
                 type="button"
                 className="min-h-11 px-2 text-sm font-semibold text-danger"
                 onClick={() => removeZone.mutate(z.id)}
               >
-                Quitar
+                {t('Quitar')}
               </button>
             </div>
           ))}
           <Field
-            label="Nombre de la zona"
-            placeholder="España"
+            label={t('Nombre de la zona')}
+            placeholder={t('España')}
             value={zone.name}
             onChange={(e) => setZone({ ...zone, name: e.target.value })}
           />
           <div className="grid grid-cols-2 gap-3">
             <Field
-              label="Precio del envío"
+              label={t('Precio del envío')}
               inputMode="decimal"
               value={zone.price}
               onChange={(e) => setZone({ ...zone, price: e.target.value })}
             />
             <Field
-              label="Gratis desde (opcional)"
+              label={t('Gratis desde (opcional)')}
               inputMode="decimal"
               value={zone.freeFrom}
               onChange={(e) => setZone({ ...zone, freeFrom: e.target.value })}
@@ -562,15 +572,16 @@ export function StaffSetupPage() {
           </div>
           {addZone.isError && <Notice tone="danger">{errorMessage(addZone.error)}</Notice>}
           <Button tone="secondary" busy={addZone.isPending} onClick={() => addZone.mutate()}>
-            Añadir zona
+            {t('Añadir zona')}
           </Button>
         </Card>
 
         <Card>
-          <h2 className="m-0 text-lg">Formas de pago</h2>
+          <h2 className="m-0 text-lg">{t('Formas de pago')}</h2>
           <p className="m-0 text-sm text-ink-muted">
-            Para cambiar una wallet, añade la nueva y desactiva la antigua: los pagos anteriores siguen
-            apuntando a ella.
+            {t(
+              'Para cambiar una wallet, añade la nueva y desactiva la antigua: los pagos anteriores siguen apuntando a ella.',
+            )}
           </p>
           {methods.data?.methods.map((m) => (
             <div key={m.id} className="flex items-center justify-between gap-2 border-b border-line py-2">
@@ -579,47 +590,47 @@ export function StaffSetupPage() {
                 {m.address && <code className="block break-all text-xs text-ink-muted">{m.address}</code>}
               </span>
               <Button tone="secondary" onClick={() => toggleMethod.mutate(m)}>
-                {m.active ? 'Desactivar' : 'Activar'}
+                {m.active ? t('Desactivar') : t('Activar')}
               </Button>
             </div>
           ))}
-          <div className="flex gap-2" role="group" aria-label="Tipo">
+          <div className="flex gap-2" role="group" aria-label={t('Tipo')}>
             <Button tone={kind === 'crypto' ? 'primary' : 'secondary'} onClick={() => setKind('crypto')}>
-              Cripto
+              {t('Cripto')}
             </Button>
             <Button tone={kind === 'manual' ? 'primary' : 'secondary'} onClick={() => setKind('manual')}>
-              Manual
+              {t('Manual')}
             </Button>
           </div>
           {kind === 'crypto' ? (
             <>
               <div className="grid grid-cols-2 gap-3">
                 <label className="flex flex-col gap-1.5 text-[15px] font-semibold">
-                  Red
+                  {t('Red')}
                   <select
                     className={select}
                     value={method.chain}
                     onChange={(e) => setMethod({ ...method, chain: e.target.value })}
                   >
-                    <option value="base">Base</option>
-                    <option value="ethereum">Ethereum</option>
-                    <option value="solana">Solana</option>
+                    <option value="base">{t('Base')}</option>
+                    <option value="ethereum">{t('Ethereum')}</option>
+                    <option value="solana">{t('Solana')}</option>
                   </select>
                 </label>
                 <label className="flex flex-col gap-1.5 text-[15px] font-semibold">
-                  Moneda
+                  {t('Moneda')}
                   <select
                     className={select}
                     value={method.token}
                     onChange={(e) => setMethod({ ...method, token: e.target.value })}
                   >
-                    <option value="USDC">USDC</option>
-                    <option value="EURC">EURC</option>
+                    <option value="USDC">{t('USDC')}</option>
+                    <option value="EURC">{t('EURC')}</option>
                   </select>
                 </label>
               </div>
               <Field
-                label="Dirección de la wallet"
+                label={t('Dirección de la wallet')}
                 value={method.address}
                 onChange={(e) => setMethod({ ...method, address: e.target.value })}
               />
@@ -627,13 +638,13 @@ export function StaffSetupPage() {
           ) : (
             <>
               <Field
-                label="Nombre"
-                placeholder="Transferencia"
+                label={t('Nombre')}
+                placeholder={t('Transferencia')}
                 value={method.name}
                 onChange={(e) => setMethod({ ...method, name: e.target.value })}
               />
               <Field
-                label="Cómo se paga"
+                label={t('Cómo se paga')}
                 value={method.instructions}
                 onChange={(e) => setMethod({ ...method, instructions: e.target.value })}
               />
@@ -641,7 +652,7 @@ export function StaffSetupPage() {
           )}
           {addMethod.isError && <Notice tone="danger">{errorMessage(addMethod.error)}</Notice>}
           <Button tone="secondary" busy={addMethod.isPending} onClick={() => addMethod.mutate()}>
-            Añadir forma de pago
+            {t('Añadir forma de pago')}
           </Button>
         </Card>
       </div>

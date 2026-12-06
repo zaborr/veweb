@@ -30,6 +30,7 @@ import {
 } from '../features/orders/api';
 import { errorMessage } from '../lib/api';
 import { day, money } from '../lib/format';
+import { t } from '../i18n';
 
 const back = 'text-[15px] font-semibold text-action';
 
@@ -37,12 +38,12 @@ export function CartsPage() {
   const carts = useQuery(cartsQuery);
   return (
     <>
-      <h1 className="m-0 text-[26px] tracking-tight">Carrito</h1>
+      <h1 className="m-0 text-[26px] tracking-tight">{t('Carrito')}</h1>
       {carts.data?.length === 0 && (
         <Card>
-          <p className="m-0">Tu carrito está vacío. Entra en un GB y añade productos.</p>
+          <p className="m-0">{t('Tu carrito está vacío. Entra en un GB y añade productos.')}</p>
           <Link to="/" className={buttonClass('primary')}>
-            Ver tus GB
+            {t('Ver tus GB')}
           </Link>
         </Card>
       )}
@@ -56,10 +57,10 @@ export function CartsPage() {
           <span className="flex flex-col">
             <strong>{c.name}</strong>
             <span className="text-sm text-ink-muted">
-              {c.units === 1 ? '1 unidad' : `${c.units} unidades`}
+              {c.units === 1 ? t('1 unidad') : t('{units} unidades', { units: c.units })}
             </span>
           </span>
-          <span className={buttonClass('primary')}>Revisar</span>
+          <span className={buttonClass('primary')}>{t('Revisar')}</span>
         </Link>
       ))}
     </>
@@ -67,14 +68,14 @@ export function CartsPage() {
 }
 
 const emptyAddress: AddressInput = {
-  label: 'Casa',
+  label: t('Casa'),
   name: '',
   line1: '',
   line2: '',
   postcode: '',
   city: '',
   region: '',
-  country: 'España',
+  country: t('España'),
   phone: '',
 };
 
@@ -108,42 +109,42 @@ export function AddressForm({
     <form className="flex flex-col gap-3" onSubmit={submit} noValidate>
       {errors.message && <Notice tone="danger">{errors.message}</Notice>}
       <Field
-        label="Para reconocerla"
-        placeholder="Casa, trabajo…"
+        label={t('Para reconocerla')}
+        placeholder={t('Casa, trabajo…')}
         value={a.label}
         onChange={set('label')}
         error={errors.fields.label}
       />
       <Field
-        label="Nombre y apellidos"
+        label={t('Nombre y apellidos')}
         autoComplete="name"
         value={a.name}
         onChange={set('name')}
         error={errors.fields.name}
       />
       <Field
-        label="Calle, número, piso"
+        label={t('Calle, número, piso')}
         autoComplete="address-line1"
         value={a.line1}
         onChange={set('line1')}
         error={errors.fields.line1}
       />
       <Field
-        label="Más datos (opcional)"
+        label={t('Más datos (opcional)')}
         autoComplete="address-line2"
         value={a.line2}
         onChange={set('line2')}
       />
       <div className="grid grid-cols-2 gap-3">
         <Field
-          label="Código postal"
+          label={t('Código postal')}
           autoComplete="postal-code"
           value={a.postcode}
           onChange={set('postcode')}
           error={errors.fields.postcode}
         />
         <Field
-          label="Ciudad"
+          label={t('Ciudad')}
           autoComplete="address-level2"
           value={a.city}
           onChange={set('city')}
@@ -152,13 +153,13 @@ export function AddressForm({
       </div>
       <div className="grid grid-cols-2 gap-3">
         <Field
-          label="Provincia (opcional)"
+          label={t('Provincia (opcional)')}
           autoComplete="address-level1"
           value={a.region}
           onChange={set('region')}
         />
         <Field
-          label="País"
+          label={t('País')}
           autoComplete="country-name"
           value={a.country}
           onChange={set('country')}
@@ -166,7 +167,7 @@ export function AddressForm({
         />
       </div>
       <Field
-        label="Teléfono"
+        label={t('Teléfono')}
         type="tel"
         autoComplete="tel"
         value={a.phone}
@@ -175,10 +176,10 @@ export function AddressForm({
       />
       <div className="flex flex-wrap gap-2">
         <Button type="submit" busy={busy}>
-          Guardar dirección
+          {t('Guardar dirección')}
         </Button>
         <Button tone="secondary" onClick={onCancel}>
-          Cancelar
+          {t('Cancelar')}
         </Button>
       </div>
     </form>
@@ -215,7 +216,7 @@ export function CheckoutPage() {
   }, [addresses.data, addressId]);
 
   if (cart.isError) return <Notice tone="danger">{errorMessage(cart.error)}</Notice>;
-  if (!data) return <p className="m-0 text-ink-muted">Cargando…</p>;
+  if (!data) return <p className="m-0 text-ink-muted">{t('Cargando…')}</p>;
 
   const zone = data.zones.find((z) => z.id === zoneId);
   const shipping = zone
@@ -236,22 +237,24 @@ export function CheckoutPage() {
   return (
     <div className="mx-auto flex w-full max-w-[640px] flex-col gap-3.5">
       <Link to="/gb/$slug" params={{ slug }} className={back}>
-        ← Seguir comprando
+        {t('← Seguir comprando')}
       </Link>
       <div className="flex flex-col">
-        <h1 className="m-0 text-2xl">Revisa tu pedido</h1>
+        <h1 className="m-0 text-2xl">{t('Revisa tu pedido')}</h1>
         <span className="text-sm text-ink-muted">
-          <StepLabel current={2} total={3} /> · Aún no pagas nada
+          <StepLabel current={2} total={3} /> {t('· Aún no pagas nada')}
         </span>
       </div>
       {errors.message && <Notice tone="danger">{errors.message}</Notice>}
       {data.unavailable > 0 && (
-        <Notice tone="warn">Algún producto de tu carrito ya no está disponible y lo hemos quitado.</Notice>
+        <Notice tone="warn">
+          {t('Algún producto de tu carrito ya no está disponible y lo hemos quitado.')}
+        </Notice>
       )}
 
       <Card>
-        <h2 className="m-0 text-[17px]">Lo que pides</h2>
-        {data.items.length === 0 && <p className="m-0 text-ink-muted">Tu carrito está vacío.</p>}
+        <h2 className="m-0 text-[17px]">{t('Lo que pides')}</h2>
+        {data.items.length === 0 && <p className="m-0 text-ink-muted">{t('Tu carrito está vacío.')}</p>}
         {data.items.map((i) => (
           <div
             key={i.variantId}
@@ -260,14 +263,17 @@ export function CheckoutPage() {
             <div className="flex flex-col">
               <strong>{i.productName}</strong>
               <span className="text-[15px] text-ink-muted">
-                {i.variantName} · {money(i.unitPriceCents, currency)} cada una
+                {t('{variantName} · {b} cada una', {
+                  variantName: i.variantName,
+                  b: money(i.unitPriceCents, currency),
+                })}
               </span>
             </div>
             <div className="flex items-center gap-3">
               <QuantityStepper
                 value={i.quantity}
                 max={i.stock ?? undefined}
-                label={`unidades de ${i.productName}`}
+                label={t('unidades de {productName}', { productName: i.productName })}
                 onChange={(quantity) => setQuantity.mutate({ variantId: i.variantId, quantity })}
               />
               <strong className="min-w-20 text-right">{money(i.lineCents, currency)}</strong>
@@ -279,10 +285,10 @@ export function CheckoutPage() {
 
       {needsShipping && (
         <Card>
-          <h2 className="m-0 text-[17px]">¿Dónde te lo enviamos?</h2>
+          <h2 className="m-0 text-[17px]">{t('¿Dónde te lo enviamos?')} </h2>
           {data.zones.length > 1 && (
             <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
-              <legend className="mb-1 text-[15px] font-semibold">Zona</legend>
+              <legend className="mb-1 text-[15px] font-semibold">{t('Zona')}</legend>
               {data.zones.map((z) => (
                 <label key={z.id} className="flex min-h-11 items-center gap-3 text-[15px]">
                   <input
@@ -293,7 +299,8 @@ export function CheckoutPage() {
                     onChange={() => setZoneId(z.id)}
                   />
                   {z.name} · {money(z.priceCents, currency)}
-                  {z.freeFromCents !== null && ` (gratis desde ${money(z.freeFromCents, currency)})`}
+                  {z.freeFromCents !== null &&
+                    ` ${t('(gratis desde {a})', { a: money(z.freeFromCents, currency) })}`}
                 </label>
               ))}
               {errors.fields.zoneId && (
@@ -341,7 +348,7 @@ export function CheckoutPage() {
               className="min-h-11 self-start text-[15px] font-semibold text-action"
               onClick={() => setAdding(true)}
             >
-              + {addresses.data?.length ? 'Usar otra dirección' : 'Añadir la dirección de envío'}
+              + {addresses.data?.length ? t('Usar otra dirección') : t('Añadir la dirección de envío')}
             </button>
           )}
         </Card>
@@ -349,17 +356,17 @@ export function CheckoutPage() {
 
       <Card>
         <div className="flex justify-between text-[15px]">
-          <span>Productos</span>
+          <span>{t('Productos')}</span>
           <span>{money(data.itemsCents, currency)}</span>
         </div>
         {needsShipping && (
           <div className="flex justify-between text-[15px]">
-            <span>Envío</span>
-            <span>{zone ? money(shipping, currency) : 'Elige zona'}</span>
+            <span>{t('Envío')}</span>
+            <span>{zone ? money(shipping, currency) : t('Elige zona')}</span>
           </div>
         )}
         <div className="flex justify-between border-t border-line pt-3 text-[22px] font-bold">
-          <span>Total</span>
+          <span>{t('Total')}</span>
           <span>{money(data.itemsCents + shipping, currency)}</span>
         </div>
       </Card>
@@ -368,7 +375,7 @@ export function CheckoutPage() {
         <Card>
           <details>
             <summary className="min-h-11 cursor-pointer font-semibold">
-              Leer las condiciones de este GB
+              {t('Leer las condiciones de este GB')}
             </summary>
             <p className="whitespace-pre-line text-[15px] text-ink-soft">{data.terms.text}</p>
           </details>
@@ -379,7 +386,7 @@ export function CheckoutPage() {
               checked={accept}
               onChange={(e) => setAccept(e.target.checked)}
             />
-            He leído y acepto las condiciones de este GB.
+            {t('He leído y acepto las condiciones de este GB.')}
           </label>
           {errors.fields.acceptTerms && (
             <p className="m-0 text-sm font-semibold text-danger">{errors.fields.acceptTerms}</p>
@@ -389,10 +396,10 @@ export function CheckoutPage() {
 
       <div className="sticky bottom-16 flex flex-col gap-2 border-t border-line bg-surface p-3 md:static md:border-0 md:bg-transparent md:p-0">
         <Button big busy={busy} disabled={data.items.length === 0} onClick={() => void submit()}>
-          Confirmar pedido · {money(data.itemsCents + shipping, currency)}
+          {t('Confirmar pedido · {a}', { a: money(data.itemsCents + shipping, currency) })}
         </Button>
         <span className="text-center text-sm text-ink-muted">
-          En el siguiente paso te explicamos cómo pagar.
+          {t('En el siguiente paso te explicamos cómo pagar.')}
         </span>
       </div>
     </div>
@@ -404,7 +411,7 @@ function CopyButton({ value, label }: { value: string; label: string }) {
   return (
     <button
       type="button"
-      aria-label={`Copiar ${label}`}
+      aria-label={t('Copiar {label}', { label })}
       className="min-h-11 flex-none rounded-[10px] border border-action bg-surface px-3.5 text-[15px] font-semibold text-action"
       onClick={() => {
         void navigator.clipboard?.writeText(value).then(() => {
@@ -413,7 +420,7 @@ function CopyButton({ value, label }: { value: string; label: string }) {
         });
       }}
     >
-      {done ? 'Copiado' : 'Copiar'}
+      {done ? t('Copiado') : t('Copiar')}
     </button>
   );
 }
@@ -424,7 +431,7 @@ export function PayPage() {
   const { id } = payRoute.useParams();
   const order = useQuery(orderQuery(id));
   if (order.isError) return <Notice tone="danger">{errorMessage(order.error)}</Notice>;
-  if (!order.data) return <p className="m-0 text-ink-muted">Cargando…</p>;
+  if (!order.data) return <p className="m-0 text-ink-muted">{t('Cargando…')}</p>;
   return <PayForm order={order.data} />;
 }
 
@@ -450,15 +457,17 @@ function PayForm({ order }: { order: Order }) {
   if (order.status !== 'awaiting_payment') {
     return (
       <Card>
-        <p className="m-0">Este pedido no está pendiente de pago.</p>
+        <p className="m-0">{t('Este pedido no está pendiente de pago.')}</p>
         <Link to="/pedidos/$id" params={{ id: order.id }} className={buttonClass('primary')}>
-          Ver el pedido
+          {t('Ver el pedido')}
         </Link>
       </Card>
     );
   }
   if (methods.length === 0) {
-    return <Notice tone="warn">Este GB todavía no tiene formas de pago. Escribe al organizador.</Notice>;
+    return (
+      <Notice tone="warn">{t('Este GB todavía no tiene formas de pago. Escribe al organizador.')}</Notice>
+    );
   }
 
   const submit = (event: FormEvent) => {
@@ -481,9 +490,9 @@ function PayForm({ order }: { order: Order }) {
   return (
     <form className="mx-auto flex w-full max-w-[640px] flex-col gap-3.5" onSubmit={submit} noValidate>
       <div className="flex flex-col">
-        <h1 className="m-0 text-2xl">Paga tu pedido #{order.number}</h1>
+        <h1 className="m-0 text-2xl">{t('Paga tu pedido #{number}', { number: order.number })}</h1>
         <span className="text-sm text-ink-muted">
-          <StepLabel current={3} total={3} /> · Total {money(due, order.currency)}
+          <StepLabel current={3} total={3} /> {t('· Total {a}', { a: money(due, order.currency) })}
         </span>
       </div>
       {errors.message && <Notice tone="danger">{errors.message}</Notice>}
@@ -491,7 +500,7 @@ function PayForm({ order }: { order: Order }) {
       <Card>
         <div className="flex items-center gap-2.5">
           <span className={num}>1</span>
-          <h2 className="m-0 text-[17px]">¿Cómo vas a pagar?</h2>
+          <h2 className="m-0 text-[17px]">{t('¿Cómo vas a pagar?')} </h2>
         </div>
         {methods.map((m) => (
           <label
@@ -517,57 +526,61 @@ function PayForm({ order }: { order: Order }) {
           <Card>
             <div className="flex items-center gap-2.5">
               <span className={num}>2</span>
-              <h2 className="m-0 text-[17px]">Envía exactamente esto</h2>
+              <h2 className="m-0 text-[17px]">{t('Envía exactamente esto')}</h2>
             </div>
             <div className="flex flex-col gap-1">
-              <span className="text-sm text-ink-muted">Cantidad</span>
+              <span className="text-sm text-ink-muted">{t('Cantidad')}</span>
               <div className="flex items-center justify-between gap-2.5">
                 <strong className="text-[26px]">
                   {amount} {method.token}
                 </strong>
-                <CopyButton value={amount.replace(/\./g, '').replace(',', '.')} label="la cantidad" />
+                <CopyButton value={amount.replace(/\./g, '').replace(',', '.')} label={t('la cantidad')} />
               </div>
             </div>
             <div className="flex flex-col gap-1">
-              <span className="text-sm text-ink-muted">A esta dirección ({method.chainName})</span>
+              <span className="text-sm text-ink-muted">
+                {t('A esta dirección ({chainName})', { chainName: method.chainName })}
+              </span>
               <div className="flex items-center justify-between gap-2.5">
                 <code className="break-all rounded-[8px] bg-page px-2.5 py-2 text-sm">{method.address}</code>
-                <CopyButton value={method.address} label="la dirección" />
+                <CopyButton value={method.address} label={t('la dirección')} />
               </div>
             </div>
             {qr && (
               <img
                 src={qr}
-                alt="Código QR de la dirección"
+                alt={t('Código QR de la dirección')}
                 width={168}
                 height={168}
                 className="self-center"
               />
             )}
             <Notice tone="danger">
-              Usa solo la red <strong>{method.chainName}</strong> y la moneda <strong>{method.token}</strong>.
-              Si envías por otra red, el dinero se pierde y no se puede recuperar.
+              {t('Usa solo la red')} <strong>{method.chainName}</strong> {t('y la moneda')}{' '}
+              <strong>{method.token}</strong>
+              {t('. Si envías por otra red, el dinero se pierde y no se puede recuperar.')}
             </Notice>
           </Card>
           <Card>
             <div className="flex items-center gap-2.5">
               <span className={num}>3</span>
-              <h2 className="m-0 text-[17px]">Cuando lo hayas enviado</h2>
+              <h2 className="m-0 text-[17px]">{t('Cuando lo hayas enviado')}</h2>
             </div>
             <Field
-              label="Pega aquí el código de la operación (hash)"
-              help="Lo encuentras en tu wallet, en el detalle del envío."
-              placeholder={method.chain === 'solana' ? 'Firma de la operación' : '0x…'}
+              label={t('Pega aquí el código de la operación (hash)')}
+              help={t('Lo encuentras en tu wallet, en el detalle del envío.')}
+              placeholder={method.chain === 'solana' ? t('Firma de la operación') : '0x…'}
               value={txHash}
               onChange={(e) => setTxHash(e.target.value)}
               error={errors.fields.txHash}
             />
             <Button type="submit" big busy={busy}>
-              Ya he pagado
+              {t('Ya he pagado')}
             </Button>
             <span className="text-sm text-ink-muted">
-              Lo comprobamos nosotros y te avisamos por correo. Si no encuentras el código, pulsa igualmente y
-              te ayudamos.
+              {t(
+                'Lo comprobamos nosotros y te avisamos por correo. Si no encuentras el código, pulsa igualmente y te ayudamos.',
+              )}
             </span>
           </Card>
         </>
@@ -577,17 +590,17 @@ function PayForm({ order }: { order: Order }) {
         <Card>
           <div className="flex items-center gap-2.5">
             <span className={num}>2</span>
-            <h2 className="m-0 text-[17px]">Cómo pagar · {money(due, order.currency)}</h2>
+            <h2 className="m-0 text-[17px]">{t('Cómo pagar · {a}', { a: money(due, order.currency) })}</h2>
           </div>
           <p className="m-0 whitespace-pre-line text-[15px]">{method.instructions}</p>
           <Field
-            label="¿Algo que nos ayude a encontrar tu pago? (opcional)"
-            help="Por ejemplo, el nombre de quien envía o la referencia."
+            label={t('¿Algo que nos ayude a encontrar tu pago? (opcional)')}
+            help={t('Por ejemplo, el nombre de quien envía o la referencia.')}
             value={reference}
             onChange={(e) => setReference(e.target.value)}
           />
           <Button type="submit" big busy={busy}>
-            Ya he pagado
+            {t('Ya he pagado')}
           </Button>
         </Card>
       )}
@@ -599,10 +612,10 @@ export function OrdersPage() {
   const orders = useQuery(ordersQuery);
   return (
     <>
-      <h1 className="m-0 text-[26px] tracking-tight">Tus pedidos</h1>
+      <h1 className="m-0 text-[26px] tracking-tight">{t('Tus pedidos')}</h1>
       {orders.data?.length === 0 && (
         <Card>
-          <p className="m-0">Todavía no has hecho ningún pedido.</p>
+          <p className="m-0">{t('Todavía no has hecho ningún pedido.')}</p>
         </Card>
       )}
       {orders.data?.map((o) => (
@@ -613,7 +626,7 @@ export function OrdersPage() {
           className="flex items-center justify-between gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-4 text-ink no-underline"
         >
           <span className="flex flex-col">
-            <strong>Pedido #{o.number}</strong>
+            <strong>{t('Pedido #{number}', { number: o.number })}</strong>
             <span className="text-sm text-ink-muted">
               {day(o.createdAt)} · {money(o.totalCents, o.currency)}
             </span>
@@ -628,29 +641,29 @@ export function OrdersPage() {
 const orderRoute = getRouteApi('/app/pedidos/$id');
 
 const STEPS: { key: string; title: string; sub: string }[] = [
-  { key: 'placed', title: 'Pedido hecho', sub: '' },
-  { key: 'reported', title: 'Pago enviado', sub: 'Lo has avisado tú' },
-  { key: 'paid', title: 'Pago confirmado', sub: 'Lo confirma el organizador' },
-  { key: 'shipped', title: 'Enviado', sub: 'Cuando cierre el GB y llegue el material' },
+  { key: 'placed', title: t('Pedido hecho'), sub: '' },
+  { key: 'reported', title: t('Pago enviado'), sub: t('Lo has avisado tú') },
+  { key: 'paid', title: t('Pago confirmado'), sub: t('Lo confirma el organizador') },
+  { key: 'shipped', title: t('Enviado'), sub: t('Cuando cierre el GB y llegue el material') },
 ];
 
 const NOW_TEXT: Record<
   Order['status'],
   { title: string; text: string; tone: 'info' | 'warn' | 'ok' | 'danger' }
 > = {
-  awaiting_payment: { title: 'Falta el pago', text: 'Paga tu pedido para que cuente.', tone: 'warn' },
+  awaiting_payment: { title: t('Falta el pago'), text: t('Paga tu pedido para que cuente.'), tone: 'warn' },
   payment_review: {
-    title: 'Estamos comprobando tu pago',
-    text: 'No tienes que hacer nada. Te escribiremos cuando esté confirmado.',
+    title: t('Estamos comprobando tu pago'),
+    text: t('No tienes que hacer nada. Te escribiremos cuando esté confirmado.'),
     tone: 'info',
   },
   paid: {
-    title: 'Pagado',
-    text: 'Lo enviaremos cuando llegue el material. No tienes que hacer nada.',
+    title: t('Pagado'),
+    text: t('Lo enviaremos cuando llegue el material. No tienes que hacer nada.'),
     tone: 'ok',
   },
-  shipped: { title: 'Enviado', text: 'Tu pedido está de camino.', tone: 'ok' },
-  cancelled: { title: 'Cancelado', text: 'Este pedido ya no sigue adelante.', tone: 'danger' },
+  shipped: { title: t('Enviado'), text: t('Tu pedido está de camino.'), tone: 'ok' },
+  cancelled: { title: t('Cancelado'), text: t('Este pedido ya no sigue adelante.'), tone: 'danger' },
 };
 
 export function OrderPage() {
@@ -663,27 +676,27 @@ export function OrderPage() {
   });
   if (order.isError) return <Notice tone="danger">{errorMessage(order.error)}</Notice>;
   const o = order.data;
-  if (!o) return <p className="m-0 text-ink-muted">Cargando…</p>;
+  if (!o) return <p className="m-0 text-ink-muted">{t('Cargando…')}</p>;
   const reached = { awaiting_payment: 1, payment_review: 2, paid: 3, shipped: 4, cancelled: 1 }[o.status];
   const now = NOW_TEXT[o.status];
 
   return (
     <div className="mx-auto flex w-full max-w-[640px] flex-col gap-3.5">
       <Link to="/pedidos" className={back}>
-        ← Tus pedidos
+        {t('← Tus pedidos')}
       </Link>
-      <h1 className="m-0 text-2xl">Pedido #{o.number}</h1>
+      <h1 className="m-0 text-2xl">{t('Pedido #{number}', { number: o.number })}</h1>
       <Notice tone={now.tone} title={now.title}>
         {o.status === 'cancelled' && o.cancelReason ? o.cancelReason : now.text}
       </Notice>
       {o.status === 'awaiting_payment' && (
         <Link to="/pedidos/$id/pagar" params={{ id: o.id }} className={buttonClass('primary', true)}>
-          Pagar {money(o.totalCents - o.paidCents, o.currency)}
+          {t('Pagar {a}', { a: money(o.totalCents - o.paidCents, o.currency) })}
         </Link>
       )}
       {o.status !== 'cancelled' && (
         <Card>
-          <h2 className="m-0 text-[17px]">Así va tu pedido</h2>
+          <h2 className="m-0 text-[17px]">{t('Así va tu pedido')}</h2>
           <ol className="m-0 flex list-none flex-col p-0">
             {STEPS.map((s, i) => {
               const done = i < reached;
@@ -708,13 +721,13 @@ export function OrderPage() {
                   <div className="flex flex-col pb-4">
                     <strong className={done || current ? 'text-ink' : 'font-medium text-ink-muted'}>
                       {s.title}
-                      <span className="sr-only">{done ? ' (hecho)' : current ? ' (ahora)' : ''}</span>
+                      <span className="sr-only">{done ? t(' (hecho)') : current ? t(' (ahora)') : ''}</span>
                     </strong>
                     <span className="text-sm text-ink-muted">
                       {s.key === 'placed'
                         ? day(o.createdAt)
                         : s.key === 'shipped' && o.tracking
-                          ? `Seguimiento: ${o.tracking}`
+                          ? t('Seguimiento: {tracking}', { tracking: o.tracking })
                           : s.sub}
                     </span>
                   </div>
@@ -735,16 +748,18 @@ export function OrderPage() {
         ))}
         {o.shippingCents > 0 && (
           <div className="flex justify-between text-[15px] text-ink-muted">
-            <span>Envío{o.zoneName ? ` · ${o.zoneName}` : ''}</span>
+            <span>{t('Envío{a}', { a: o.zoneName ? ` · ${o.zoneName}` : '' })}</span>
             <span>{money(o.shippingCents, o.currency)}</span>
           </div>
         )}
         <div className="flex justify-between border-t border-line pt-3 text-[17px] font-bold">
-          <span>Total</span>
+          <span>{t('Total')}</span>
           <span>{money(o.totalCents, o.currency)}</span>
         </div>
         {o.paidCents > 0 && o.paidCents < o.totalCents && (
-          <p className="m-0 text-sm text-ink-muted">Pagado hasta ahora: {money(o.paidCents, o.currency)}</p>
+          <p className="m-0 text-sm text-ink-muted">
+            {t('Pagado hasta ahora:')} {money(o.paidCents, o.currency)}
+          </p>
         )}
       </Card>
       {o.status === 'awaiting_payment' && (
@@ -752,10 +767,10 @@ export function OrderPage() {
           tone="danger"
           busy={cancel.isPending}
           onClick={() => {
-            if (window.confirm('¿Cancelar este pedido?')) cancel.mutate();
+            if (window.confirm(t('¿Cancelar este pedido?'))) cancel.mutate();
           }}
         >
-          Cancelar el pedido
+          {t('Cancelar el pedido')}
         </Button>
       )}
     </div>

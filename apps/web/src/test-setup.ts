@@ -5,3 +5,7 @@ import { afterEach } from 'vitest';
 afterEach(() => {
   cleanup();
 });
+
+// Tests read the Spanish texts, whatever the machine's language.
+import { setLangForTests } from './i18n';
+setLangForTests('es');
