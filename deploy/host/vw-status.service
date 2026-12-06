@@ -1,0 +1,8 @@
+[Unit]
+Description=veweb: write how the server is, for the Servidor page
+After=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=@DIR@/deploy/host/status.sh
+TimeoutStartSec=5min

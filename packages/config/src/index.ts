@@ -47,6 +47,8 @@ const schema = z
     RPC_SOLANA_URL: z.url().default('https://api.mainnet-beta.solana.com'),
 
     UPLOADS_DIR: z.string().min(1).default('./uploads'),
+    /** Folder shared with the server's maintenance scripts (deploy/host); unset: no Servidor page. */
+    HOST_RUNTIME_DIR: optionalText,
   })
   .superRefine((env, ctx) => {
     const root = [env.ROOT_ADMIN_EMAIL, env.ROOT_ADMIN_PASSWORD_HASH, env.ROOT_ADMIN_TOTP_SECRET];

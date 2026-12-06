@@ -102,6 +102,22 @@ It prints what it could not copy.
 To start again from nothing (for example after a trial copy), `docker compose
 down -v` deletes veweb's database and uploads; the bot is not touched.
 
+## Looking after the server from the web
+
+Administración → **Servidor** (superadmins) shows the emails sent today
+against the daily limit (and what Brevo says is left), the disk, memory, load,
+veweb's parts and version, pending system updates, whether a restart is
+needed and the last backup; with buttons to update veweb, update the system,
+restart the server or the web, back up and free disk.
+
+The web never runs anything on the server itself: it leaves a request in
+`deploy/runtime/` and two scripts run by systemd do only the actions in
+`deploy/host/task.sh`. Install them once, as root:
+
+```sh
+sudo /path/to/veweb/deploy/host/install.sh
+```
+
 ## Backups and updates
 
 ```sh

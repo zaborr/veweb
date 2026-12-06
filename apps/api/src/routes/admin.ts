@@ -8,6 +8,7 @@ import type { AppEnv } from '../context';
 import { ApiError } from '../lib/errors';
 import { idParam, readBody } from '../lib/validate';
 import { audit } from '../services/audit';
+import { mailUsage, requestServerAction, SERVER_ACTIONS, serverState } from '../services/server';
 import {
   accountByEmail,
   addEntry,
@@ -161,6 +162,21 @@ export function adminRoutes() {
       .returning();
     await audit(deps, actor, 'settings.update', { details: body });
     return c.json({ settings: row });
+  });
+
+  /** The server and email, for the Servidor page. */
+  app.get('/server', async (c) => {
+    const deps = c.get('deps');
+    return c.json({ server: await serverState(deps.config.HOST_RUNTIME_DIR), mail: await mailUsage(deps) });
+  });
+
+  app.post('/server/actions', async (c) => {
+    const deps = c.get('deps');
+    const actor = requireSuperadmin(c);
+    const body = await readBody(c, z.object({ action: z.enum(SERVER_ACTIONS) }));
+    const id = await requestServerAction(deps.config.HOST_RUNTIME_DIR, actor, body.action);
+    await audit(deps, actor, `server.${body.action}`, { type: 'server', id });
+    return c.json({ id }, 202);
   });
 
   /** Lists for every GB: global VIP and blocked. */

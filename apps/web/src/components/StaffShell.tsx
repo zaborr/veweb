@@ -22,6 +22,11 @@ export function StaffShell({ children, isSuperadmin }: { children: ReactNode; is
             Invitaciones
           </Link>
           {isSuperadmin && (
+            <Link to="/staff/servidor" className={item} activeProps={active}>
+              Servidor
+            </Link>
+          )}
+          {isSuperadmin && (
             <Link to="/admin" className={item} activeProps={active}>
               Plataforma
             </Link>
