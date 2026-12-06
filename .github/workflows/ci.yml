@@ -1,0 +1,84 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: veweb
+          POSTGRES_PASSWORD: veweb
+          POSTGRES_DB: veweb_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U veweb"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      TEST_DATABASE_URL: postgres://veweb:veweb@localhost:5432/veweb_test
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - name: Install dependencies
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install --no-audit --no-fund
+          fi
+
+      # Without a lock file in the repo, keep the one this run resolved so it
+      # can be committed.
+      - name: Keep the resolved lock file
+        if: hashFiles('package-lock.json') != '' && github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: package-lock
+          path: package-lock.json
+
+      - name: Lint
+        run: npm run lint
+
+      # On failure, the formatted version is kept as a patch to apply.
+      - name: Check formatting
+        run: |
+          if ! npm run format; then
+            npx prettier --write . > /dev/null
+            git diff > format.patch
+            exit 1
+          fi
+
+      - name: Keep the formatting patch
+        if: failure() && hashFiles('format.patch') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: format-patch
+          path: format.patch
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Test
+        run: npm test
+
+      - name: Build
+        run: npm run build
