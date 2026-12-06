@@ -36,7 +36,9 @@ export function createApp(deps: Deps) {
 
   // The site's own addresses: its domain and, with Tor, its onion address.
   const ownOrigins = new Set(
-    [deps.config.PUBLIC_URL, deps.config.ONION_URL].filter((u): u is string => Boolean(u)).map((u) => new URL(u).origin),
+    [deps.config.PUBLIC_URL, deps.config.ONION_URL]
+      .filter((u): u is string => Boolean(u))
+      .map((u) => new URL(u).origin),
   );
 
   app.use('*', async (c, next) => {
