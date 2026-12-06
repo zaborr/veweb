@@ -210,7 +210,8 @@ export function InboxPage() {
             <span className="flex-none text-sm text-ink-muted">{day(m.createdAt)}</span>
           </div>
           {m.body && <p className="m-0 whitespace-pre-line text-[15px] text-ink-soft">{m.body}</p>}
-          {m.link && (
+          {/* Only our own pages: a message never opens another site. */}
+          {m.link?.startsWith('/') && !m.link.startsWith('//') && (
             <a href={m.link} className="self-start font-semibold text-action">
               Ver
             </a>

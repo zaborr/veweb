@@ -1,7 +1,7 @@
 import { loadConfig } from '@veweb/config';
 import type { Database } from '@veweb/db';
 import { describe, expect, it } from 'vitest';
-import { createApp } from './app';
+import { createApp, JSON_LIMIT_BYTES } from './app';
 import { dataKey } from './lib/crypto';
 import { RateLimiter } from './lib/rateLimit';
 
@@ -40,6 +40,16 @@ describe('API', () => {
       body: '{}',
     });
     expect(res.status).toBe(403);
+  });
+
+  it('refuses a request body that is too big before reading it', async () => {
+    const res = await app.request('/auth/signin', {
+      method: 'POST',
+      headers: { 'x-veweb': '1', 'content-type': 'application/json' },
+      body: JSON.stringify({ identifier: 'x'.repeat(JSON_LIMIT_BYTES), password: 'x' }),
+    });
+    expect(res.status).toBe(413);
+    expect((await res.json()).error.code).toBe('too_big');
   });
 
   it('sends security headers', async () => {

@@ -1,4 +1,5 @@
 import { Hono } from 'hono';
+import { bodyLimit } from 'hono/body-limit';
 import { secureHeaders } from 'hono/secure-headers';
 import { loadSession } from './auth/session';
 import type { AppEnv, Deps } from './context';
@@ -15,6 +16,9 @@ import { customerTestingRoutes, staffTestingRoutes } from './routes/testings';
 import { staffRoutes } from './routes/staff';
 
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
+
+/** The largest body of a request that is not a file upload. */
+export const JSON_LIMIT_BYTES = 256 * 1024;
 
 /** Builds the API. Kept apart from the server so tests can call it directly. */
 export function createApp(deps: Deps) {
@@ -44,6 +48,21 @@ export function createApp(deps: Deps) {
       }
     }
     await next();
+  });
+
+  // Ordinary requests are small: a huge body is refused before it is read.
+  // File uploads (multipart) have their own, larger limit on their routes.
+  const jsonLimit = bodyLimit({
+    maxSize: JSON_LIMIT_BYTES,
+    onError: () => {
+      throw new ApiError(413, 'too_big', 'La petición es demasiado grande.');
+    },
+  });
+  app.use('*', async (c, next) => {
+    if (SAFE_METHODS.has(c.req.method) || c.req.header('content-type')?.startsWith('multipart/form-data')) {
+      return next();
+    }
+    return jsonLimit(c, next);
   });
 
   app.use('*', loadSession);
