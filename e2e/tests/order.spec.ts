@@ -117,7 +117,23 @@ test('a customer buys and pays; the administrator confirms and ships', async ({ 
   await admin.getByRole('link', { name: 'Ir a la administración' }).click();
   await expect(admin.getByRole('heading', { name: 'Mis GB' })).toBeVisible();
 
-  await admin.goto(`/staff/gb/${await gbId()}/pedido/${orderId}`);
+  // Every section of the GB opens (each is its own route).
+  const gb = await gbId();
+  for (const section of [
+    'productos',
+    'pedidos',
+    'pagos',
+    'envio-y-pagos',
+    'testings',
+    'mensajes',
+    'listas',
+  ]) {
+    await admin.goto(`/staff/gb/${gb}/${section}`);
+    await expect(admin.getByRole('heading', { name: 'GB de prueba' })).toBeVisible();
+  }
+  await expect(admin.getByText('Something went wrong')).toHaveCount(0);
+
+  await admin.goto(`/staff/gb/${gb}/pedido/${orderId}`);
   await admin.getByRole('button', { name: 'Confirmar pago' }).click();
   await admin.getByRole('button', { name: 'Marcar como enviado' }).click();
   await expect(admin.getByText('Enviado').first()).toBeVisible();

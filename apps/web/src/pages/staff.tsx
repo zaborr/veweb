@@ -1,6 +1,6 @@
 import { parseCents, formatCents } from '@veweb/domain';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { getRouteApi, Link, useNavigate } from '@tanstack/react-router';
+import { getRouteApi, Link, useNavigate, useParams } from '@tanstack/react-router';
 import { useState, type FormEvent } from 'react';
 import { GbTabs } from '../components/StaffShell';
 import { Badge, Button, buttonClass, Card, Field, Notice } from '../components/ui';
@@ -62,10 +62,13 @@ export function StaffHomePage() {
   );
 }
 
-const gbRoute = getRouteApi('/staff/staff/gb/$id');
-
+/**
+ * The GB of the page. Not strict: the GB's pages are siblings, not children,
+ * of its summary route, and asking that route for its params from another
+ * page fails ("Invariant failed").
+ */
 function useStaffGb() {
-  const { id } = gbRoute.useParams();
+  const { id } = useParams({ strict: false }) as { id: string };
   return { id, gb: useQuery(staffGbQuery(id)) };
 }
 

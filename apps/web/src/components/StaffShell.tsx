@@ -1,49 +1,87 @@
 import { useQuery } from '@tanstack/react-query';
-import { Link } from '@tanstack/react-router';
-import type { ReactNode } from 'react';
+import { Link, useNavigate, useRouterState } from '@tanstack/react-router';
+import { useState, type ReactNode } from 'react';
 import { staffSummaryQuery } from '../features/orders/api';
 
 const item =
   'flex min-h-11 items-center rounded-[10px] px-3 text-[15px] font-medium text-ink-soft no-underline hover:bg-page';
 const active = { className: 'bg-action-soft !text-action font-bold' };
 
+/** The admin menu items; the same on desktop (side) and phones (sheet). */
+function MenuItems({ isSuperadmin, onPick }: { isSuperadmin: boolean; onPick?: () => void }) {
+  return (
+    <>
+      <Link
+        to="/staff"
+        className={item}
+        activeProps={active}
+        activeOptions={{ exact: true }}
+        onClick={onPick}
+      >
+        Mis GB
+      </Link>
+      <Link to="/staff/invitaciones" className={item} activeProps={active} onClick={onPick}>
+        Invitaciones
+      </Link>
+      {isSuperadmin && (
+        <>
+          <Link to="/staff/usuarios" className={item} activeProps={active} onClick={onPick}>
+            Usuarios
+          </Link>
+          <Link to="/staff/servidor" className={item} activeProps={active} onClick={onPick}>
+            Servidor
+          </Link>
+          <Link to="/admin" className={item} activeProps={active} onClick={onPick}>
+            Plataforma
+          </Link>
+        </>
+      )}
+      <Link to="/" className={item} onClick={onPick}>
+        ← Volver a la web
+      </Link>
+    </>
+  );
+}
+
 /**
- * Admin layout: a side menu on desktop; on phones the same items in a short
- * row on top, so the page starts right away.
+ * Admin layout. Desktop: a side menu. Phones: a thin bar with a Menú button
+ * that opens the same items as a list, so the page starts right below it.
  */
 export function StaffShell({ children, isSuperadmin }: { children: ReactNode; isSuperadmin: boolean }) {
+  const [open, setOpen] = useState(false);
   return (
-    <div className="flex min-h-dvh flex-wrap bg-page">
-      <aside className="box-border flex max-w-full flex-[1_1_220px] flex-col gap-1 border-b border-line bg-surface px-3 py-2 md:border-r md:border-b-0 md:py-5">
-        <span className="hidden px-3 pb-3 text-xl font-bold md:block">veweb · admin</span>
-        <nav aria-label="Administración" className="flex flex-wrap gap-1 md:flex-col">
-          <Link to="/staff" className={item} activeProps={active} activeOptions={{ exact: true }}>
-            Mis GB
-          </Link>
-          <Link to="/staff/invitaciones" className={item} activeProps={active}>
-            Invitaciones
-          </Link>
-          {isSuperadmin && (
-            <Link to="/staff/usuarios" className={item} activeProps={active}>
-              Usuarios
-            </Link>
-          )}
-          {isSuperadmin && (
-            <Link to="/staff/servidor" className={item} activeProps={active}>
-              Servidor
-            </Link>
-          )}
-          {isSuperadmin && (
-            <Link to="/admin" className={item} activeProps={active}>
-              Plataforma
-            </Link>
-          )}
-          <Link to="/" className={item}>
-            Volver a la web
-          </Link>
+    <div className="flex min-h-dvh flex-col bg-page md:flex-row">
+      <header className="sticky top-0 z-20 border-b border-line bg-surface md:hidden">
+        <div className="flex items-center justify-between px-4 py-2">
+          <span className="text-lg font-bold">veweb · admin</span>
+          <button
+            type="button"
+            className="flex min-h-11 items-center gap-2 rounded-[10px] border border-line px-3.5 text-[15px] font-semibold"
+            aria-expanded={open}
+            aria-controls="staff-menu"
+            onClick={() => setOpen(!open)}
+          >
+            <span aria-hidden="true">{open ? '✕' : '☰'}</span>
+            Menú
+          </button>
+        </div>
+        {open && (
+          <nav
+            id="staff-menu"
+            aria-label="Administración"
+            className="flex flex-col gap-1 border-t border-line px-3 py-2"
+          >
+            <MenuItems isSuperadmin={isSuperadmin} onPick={() => setOpen(false)} />
+          </nav>
+        )}
+      </header>
+      <aside className="hidden w-[230px] flex-none flex-col gap-1 border-r border-line bg-surface px-3 py-5 md:flex">
+        <span className="px-3 pb-3 text-xl font-bold">veweb · admin</span>
+        <nav aria-label="Administración" className="flex flex-col gap-1">
+          <MenuItems isSuperadmin={isSuperadmin} />
         </nav>
       </aside>
-      <main className="box-border flex min-w-0 flex-[999_1_640px] flex-col gap-5 p-4 md:p-7">{children}</main>
+      <main className="box-border flex min-w-0 flex-1 flex-col gap-5 p-4 md:p-7">{children}</main>
     </div>
   );
 }
@@ -59,51 +97,76 @@ function Count({ n, label }: { n: number | undefined; label: string }) {
   );
 }
 
+const GB_SECTIONS = [
+  { to: '/staff/gb/$id', label: 'Resumen y ajustes', exact: true },
+  { to: '/staff/gb/$id/pagos', label: 'Pagos por revisar', count: 'payments' },
+  { to: '/staff/gb/$id/pedidos', label: 'Pedidos', count: 'ship' },
+  { to: '/staff/gb/$id/productos', label: 'Productos' },
+  { to: '/staff/gb/$id/envio-y-pagos', label: 'Envío y formas de pago' },
+  { to: '/staff/gb/$id/testings', label: 'Testings' },
+  { to: '/staff/gb/$id/mensajes', label: 'Mensajes' },
+  { to: '/staff/gb/$id/listas', label: 'Listas de acceso' },
+] as const;
+
 /**
- * Tabs of one GB. One row that scrolls sideways on phones; the tabs with work
- * waiting (payments to review, orders to ship) show how much.
+ * Sections of one GB. Desktop: tabs. Phones: one big "Sección" selector, so
+ * nothing is cut off at the edge. Payments to review and orders to ship show
+ * how many wait.
  */
 export function GbTabs({ id }: { id: string }) {
   const summary = useQuery(staffSummaryQuery(id));
+  const navigate = useNavigate();
+  const path = useRouterState({ select: (s) => s.location.pathname });
+  const counts = { payments: summary.data?.paymentsToReview, ship: summary.data?.toShip };
+  const hrefOf = (to: string) => to.replace('$id', id);
+  const current =
+    GB_SECTIONS.find((s) => !('exact' in s) && path.startsWith(hrefOf(s.to))) ??
+    (path.includes('/producto/')
+      ? GB_SECTIONS[3]
+      : path.includes('/pedido/')
+        ? GB_SECTIONS[2]
+        : GB_SECTIONS[0]);
   const tab =
-    'shrink-0 whitespace-nowrap rounded-[10px] px-3.5 py-2.5 text-[15px] font-medium text-ink-soft no-underline hover:bg-surface';
+    'whitespace-nowrap rounded-[10px] px-3.5 py-2.5 text-[15px] font-medium text-ink-soft no-underline hover:bg-surface';
   return (
-    <nav
-      aria-label="Secciones del GB"
-      className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:overflow-visible md:px-0"
-    >
-      <Link
-        to="/staff/gb/$id"
-        params={{ id }}
-        className={tab}
-        activeProps={active}
-        activeOptions={{ exact: true }}
-      >
-        Resumen y ajustes
-      </Link>
-      <Link to="/staff/gb/$id/pagos" params={{ id }} className={tab} activeProps={active}>
-        Pagos por revisar
-        <Count n={summary.data?.paymentsToReview} label="por revisar" />
-      </Link>
-      <Link to="/staff/gb/$id/pedidos" params={{ id }} className={tab} activeProps={active}>
-        Pedidos
-        <Count n={summary.data?.toShip} label="para enviar" />
-      </Link>
-      <Link to="/staff/gb/$id/productos" params={{ id }} className={tab} activeProps={active}>
-        Productos
-      </Link>
-      <Link to="/staff/gb/$id/envio-y-pagos" params={{ id }} className={tab} activeProps={active}>
-        Envío y formas de pago
-      </Link>
-      <Link to="/staff/gb/$id/testings" params={{ id }} className={tab} activeProps={active}>
-        Testings
-      </Link>
-      <Link to="/staff/gb/$id/mensajes" params={{ id }} className={tab} activeProps={active}>
-        Mensajes
-      </Link>
-      <Link to="/staff/gb/$id/listas" params={{ id }} className={tab} activeProps={active}>
-        Listas de acceso
-      </Link>
-    </nav>
+    <>
+      <label className="flex flex-col gap-1.5 text-[15px] font-semibold md:hidden">
+        Sección
+        <select
+          className="min-h-12 rounded-[var(--radius-control)] border border-[#9ca3af] bg-surface px-3 text-base"
+          value={current.to}
+          onChange={(e) =>
+            void navigate({ to: e.target.value as (typeof GB_SECTIONS)[number]['to'], params: { id } })
+          }
+        >
+          {GB_SECTIONS.map((s) => {
+            const n = 'count' in s ? counts[s.count] : undefined;
+            return (
+              <option key={s.to} value={s.to}>
+                {s.label}
+                {n ? ` (${n})` : ''}
+              </option>
+            );
+          })}
+        </select>
+      </label>
+      <nav aria-label="Secciones del GB" className="hidden flex-wrap gap-2 md:flex">
+        {GB_SECTIONS.map((s) => (
+          <Link
+            key={s.to}
+            to={s.to}
+            params={{ id }}
+            className={tab}
+            activeProps={active}
+            activeOptions={{ exact: 'exact' in s }}
+          >
+            {s.label}
+            {'count' in s && (
+              <Count n={counts[s.count]} label={s.count === 'payments' ? 'por revisar' : 'para enviar'} />
+            )}
+          </Link>
+        ))}
+      </nav>
+    </>
   );
 }
