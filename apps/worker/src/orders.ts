@@ -112,7 +112,12 @@ export async function remindUnpaidOrders(db: Database, now: Date): Promise<numbe
     )
     .returning({ id: orders.id, accountId: orders.accountId, number: orders.number });
   for (const o of due)
-    await inbox(db, o.accountId, msg('Recuerda pagar el pedido #{number}', { number: o.number }), `/pedidos/${o.id}`);
+    await inbox(
+      db,
+      o.accountId,
+      msg('Recuerda pagar el pedido #{number}', { number: o.number }),
+      `/pedidos/${o.id}`,
+    );
   await newsTo(db, [...new Set(due.map((o) => o.accountId))], 'news');
   return due.length;
 }

@@ -76,7 +76,10 @@ const EN: Record<TemplateName, (site: string) => Text> = {
   }),
   reset_password: (site) => ({
     subject: 'Change your password',
-    lines: [`Someone asked to change the password of your account on ${site}.`, 'Tap the button to choose a new one.'],
+    lines: [
+      `Someone asked to change the password of your account on ${site}.`,
+      'Tap the button to choose a new one.',
+    ],
     button: 'Choose a new password',
     usesLink: true,
     footer: "The link works once and expires in 1 hour. If it wasn't you, you can ignore this email.",
@@ -186,7 +189,12 @@ const PT: Record<TemplateName, (site: string) => Text> = {
   }),
 };
 
-const TEXTS: Record<MailLang, Record<TemplateName, (site: string) => Text>> = { es: ES, en: EN, it: IT, pt: PT };
+const TEXTS: Record<MailLang, Record<TemplateName, (site: string) => Text>> = {
+  es: ES,
+  en: EN,
+  it: IT,
+  pt: PT,
+};
 
 export const MAIL_LANGS = Object.keys(TEXTS) as MailLang[];
 

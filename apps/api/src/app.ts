@@ -93,7 +93,9 @@ export function createApp(deps: Deps) {
   app.route('/', customerTestingRoutes());
   app.route('/', inboxRoutes());
 
-  app.notFound((c) => c.json({ error: { code: 'not_found', message: tr(requestLang(c), 'No existe.') } }, 404));
+  app.notFound((c) =>
+    c.json({ error: { code: 'not_found', message: tr(requestLang(c), 'No existe.') } }, 404),
+  );
 
   app.onError((error, c) => {
     if (error instanceof ApiError) return c.json(errorBody(error, requestLang(c)), error.status);

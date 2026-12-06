@@ -166,7 +166,10 @@ export function planMigration(bot: BotData, now: Date): Plan {
   // --- Accounts: one per web account and per Telegram user, all to be claimed.
   // Each keeps the bot's language: the one chosen there, else Telegram's.
   const languageOf = new Map(
-    bot.users.map((u) => [u.telegramId, isLang(u.preferredLang) ? u.preferredLang : langFrom(u.languageCode)]),
+    bot.users.map((u) => [
+      u.telegramId,
+      isLang(u.preferredLang) ? u.preferredLang : langFrom(u.languageCode),
+    ]),
   );
   const accountOf = new Map<number, string>();
   const usernames = new Set<string>();

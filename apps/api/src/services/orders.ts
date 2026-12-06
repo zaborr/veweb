@@ -156,9 +156,7 @@ export async function setCartQuantity(
   if (row.variant.stock !== null && quantity > row.variant.stock) {
     throw ApiError.conflict(
       'out_of_stock',
-      row.variant.stock === 0
-        ? 'Este producto está agotado.'
-        : 'Solo quedan {stock} unidades de {name}.',
+      row.variant.stock === 0 ? 'Este producto está agotado.' : 'Solo quedan {stock} unidades de {name}.',
       { stock: row.variant.stock, name: row.product.name },
     );
   }

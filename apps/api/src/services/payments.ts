@@ -140,7 +140,9 @@ export async function acceptPayment(deps: Deps, actor: Account, paymentId: strin
     title: covered
       ? msg('Pago confirmado del pedido #{number}', { number: order.number })
       : msg('Hemos recibido parte del pago del pedido #{number}', { number: order.number }),
-    body: msg(covered ? 'Lo enviaremos cuando llegue el material.' : 'Entra en el pedido para ver lo que falta.'),
+    body: msg(
+      covered ? 'Lo enviaremos cuando llegue el material.' : 'Entra en el pedido para ver lo que falta.',
+    ),
     link: `/pedidos/${order.id}`,
   });
 }

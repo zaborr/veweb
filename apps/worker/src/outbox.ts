@@ -1,5 +1,12 @@
 import { accounts, emailOutbox, type Database } from '@veweb/db';
-import { MAIL_LANGS, renderEmail, type MailLang, type MailTransport, type TemplateName, TEMPLATE_NAMES } from '@veweb/mail';
+import {
+  MAIL_LANGS,
+  renderEmail,
+  type MailLang,
+  type MailTransport,
+  type TemplateName,
+  TEMPLATE_NAMES,
+} from '@veweb/mail';
 import { and, asc, count, eq, gte, inArray, lte, sql } from 'drizzle-orm';
 
 export interface OutboxDeps {
@@ -60,7 +67,8 @@ export async function sendDueEmails(
       .from(accounts)
       .where(inArray(accounts.email, emails));
     for (const row of rows) {
-      if (row.email && (MAIL_LANGS as string[]).includes(row.language)) langs.set(row.email, row.language as MailLang);
+      if (row.email && (MAIL_LANGS as string[]).includes(row.language))
+        langs.set(row.email, row.language as MailLang);
     }
   }
 

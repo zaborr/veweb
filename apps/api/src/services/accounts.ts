@@ -122,7 +122,12 @@ export async function signUp(deps: Deps, input: SignUpInput): Promise<Account> {
     if (invitation?.claimAccountId) {
       const [claimed] = await tx
         .update(accounts)
-        .set({ email, passwordHash, status: 'active', ...(input.language ? { language: input.language } : {}) })
+        .set({
+          email,
+          passwordHash,
+          status: 'active',
+          ...(input.language ? { language: input.language } : {}),
+        })
         .where(and(eq(accounts.id, invitation.claimAccountId), eq(accounts.status, 'claimable')))
         .returning();
       if (!claimed) throw ApiError.badRequest('bad_invitation', 'Esta cuenta ya se ha reclamado.');
