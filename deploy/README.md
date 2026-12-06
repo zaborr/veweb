@@ -39,6 +39,21 @@ shop.example.org {
 }
 ```
 
+**Behind the bot's Caddy, without changing gbbot.** While the bot still runs
+on the same server, its Caddy holds ports 80 and 443 and answers both
+domains. Two files on the server, outside gbbot's repository, do it:
+
+```sh
+cd /path/to/gbbot
+cp deploy/Caddyfile deploy/Caddyfile.server
+cat /path/to/veweb/deploy/behind-gbbot/veweb.caddy >> deploy/Caddyfile.server   # then set the domain
+cp /path/to/veweb/deploy/behind-gbbot/docker-compose.override.yml .
+docker compose up -d caddy postgres
+```
+
+Both stay untracked in gbbot's folder; nothing commits or pulls there any
+more. When the bot is removed, switch veweb to "On its own".
+
 **On its own.** Set `SITE_ADDRESS` to the domain and add the standalone file,
 which publishes ports 80 and 443; Caddy gets the certificate itself:
 
