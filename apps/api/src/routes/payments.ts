@@ -1,3 +1,4 @@
+import { msg } from '@veweb/domain';
 import { accounts, orders } from '@veweb/db';
 import { and, count, desc, eq, inArray, lt, sql, sum } from 'drizzle-orm';
 import { Hono } from 'hono';
@@ -203,8 +204,8 @@ export function staffOrderRoutes() {
     if (!order) throw ApiError.conflict('not_paid', 'Solo se envían pedidos pagados.');
     await audit(deps, actor, 'order.ship', { gbId: gb.id, type: 'order', id: order.id });
     await notify(deps, [order.accountId], {
-      title: `Tu pedido #${order.number} está enviado`,
-      body: order.tracking ? `Número de seguimiento: ${order.tracking}` : '',
+      title: msg('Tu pedido #{number} está enviado', { number: order.number }),
+      body: order.tracking ? msg('Número de seguimiento: {tracking}', { tracking: order.tracking }) : '',
       link: `/pedidos/${order.id}`,
     });
     return c.body(null, 204);
@@ -226,7 +227,7 @@ export function staffOrderRoutes() {
     await cancelOrder(deps, order, body.reason);
     await audit(deps, actor, 'order.cancel', { gbId: gb.id, type: 'order', id: order.id, details: body });
     await notify(deps, [order.accountId], {
-      title: `El pedido #${order.number} se ha cancelado`,
+      title: msg('El pedido #{number} se ha cancelado', { number: order.number }),
       body: body.reason,
       link: `/pedidos/${order.id}`,
     });

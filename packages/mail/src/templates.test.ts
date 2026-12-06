@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { renderEmail, TEMPLATE_NAMES } from './templates';
+import { MAIL_LANGS, renderEmail, TEMPLATE_NAMES } from './templates';
 import { brevoTransport, parseFrom } from './transport';
 
 const site = { name: 'veweb', url: 'https://veweb.example' };
@@ -22,15 +22,27 @@ describe('renderEmail', () => {
     expect(email.html).toContain('href="https://veweb.example"');
   });
 
-  it('carries no data in any template', () => {
-    for (const name of TEMPLATE_NAMES) {
-      const email = renderEmail(
-        name,
-        { link: 'https://veweb.example/x?codigo=1', secret: 'ZZTOPSECRETZZ' },
-        site,
-      );
-      expect(email.text + email.html + email.subject).not.toContain('ZZTOPSECRETZZ');
+  it('carries no data in any template or language', () => {
+    for (const lang of MAIL_LANGS) {
+      for (const name of TEMPLATE_NAMES) {
+        const email = renderEmail(
+          name,
+          { link: 'https://veweb.example/x?codigo=1', secret: 'ZZTOPSECRETZZ' },
+          site,
+          lang,
+        );
+        expect(email.text + email.html + email.subject).not.toContain('ZZTOPSECRETZZ');
+        expect(email.html).toContain(`lang="${lang}"`);
+      }
     }
+  });
+
+  it('writes in the language asked for', () => {
+    const link = { link: 'https://veweb.example/x' };
+    expect(renderEmail('verify_email', link, site, 'en').subject).toBe('Confirm your email');
+    expect(renderEmail('verify_email', link, site, 'it').subject).toBe('Conferma la tua email');
+    expect(renderEmail('verify_email', link, site, 'pt').subject).toBe('Confirma o teu email');
+    expect(renderEmail('verify_email', link, site).subject).toBe('Confirma tu correo');
   });
 
   it('refuses a link outside the site', () => {

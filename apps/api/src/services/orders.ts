@@ -158,7 +158,8 @@ export async function setCartQuantity(
       'out_of_stock',
       row.variant.stock === 0
         ? 'Este producto está agotado.'
-        : `Solo quedan ${row.variant.stock} unidades de ${row.product.name}.`,
+        : 'Solo quedan {stock} unidades de {name}.',
+      { stock: row.variant.stock, name: row.product.name },
     );
   }
   await deps.db
@@ -257,7 +258,8 @@ export async function placeOrder(deps: Deps, account: Account, gb: Gb, input: Ch
       if (taken.length === 0) {
         throw ApiError.conflict(
           'out_of_stock',
-          `No quedan suficientes unidades de ${item.productName} (${item.variantName}). Cambia la cantidad en tu carrito.`,
+          'No quedan suficientes unidades de {product} ({variant}). Cambia la cantidad en tu carrito.',
+          { product: item.productName, variant: item.variantName },
         );
       }
     }

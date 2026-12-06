@@ -1,3 +1,4 @@
+import { isLang, msg, render, type Msg } from '@veweb/domain';
 import {
   accounts,
   emailOutbox,
@@ -15,9 +16,16 @@ import { and, eq, inArray, isNull, lt, or, sql } from 'drizzle-orm';
 const HOUR = 60 * 60 * 1000;
 const DAY = 24 * HOUR;
 
-/** An inbox message with the details for one account. */
-async function inbox(db: Database, accountId: string | null, title: string, link: string) {
-  if (accountId) await db.insert(notifications).values({ accountId, title, link });
+/** An inbox message with the details for one account, in its language. */
+async function inbox(db: Database, accountId: string | null, title: Msg, link: string) {
+  if (!accountId) return;
+  const [account] = await db
+    .select({ language: accounts.language })
+    .from(accounts)
+    .where(eq(accounts.id, accountId));
+  const language = account?.language;
+  const lang = isLang(language) ? language : 'es';
+  await db.insert(notifications).values({ accountId, title: render(lang, title), link });
 }
 
 async function newsTo(db: Database, accountIds: (string | null)[], template: 'news' | 'admin_tasks') {
@@ -81,7 +89,7 @@ export async function cancelUnpaidOrders(db: Database, now: Date): Promise<numbe
       await inbox(
         db,
         order.accountId,
-        `El pedido #${order.number} se ha cancelado por falta de pago`,
+        msg('El pedido #{number} se ha cancelado por falta de pago', { number: order.number }),
         `/pedidos/${order.id}`,
       );
       await newsTo(db, [order.accountId], 'news');
@@ -104,7 +112,7 @@ export async function remindUnpaidOrders(db: Database, now: Date): Promise<numbe
     )
     .returning({ id: orders.id, accountId: orders.accountId, number: orders.number });
   for (const o of due)
-    await inbox(db, o.accountId, `Recuerda pagar el pedido #${o.number}`, `/pedidos/${o.id}`);
+    await inbox(db, o.accountId, msg('Recuerda pagar el pedido #{number}', { number: o.number }), `/pedidos/${o.id}`);
   await newsTo(db, [...new Set(due.map((o) => o.accountId))], 'news');
   return due.length;
 }

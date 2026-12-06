@@ -1,5 +1,5 @@
-import { emailOutbox, type Database } from '@veweb/db';
-import { renderEmail, type MailTransport, type TemplateName, TEMPLATE_NAMES } from '@veweb/mail';
+import { accounts, emailOutbox, type Database } from '@veweb/db';
+import { MAIL_LANGS, renderEmail, type MailLang, type MailTransport, type TemplateName, TEMPLATE_NAMES } from '@veweb/mail';
 import { and, asc, count, eq, gte, inArray, lte, sql } from 'drizzle-orm';
 
 export interface OutboxDeps {
@@ -51,12 +51,25 @@ export async function sendDueEmails(
     .returning();
   claimed.sort((a, b) => a.priority - b.priority || a.id - b.id);
 
+  // Each email in its account's language (Spanish for an address with no account).
+  const emails = [...new Set(claimed.map((row) => row.toEmail))];
+  const langs = new Map<string, MailLang>();
+  if (emails.length > 0) {
+    const rows = await deps.db
+      .select({ email: accounts.email, language: accounts.language })
+      .from(accounts)
+      .where(inArray(accounts.email, emails));
+    for (const row of rows) {
+      if (row.email && (MAIL_LANGS as string[]).includes(row.language)) langs.set(row.email, row.language as MailLang);
+    }
+  }
+
   let sent = 0;
   let failed = 0;
   for (const row of claimed) {
     try {
       if (!isTemplate(row.template)) throw new Error(`Unknown template ${row.template}`);
-      const email = renderEmail(row.template, row.params, deps.site);
+      const email = renderEmail(row.template, row.params, deps.site, langs.get(row.toEmail) ?? 'es');
       await deps.transport.send(row.toEmail, email);
       // Once sent, the one-time link is no longer kept.
       await deps.db

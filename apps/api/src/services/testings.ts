@@ -1,5 +1,5 @@
 import { accounts, gbs, orderItems, orders, testingEntries, testingReports, testings } from '@veweb/db';
-import { coveredTiers, drawWinner, missingForNextTier, BLOCK_HASH } from '@veweb/domain';
+import { msg, coveredTiers, drawWinner, missingForNextTier, BLOCK_HASH } from '@veweb/domain';
 import { and, asc, desc, eq, inArray, isNull, ne, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import type { Account, Deps } from '../context';
@@ -344,7 +344,9 @@ export async function notifyParticipants(deps: Deps, testingId: string): Promise
     deps,
     rows.map((r) => r.accountId),
     {
-      title: `Ya está el informe de «${testing?.title ?? 'tu testing'}»`,
+      title: testing
+        ? msg('Ya está el informe de «{title}»', { title: testing.title })
+        : msg('Ya está el informe de tu testing'),
       link: testing ? `/gb/${testing.slug}/testings` : undefined,
     },
   );

@@ -1,3 +1,4 @@
+import type { Lang } from '@veweb/domain';
 import { accounts, emailTokens, invitations, platformSettings } from '@veweb/db';
 import { and, eq, gt, isNull, or, sql } from 'drizzle-orm';
 import type { Account, Deps } from '../context';
@@ -58,6 +59,8 @@ export interface SignUpInput {
   email: string;
   password: string;
   invitation?: string | undefined;
+  /** The language the web was showing: emails and notices go out in it. */
+  language?: Lang | undefined;
 }
 
 /**
@@ -119,13 +122,16 @@ export async function signUp(deps: Deps, input: SignUpInput): Promise<Account> {
     if (invitation?.claimAccountId) {
       const [claimed] = await tx
         .update(accounts)
-        .set({ email, passwordHash, status: 'active' })
+        .set({ email, passwordHash, status: 'active', ...(input.language ? { language: input.language } : {}) })
         .where(and(eq(accounts.id, invitation.claimAccountId), eq(accounts.status, 'claimable')))
         .returning();
       if (!claimed) throw ApiError.badRequest('bad_invitation', 'Esta cuenta ya se ha reclamado.');
       return claimed;
     }
-    const [created] = await tx.insert(accounts).values({ email, passwordHash }).returning();
+    const [created] = await tx
+      .insert(accounts)
+      .values({ email, passwordHash, language: input.language ?? 'es' })
+      .returning();
     if (!created) throw new Error('Account not created');
     return created;
   });

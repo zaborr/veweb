@@ -37,7 +37,7 @@ drop schema if exists bot_src cascade;
 create schema bot_src;
 set search_path = bot_src;
 create table users (telegram_id bigint primary key, first_name text not null, username text,
-  created_at timestamptz not null default now());
+  language_code text, preferred_lang text, created_at timestamptz not null default now());
 create table web_admins (id serial primary key, username text not null unique, role text not null,
   telegram_id bigint unique, password_hash text not null, created_at timestamptz not null default now());
 create table shops (id uuid primary key, slug text not null, name text not null, description text not null default '',
@@ -101,8 +101,9 @@ const PDF = Buffer.from('%PDF-1.4 report');
 
 async function seedBot(client: pg.ClientBase) {
   await client.query(BOT_SCHEMA);
-  await client.query(`insert into users (telegram_id, first_name, username) values
-    (100, 'Ana', 'AnaGB'), (200, 'Luis', null), (300, 'Admin', 'organizer'), (400, 'Vip', 'vipper')`);
+  await client.query(`insert into users (telegram_id, first_name, username, language_code, preferred_lang) values
+    (100, 'Ana', 'AnaGB', 'es', 'it'), (200, 'Luis', null, 'pt-BR', null), (300, 'Admin', 'organizer', null, null),
+    (400, 'Vip', 'vipper', 'de', null)`);
   await client.query(`insert into web_admins (username, role, telegram_id, password_hash) values
     ('Root', 'platform', null, 'c2FsdA==:aGFzaA=='), ('ana', 'linked', 100, 'c2FsdDI=:aGFzaDI=')`);
   const setup = {
@@ -272,6 +273,11 @@ describe.skipIf(!url)('copy from the bot', () => {
     expect(all.every((a) => a.status === 'claimable' && a.email === null)).toBe(true);
     expect(all.find((a) => a.legacyUsername === 'root')?.isSuperadmin).toBe(true);
     expect(all.find((a) => a.legacyUsername === 'ana')?.passwordHash).toBe('c2FsdDI=:aGFzaDI=');
+    // The bot's language: chosen there, else Telegram's, else English.
+    expect(all.find((a) => a.legacyUsername === 'ana')?.language).toBe('it');
+    expect(all.find((a) => a.legacyUsername === 'tg:200')?.language).toBe('pt');
+    expect(all.find((a) => a.legacyUsername === '@vipper')?.language).toBe('en');
+    expect(all.find((a) => a.legacyUsername === 'root')?.language).toBe('es');
 
     const [gb] = await db.select().from(gbs).where(eq(gbs.name, 'Mi GB'));
     expect(gb).toMatchObject({ slug: 'mi-gb', currency: 'EUR', status: 'open', termsVersion: 2 });
