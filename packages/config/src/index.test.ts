@@ -36,7 +36,8 @@ describe('loadConfig', () => {
       /DATA_ENCRYPTION_KEY[\s\S]*PUBLIC_URL/,
     );
     expect(
-      loadConfig({ NODE_ENV: 'production', PUBLIC_URL: 'https://x.example', DATA_ENCRYPTION_KEY: key }).NODE_ENV,
+      loadConfig({ NODE_ENV: 'production', PUBLIC_URL: 'https://x.example', DATA_ENCRYPTION_KEY: key })
+        .NODE_ENV,
     ).toBe('production');
   });
 

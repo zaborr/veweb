@@ -61,7 +61,9 @@ export const accounts = pgTable(
     uniqueIndex('accounts_email_key').on(t.email),
     uniqueIndex('accounts_legacy_username_key').on(t.legacyUsername),
     // Only one root, ever.
-    uniqueIndex('accounts_single_root').on(t.isRoot).where(sql`${t.isRoot}`),
+    uniqueIndex('accounts_single_root')
+      .on(t.isRoot)
+      .where(sql`${t.isRoot}`),
     check('accounts_email_lowercase', sql`${t.email} = lower(${t.email})`),
     check(
       'accounts_identity',
@@ -103,7 +105,10 @@ export const emailTokens = pgTable(
     usedAt: timestamp({ withTimezone: true }),
     createdAt: createdAt(),
   },
-  (t) => [uniqueIndex('email_tokens_hash_key').on(t.tokenHash), index('email_tokens_account_idx').on(t.accountId)],
+  (t) => [
+    uniqueIndex('email_tokens_hash_key').on(t.tokenHash),
+    index('email_tokens_account_idx').on(t.accountId),
+  ],
 );
 
 /**
@@ -166,7 +171,10 @@ export const auditLog = pgTable(
     details: jsonb().$type<Record<string, unknown>>(),
     createdAt: createdAt(),
   },
-  (t) => [index('audit_log_gb_idx').on(t.gbId, t.createdAt), index('audit_log_actor_idx').on(t.actorAccountId)],
+  (t) => [
+    index('audit_log_gb_idx').on(t.gbId, t.createdAt),
+    index('audit_log_actor_idx').on(t.actorAccountId),
+  ],
 );
 
 /**

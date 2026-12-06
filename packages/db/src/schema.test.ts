@@ -11,7 +11,9 @@ describe.skipIf(!url)('schema on Postgres', () => {
   const db = createDb(pool);
 
   beforeAll(async () => {
-    await pool.query('drop schema if exists public cascade; drop schema if exists drizzle cascade; create schema public');
+    await pool.query(
+      'drop schema if exists public cascade; drop schema if exists drizzle cascade; create schema public',
+    );
     await runMigrations(url ?? '');
   });
 

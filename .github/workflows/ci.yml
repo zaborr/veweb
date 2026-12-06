@@ -71,7 +71,7 @@ jobs:
           if ! npm run format; then
             npx prettier --write . > /dev/null
             echo "FORMAT-PATCH-BEGIN"
-            git diff | gzip -9c | base64 -w0
+            git diff -- . ':!package-lock.json' | gzip -9c | base64 -w0
             echo
             echo "FORMAT-PATCH-END"
             exit 1
