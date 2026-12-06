@@ -9,11 +9,11 @@ export function gbRoutes() {
 
   app.get('/', async (c) => {
     const rows = await gbsFor(c.get('deps'), requireAccount(c));
-    return c.json({
-      gbs: rows
-        .filter((r) => r.access === 'view' || r.gb.status !== 'draft')
-        .map((r) => publicGb(r.gb, r.access)),
+    const shown = rows.flatMap(({ gb, access }) => {
+      if (access === 'none' || (access === 'admin' && gb.status === 'draft')) return [];
+      return [publicGb(gb, access)];
     });
+    return c.json({ gbs: shown });
   });
 
   app.get('/:slug', async (c) => {
