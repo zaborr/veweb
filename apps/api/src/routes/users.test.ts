@@ -36,10 +36,14 @@ describe.skipIf(!TEST_DATABASE_URL)('user management', () => {
     const browser = await signedIn(t, 'ana@example.com');
     expect((await admin.call('POST', `/admin/users/${ana.id}/block`, {})).body?.status).toBe('blocked');
     expect((await browser.call('GET', '/auth/me')).body?.account).toBeNull();
-    const again = await t.browser().call('POST', '/auth/signin', { identifier: 'ana@example.com', password: TEST_PASSWORD });
+    const again = await t
+      .browser()
+      .call('POST', '/auth/signin', { identifier: 'ana@example.com', password: TEST_PASSWORD });
     expect(again.body?.error.code).toBe('bad_sign_in');
     await admin.call('POST', `/admin/users/${ana.id}/unblock`, {});
-    const back = await t.browser().call('POST', '/auth/signin', { identifier: 'ana@example.com', password: TEST_PASSWORD });
+    const back = await t
+      .browser()
+      .call('POST', '/auth/signin', { identifier: 'ana@example.com', password: TEST_PASSWORD });
     expect(back.status).toBe(200);
   });
 
@@ -54,9 +58,13 @@ describe.skipIf(!TEST_DATABASE_URL)('user management', () => {
     const ana = await createAccount(t, 'ana@example.com');
     const link = (await admin.call('POST', `/admin/users/${ana.id}/reset-link`, {})).body?.link as string;
     const code = new URL(link).searchParams.get('codigo');
-    const reset = await t.browser().call('POST', '/auth/reset-password', { token: code, password: NEW_PASSWORD });
+    const reset = await t
+      .browser()
+      .call('POST', '/auth/reset-password', { token: code, password: NEW_PASSWORD });
     expect(reset.status).toBeLessThan(300);
-    const signin = await t.browser().call('POST', '/auth/signin', { identifier: 'ana@example.com', password: NEW_PASSWORD });
+    const signin = await t
+      .browser()
+      .call('POST', '/auth/signin', { identifier: 'ana@example.com', password: NEW_PASSWORD });
     expect(signin.status).toBe(200);
   });
 
@@ -74,7 +82,9 @@ describe.skipIf(!TEST_DATABASE_URL)('user management', () => {
     const there = await signedIn(t, 'ana@example.com');
     const wrong = await here.call('POST', '/auth/password', { current: 'nope', password: NEW_PASSWORD });
     expect(wrong.body?.error.code).toBe('bad_password');
-    expect((await here.call('POST', '/auth/password', { current: TEST_PASSWORD, password: NEW_PASSWORD })).status).toBe(204);
+    expect(
+      (await here.call('POST', '/auth/password', { current: TEST_PASSWORD, password: NEW_PASSWORD })).status,
+    ).toBe(204);
     expect((await here.call('GET', '/auth/me')).body?.account?.email).toBe('ana@example.com');
     expect((await there.call('GET', '/auth/me')).body?.account).toBeNull();
   });

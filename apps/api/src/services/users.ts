@@ -14,11 +14,16 @@ const RESET_LINK_TTL = 24 * 60 * 60 * 1000;
 export type UserFilter = 'all' | 'active' | 'blocked' | 'claimable' | 'admins';
 
 export async function listUsers(deps: Deps, query: string, filter: UserFilter, page: number) {
-  const q = query.trim().toLowerCase().replace(/[%_\\]/g, '');
+  const q = query
+    .trim()
+    .toLowerCase()
+    .replace(/[%_\\]/g, '');
   const where = and(
     eq(accounts.isRoot, false),
     q ? or(ilike(accounts.email, `%${q}%`), ilike(accounts.legacyUsername, `%${q}%`)) : undefined,
-    filter === 'active' || filter === 'blocked' || filter === 'claimable' ? eq(accounts.status, filter) : undefined,
+    filter === 'active' || filter === 'blocked' || filter === 'claimable'
+      ? eq(accounts.status, filter)
+      : undefined,
     filter === 'admins'
       ? or(
           eq(accounts.isSuperadmin, true),
@@ -48,7 +53,10 @@ export async function listUsers(deps: Deps, query: string, filter: UserFilter, p
 }
 
 async function target(deps: Deps, id: string): Promise<Account> {
-  const [row] = await deps.db.select().from(accounts).where(and(eq(accounts.id, id), eq(accounts.isRoot, false)));
+  const [row] = await deps.db
+    .select()
+    .from(accounts)
+    .where(and(eq(accounts.id, id), eq(accounts.isRoot, false)));
   if (!row) throw ApiError.notFound('Este usuario no existe.');
   return row;
 }
@@ -170,7 +178,10 @@ export async function resetTotp(deps: Deps, id: string) {
 /** The signed-in person changes their password; other browsers are signed out. */
 export async function changePassword(deps: Deps, account: Account, current: string, next: string) {
   if (account.isRoot) {
-    throw ApiError.badRequest('root', 'La contraseña del administrador raíz se cambia en el .env del servidor.');
+    throw ApiError.badRequest(
+      'root',
+      'La contraseña del administrador raíz se cambia en el .env del servidor.',
+    );
   }
   const check = await checkPassword(current, account.passwordHash);
   if (!check.ok) {

@@ -3,7 +3,14 @@ import { getRouteApi, Link } from '@tanstack/react-router';
 import { useState } from 'react';
 import { Badge, Button, Card, Field, Notice } from '../components/ui';
 import { ORDER_STATUS } from '../features/orders/api';
-import { userQuery, usersApi, usersQuery, type UserAction, type UserFilter, type UserRow } from '../features/users/api';
+import {
+  userQuery,
+  usersApi,
+  usersQuery,
+  type UserAction,
+  type UserFilter,
+  type UserRow,
+} from '../features/users/api';
 import { errorMessage } from '../lib/api';
 import { day, money } from '../lib/format';
 
@@ -21,7 +28,8 @@ function StatusBadge({ status }: { status: UserRow['status'] }) {
   return null;
 }
 
-const name = (u: { email: string | null; legacyUsername: string | null }) => u.email ?? u.legacyUsername ?? '—';
+const name = (u: { email: string | null; legacyUsername: string | null }) =>
+  u.email ?? u.legacyUsername ?? '—';
 
 export function UsersPage() {
   const [q, setQ] = useState('');
@@ -114,10 +122,15 @@ const ACTIONS: Record<UserAction, { label: string; confirm?: string; done: strin
   },
   unblock: { label: 'Desbloquear', done: 'Cuenta desbloqueada.' },
   'reset-link': { label: 'Enlace para nueva contraseña', done: 'Enlace creado.' },
-  'sign-out': { label: 'Cerrar sus sesiones', confirm: '¿Cerrar la sesión en todos sus aparatos?', done: 'Sesiones cerradas.' },
+  'sign-out': {
+    label: 'Cerrar sus sesiones',
+    confirm: '¿Cerrar la sesión en todos sus aparatos?',
+    done: 'Sesiones cerradas.',
+  },
   'reset-totp': {
     label: 'Quitar su app de códigos',
-    confirm: 'Tendrá que volver a configurar la app de códigos la próxima vez que entre a la administración. ¿Seguimos?',
+    confirm:
+      'Tendrá que volver a configurar la app de códigos la próxima vez que entre a la administración. ¿Seguimos?',
     done: 'App de códigos quitada.',
   },
 };
@@ -199,7 +212,11 @@ export function UserPage() {
           <h2 className="m-0 text-lg">Acciones</h2>
           <div className="flex flex-wrap gap-2">
             {user.status === 'active' && (
-              <Button tone="secondary" busy={act.isPending && act.variables === 'reset-link'} onClick={() => run('reset-link')}>
+              <Button
+                tone="secondary"
+                busy={act.isPending && act.variables === 'reset-link'}
+                onClick={() => run('reset-link')}
+              >
                 {ACTIONS['reset-link'].label}
               </Button>
             )}
@@ -231,7 +248,11 @@ export function UserPage() {
             </p>
           )}
           <p className="m-0 text-sm text-ink-muted">
-            Para hacerle superadmin o admin de un GB, usa <Link to="/admin" className="font-semibold text-action">Plataforma</Link>.
+            Para hacerle superadmin o admin de un GB, usa{' '}
+            <Link to="/admin" className="font-semibold text-action">
+              Plataforma
+            </Link>
+            .
           </p>
         </Card>
       </div>

@@ -109,7 +109,13 @@ export function authRoutes() {
   /** Changes the password; other browsers are signed out, this one stays. */
   app.post('/password', async (c) => {
     const deps = c.get('deps');
-    const body = await readBody(c, z.object({ current: z.string().min(1, 'Escribe tu contraseña actual.').max(200), password: z.string().max(200) }));
+    const body = await readBody(
+      c,
+      z.object({
+        current: z.string().min(1, 'Escribe tu contraseña actual.').max(200),
+        password: z.string().max(200),
+      }),
+    );
     const account = await changePassword(deps, requireAccount(c), body.current, body.password);
     await startSession(c, account, c.get('elevated'));
     return c.body(null, 204);

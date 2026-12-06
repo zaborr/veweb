@@ -18,7 +18,8 @@ export function AddressesCard() {
     <Card>
       <h2 className="m-0 text-[17px]">Mis direcciones</h2>
       <p className="m-0 text-sm text-ink-muted">
-        Se guardan cifradas. Al hacer un pedido eliges una; la del pedido se borra un tiempo después de enviarlo.
+        Se guardan cifradas. Al hacer un pedido eliges una; la del pedido se borra un tiempo después de
+        enviarlo.
       </p>
       {list.data?.length === 0 && !editing && <p className="m-0">Todavía no tienes ninguna.</p>}
       {list.data?.map((a) =>
@@ -33,7 +34,10 @@ export function AddressesCard() {
             onCancel={() => setEditing(null)}
           />
         ) : (
-          <div key={a.id} className="flex flex-wrap items-start justify-between gap-3 border-b border-line py-3 last:border-0">
+          <div
+            key={a.id}
+            className="flex flex-wrap items-start justify-between gap-3 border-b border-line py-3 last:border-0"
+          >
             <div className="flex flex-col text-[15px]">
               <strong>{a.label || 'Dirección'}</strong>
               <span>{a.name}</span>
@@ -52,7 +56,8 @@ export function AddressesCard() {
                 tone="danger"
                 busy={remove.isPending && remove.variables === a.id}
                 onClick={() => {
-                  if (window.confirm('¿Borrar esta dirección? Los pedidos ya hechos no cambian.')) remove.mutate(a.id);
+                  if (window.confirm('¿Borrar esta dirección? Los pedidos ya hechos no cambian.'))
+                    remove.mutate(a.id);
                 }}
               >
                 Borrar
@@ -112,7 +117,9 @@ export function SecurityCard({ isRoot }: { isRoot: boolean }) {
           {errors.message && !errors.fields.current && !errors.fields.password && (
             <Notice tone="danger">{errors.message}</Notice>
           )}
-          {done && <Notice tone="ok">Contraseña cambiada. Se ha cerrado la sesión en los demás aparatos.</Notice>}
+          {done && (
+            <Notice tone="ok">Contraseña cambiada. Se ha cerrado la sesión en los demás aparatos.</Notice>
+          )}
           <Field
             label="Contraseña actual"
             type="password"
@@ -138,7 +145,12 @@ export function SecurityCard({ isRoot }: { isRoot: boolean }) {
       <p className="m-0 text-sm text-ink-muted">
         ¿Has entrado en un ordenador que no es tuyo, o has perdido el móvil? Cierra la sesión en todas partes.
       </p>
-      <Button tone="secondary" busy={everywhere.isPending} className="self-start" onClick={() => everywhere.mutate()}>
+      <Button
+        tone="secondary"
+        busy={everywhere.isPending}
+        className="self-start"
+        onClick={() => everywhere.mutate()}
+      >
         Cerrar sesión en todos los aparatos
       </Button>
     </Card>

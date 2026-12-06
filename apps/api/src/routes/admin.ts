@@ -8,7 +8,14 @@ import type { AppEnv } from '../context';
 import { ApiError } from '../lib/errors';
 import { idParam, readBody } from '../lib/validate';
 import { audit } from '../services/audit';
-import { listUsers, resetLinkFor, resetTotp, setBlocked, signOutEverywhere, userDetail } from '../services/users';
+import {
+  listUsers,
+  resetLinkFor,
+  resetTotp,
+  setBlocked,
+  signOutEverywhere,
+  userDetail,
+} from '../services/users';
 import { mailUsage, requestServerAction, SERVER_ACTIONS, serverState } from '../services/server';
 import {
   accountByEmail,
