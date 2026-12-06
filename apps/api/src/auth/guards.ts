@@ -8,7 +8,8 @@ const SECOND_STEP = 'Para entrar en la administración escribe el código de tu 
 /** A superadmin whose session passed the app code. */
 export function requireSuperadmin(c: Context<AppEnv>) {
   const account = requireAccount(c);
-  if (!account.isSuperadmin) throw ApiError.forbidden('not_superadmin', 'Esta parte es solo para superadmins.');
+  if (!account.isSuperadmin)
+    throw ApiError.forbidden('not_superadmin', 'Esta parte es solo para superadmins.');
   if (!c.get('elevated')) throw ApiError.forbidden('second_step', SECOND_STEP);
   return account;
 }

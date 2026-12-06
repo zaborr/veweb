@@ -19,7 +19,10 @@ describe.skipIf(!TEST_DATABASE_URL)('second step (authenticator app)', () => {
       .insert(accounts)
       .values({ email: 'sara@example.com', passwordHash: await hashPassword(PASSWORD), isSuperadmin: true });
     const browser = t.browser();
-    const res = await browser.call('POST', '/auth/signin', { identifier: 'sara@example.com', password: PASSWORD });
+    const res = await browser.call('POST', '/auth/signin', {
+      identifier: 'sara@example.com',
+      password: PASSWORD,
+    });
     return { browser, res };
   }
 
@@ -39,7 +42,10 @@ describe.skipIf(!TEST_DATABASE_URL)('second step (authenticator app)', () => {
 
     t.advance(60_000);
     const again = t.browser();
-    const signIn = await again.call('POST', '/auth/signin', { identifier: 'sara@example.com', password: PASSWORD });
+    const signIn = await again.call('POST', '/auth/signin', {
+      identifier: 'sara@example.com',
+      password: PASSWORD,
+    });
     expect(signIn.body?.secondStep).toBe('code');
     expect((await again.call('GET', '/auth/me')).body).toMatchObject({ elevated: false, secondStep: 'code' });
 
@@ -82,7 +88,10 @@ describe.skipIf(!TEST_DATABASE_URL)('second step (authenticator app)', () => {
     };
     await syncRootAdmin(deps);
     const browser = t.browser();
-    const signIn = await browser.call('POST', '/auth/signin', { identifier: 'root@example.com', password: PASSWORD });
+    const signIn = await browser.call('POST', '/auth/signin', {
+      identifier: 'root@example.com',
+      password: PASSWORD,
+    });
     expect(signIn.body?.secondStep).toBe('code');
     const res = await browser.call('POST', '/auth/second-step', { code: codeNow(ROOT_SECRET) });
     expect(res.body?.elevated).toBe(true);

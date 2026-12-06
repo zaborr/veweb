@@ -3,13 +3,7 @@ import { eq } from 'drizzle-orm';
 import type { Account, Deps } from '../context';
 import { decryptText, encryptText, hashToken } from '../lib/crypto';
 import { ApiError } from '../lib/errors';
-import {
-  matchTotp,
-  newRecoveryCodes,
-  newTotpSecret,
-  normalizeRecoveryCode,
-  otpauthUrl,
-} from '../lib/totp';
+import { matchTotp, newRecoveryCodes, newTotpSecret, normalizeRecoveryCode, otpauthUrl } from '../lib/totp';
 
 /** Admins (superadmins now, GB admins from phase 3) sign in with a code too. */
 export async function isAdmin(_deps: Deps, account: Account): Promise<boolean> {

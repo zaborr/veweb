@@ -71,7 +71,10 @@ export function authRoutes() {
   app.post('/second-step', async (c) => {
     const deps = c.get('deps');
     const account = requireAccount(c);
-    const body = await readBody(c, z.object({ code: z.string().trim().min(1, 'Escribe el código.').max(20) }));
+    const body = await readBody(
+      c,
+      z.object({ code: z.string().trim().min(1, 'Escribe el código.').max(20) }),
+    );
     await checkSecondStep(deps, account, body.code);
     await elevateSession(c, account);
     return c.json({ account: publicAccount(account), elevated: true });
@@ -86,7 +89,10 @@ export function authRoutes() {
   app.post('/totp/confirm', async (c) => {
     const deps = c.get('deps');
     const account = requireAccount(c);
-    const body = await readBody(c, z.object({ code: z.string().trim().min(1, 'Escribe el código.').max(20) }));
+    const body = await readBody(
+      c,
+      z.object({ code: z.string().trim().min(1, 'Escribe el código.').max(20) }),
+    );
     const recoveryCodes = await confirmTotpSetup(deps, account, body.code);
     await elevateSession(c, account);
     return c.json({ recoveryCodes });

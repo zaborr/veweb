@@ -71,7 +71,13 @@ export function matchTotp(secret: string, code: string, now: Date, lastStep: num
 
 /** The link an authenticator app reads from a QR code. */
 export function otpauthUrl(secret: string, label: string, issuer = 'veweb'): string {
-  const params = new URLSearchParams({ secret, issuer, algorithm: 'SHA1', digits: String(DIGITS), period: '30' });
+  const params = new URLSearchParams({
+    secret,
+    issuer,
+    algorithm: 'SHA1',
+    digits: String(DIGITS),
+    period: '30',
+  });
   return `otpauth://totp/${encodeURIComponent(issuer)}:${encodeURIComponent(label)}?${params}`;
 }
 
