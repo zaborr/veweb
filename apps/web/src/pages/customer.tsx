@@ -1,7 +1,7 @@
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { getRouteApi, Link } from '@tanstack/react-router';
 import { useState } from 'react';
-import { Badge, Card, Notice } from '../components/ui';
+import { Badge, buttonClass, Card, Notice, QuantityStepper } from '../components/ui';
 import {
   customerCatalogQuery,
   customerGbQuery,
@@ -9,6 +9,7 @@ import {
   STATUS_LABEL,
   type PublicGb,
 } from '../features/gbs/api';
+import { cartQuery, ordersApi } from '../features/orders/api';
 import { errorMessage } from '../lib/api';
 import { day, money, tierText } from '../lib/format';
 
@@ -99,7 +100,19 @@ export function CatalogPage() {
   const { slug } = catalogRoute.useParams();
   const gb = useQuery(customerGbQuery(slug));
   const catalog = useQuery(customerCatalogQuery(slug));
+  const cart = useQuery(cartQuery(slug));
+  const queryClient = useQueryClient();
+  const setQuantity = useMutation({
+    mutationFn: (v: { variantId: string; quantity: number }) =>
+      ordersApi.setQuantity(slug, v.variantId, v.quantity),
+    onSuccess: async (res) => {
+      queryClient.setQueryData(cartQuery(slug).queryKey, res.cart);
+      await queryClient.invalidateQueries({ queryKey: ['carts'] });
+    },
+  });
   const [category, setCategory] = useState<string | null>(null);
+  const inCart = (variantId: string) =>
+    cart.data?.items.find((i) => i.variantId === variantId)?.quantity ?? 0;
 
   if (gb.isError) return <Notice tone="danger">{errorMessage(gb.error)}</Notice>;
   if (!gb.data) return <p className="m-0 text-ink-muted">Cargando…</p>;
@@ -170,7 +183,20 @@ export function CatalogPage() {
                         {tierText(t.minQuantity, t.unitPriceCents, currency)}
                       </span>
                     ))}
-                    {v.stock === 0 && <span className="text-[13px] font-semibold text-danger">Agotado</span>}
+                    {v.stock === 0 ? (
+                      <span className="text-[13px] font-semibold text-danger">Agotado</span>
+                    ) : (
+                      gb.data?.status === 'open' && (
+                        <div className="mt-1">
+                          <QuantityStepper
+                            value={inCart(v.id)}
+                            max={v.stock ?? undefined}
+                            label={`unidades de ${p.name} ${v.name}`}
+                            onChange={(quantity) => setQuantity.mutate({ variantId: v.id, quantity })}
+                          />
+                        </div>
+                      )
+                    )}
                   </li>
                 ))}
               </ul>
@@ -178,6 +204,19 @@ export function CatalogPage() {
           </article>
         ))}
       </div>
+      {setQuantity.isError && <Notice tone="danger">{errorMessage(setQuantity.error)}</Notice>}
+      {cart.data && cart.data.units > 0 && (
+        <div className="sticky bottom-16 z-10 md:bottom-4">
+          <Link
+            to="/gb/$slug/carrito"
+            params={{ slug }}
+            className={`${buttonClass('primary', true)} w-full justify-between shadow-lg`}
+          >
+            <span>Ver carrito · {cart.data.units === 1 ? '1 unidad' : `${cart.data.units} unidades`}</span>
+            <span>{money(cart.data.itemsCents, currency)}</span>
+          </Link>
+        </div>
+      )}
     </>
   );
 }

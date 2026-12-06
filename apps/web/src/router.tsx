@@ -6,6 +6,8 @@ import { Card } from './components/ui';
 import { meQuery } from './features/auth/session';
 import { AdminPage } from './pages/admin';
 import { CatalogPage, HomePage } from './pages/customer';
+import { CartsPage, CheckoutPage, OrderPage, OrdersPage, PayPage } from './pages/orders';
+import { StaffOrderPage, StaffOrdersPage, StaffPaymentsPage, StaffSetupPage } from './pages/staffOrders';
 import {
   ProductEditorPage,
   StaffGbPage,
@@ -114,31 +116,28 @@ const appLayout = createRoute({
   ),
 });
 
-/** Screens of later phases show this until they are built. */
-function Soon({ title }: { title: string }) {
-  return (
-    <Card>
-      <h1 className="m-0 text-2xl">{title}</h1>
-      <p className="m-0 text-ink-muted">Esta parte de la web está en construcción.</p>
-    </Card>
-  );
-}
-
 const homeRoute = createRoute({ getParentRoute: () => appLayout, path: '/', component: HomePage });
 const catalogRoute = createRoute({
   getParentRoute: () => appLayout,
   path: '/gb/$slug',
   component: CatalogPage,
 });
-const cartRoute = createRoute({
+const cartRoute = createRoute({ getParentRoute: () => appLayout, path: '/carrito', component: CartsPage });
+const ordersRoute = createRoute({ getParentRoute: () => appLayout, path: '/pedidos', component: OrdersPage });
+const orderRoute = createRoute({
   getParentRoute: () => appLayout,
-  path: '/carrito',
-  component: () => <Soon title="Carrito" />,
+  path: '/pedidos/$id',
+  component: OrderPage,
 });
-const ordersRoute = createRoute({
+const payRoute = createRoute({
   getParentRoute: () => appLayout,
-  path: '/pedidos',
-  component: () => <Soon title="Tus pedidos" />,
+  path: '/pedidos/$id/pagar',
+  component: PayPage,
+});
+const checkoutRoute = createRoute({
+  getParentRoute: () => appLayout,
+  path: '/gb/$slug/carrito',
+  component: CheckoutPage,
 });
 const accountRoute = createRoute({
   getParentRoute: () => appLayout,
@@ -191,6 +190,28 @@ const staffListsRoute = createRoute({
   path: '/staff/gb/$id/listas',
   component: StaffListsPage,
 });
+const staffOrdersRoute = createRoute({
+  getParentRoute: () => staffLayout,
+  path: '/staff/gb/$id/pedidos',
+  validateSearch: (search: Record<string, unknown>): { estado?: string } =>
+    typeof search.estado === 'string' && search.estado ? { estado: search.estado } : {},
+  component: StaffOrdersPage,
+});
+const staffOrderRoute = createRoute({
+  getParentRoute: () => staffLayout,
+  path: '/staff/gb/$id/pedido/$orderId',
+  component: StaffOrderPage,
+});
+const staffPaymentsRoute = createRoute({
+  getParentRoute: () => staffLayout,
+  path: '/staff/gb/$id/pagos',
+  component: StaffPaymentsPage,
+});
+const staffSetupRoute = createRoute({
+  getParentRoute: () => staffLayout,
+  path: '/staff/gb/$id/envio-y-pagos',
+  component: StaffSetupPage,
+});
 const adminRoute = createRoute({
   getParentRoute: () => staffLayout,
   path: '/admin',
@@ -210,13 +231,26 @@ const routeTree = rootRoute.addChildren([
     secondStepRoute,
     totpSetupRoute,
   ]),
-  appLayout.addChildren([homeRoute, catalogRoute, cartRoute, ordersRoute, accountRoute]),
+  appLayout.addChildren([
+    homeRoute,
+    catalogRoute,
+    checkoutRoute,
+    cartRoute,
+    ordersRoute,
+    orderRoute,
+    payRoute,
+    accountRoute,
+  ]),
   staffLayout.addChildren([
     staffHomeRoute,
     staffGbRoute,
     staffProductsRoute,
     productEditorRoute,
     staffListsRoute,
+    staffOrdersRoute,
+    staffOrderRoute,
+    staffPaymentsRoute,
+    staffSetupRoute,
     adminRoute,
   ]),
 ]);

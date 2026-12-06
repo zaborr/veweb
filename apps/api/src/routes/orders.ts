@@ -1,5 +1,5 @@
-import { addresses, paymentMethods, shippingZones } from '@veweb/db';
-import { and, eq } from 'drizzle-orm';
+import { addresses, cartItems, gbs, paymentMethods, shippingZones } from '@veweb/db';
+import { and, count, eq, sum } from 'drizzle-orm';
 import { Hono } from 'hono';
 import { z } from 'zod';
 import { requireElevated } from '../auth/guards';
@@ -50,6 +50,19 @@ export function customerOrderRoutes() {
       .db.delete(addresses)
       .where(and(eq(addresses.id, idParam(c.req.param('id'))), eq(addresses.accountId, account.id)));
     return c.body(null, 204);
+  });
+
+  /** Which GBs have something in the cart, for the cart tab. */
+  app.get('/cart', async (c) => {
+    const account = requireAccount(c);
+    const rows = await c
+      .get('deps')
+      .db.select({ slug: gbs.slug, name: gbs.name, lines: count(), units: sum(cartItems.quantity) })
+      .from(cartItems)
+      .innerJoin(gbs, eq(gbs.id, cartItems.gbId))
+      .where(eq(cartItems.accountId, account.id))
+      .groupBy(gbs.slug, gbs.name);
+    return c.json({ carts: rows.map((r) => ({ ...r, units: Number(r.units ?? 0) })) });
   });
 
   app.get('/gbs/:slug/cart', async (c) => {

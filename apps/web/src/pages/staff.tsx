@@ -19,6 +19,7 @@ import {
   type StaffGb,
 } from '../features/gbs/api';
 import { errorMessage } from '../lib/api';
+import { SummaryTiles } from './staffOrders';
 import { day, money } from '../lib/format';
 
 export function StaffHomePage() {
@@ -97,6 +98,7 @@ export function StaffGbPage() {
         <Badge tone={data.status === 'open' ? 'ok' : 'neutral'}>{STATUS_LABEL[data.status]}</Badge>
       </div>
       <GbTabs id={id} />
+      <SummaryTiles gbId={id} currency={data.currency} />
       <Card>
         <h2 className="m-0 text-lg">Estado</h2>
         {status.isError && <Notice tone="danger">{errorMessage(status.error)}</Notice>}
