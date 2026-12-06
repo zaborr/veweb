@@ -1,12 +1,62 @@
 import { Hono } from 'hono';
+import { secureHeaders } from 'hono/secure-headers';
+import { loadSession } from './auth/session';
+import type { AppEnv, Deps } from './context';
+import { ApiError, errorBody } from './lib/errors';
+import { authRoutes } from './routes/auth';
+
+const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 
 /** Builds the API. Kept apart from the server so tests can call it directly. */
-export function createApp() {
-  const app = new Hono();
+export function createApp(deps: Deps) {
+  const app = new Hono<AppEnv>();
+
+  // JSON only: nothing to render, nothing to frame.
+  app.use(
+    '*',
+    secureHeaders({
+      contentSecurityPolicy: { defaultSrc: ["'none'"], frameAncestors: ["'none'"] },
+      strictTransportSecurity:
+        deps.config.NODE_ENV === 'production' ? 'max-age=31536000; includeSubDomains' : false,
+    }),
+  );
+
+  app.use('*', async (c, next) => {
+    c.set('deps', deps);
+    // CSRF: a write must carry the header our site adds, which a form or an
+    // image on another site cannot send, and come from our own origin.
+    if (!SAFE_METHODS.has(c.req.method)) {
+      const origin = c.req.header('origin');
+      if (c.req.header('x-veweb') !== '1' || (origin && origin !== new URL(deps.config.PUBLIC_URL).origin)) {
+        throw ApiError.forbidden(
+          'csrf',
+          'La petición no viene de la web. Recarga la página y vuelve a probar.',
+        );
+      }
+    }
+    await next();
+  });
+
+  app.use('*', loadSession);
 
   app.get('/health', (c) => c.json({ ok: true }));
+  app.route('/auth', authRoutes());
 
   app.notFound((c) => c.json({ error: { code: 'not_found', message: 'No existe.' } }, 404));
+
+  app.onError((error, c) => {
+    if (error instanceof ApiError) return c.json(errorBody(error), error.status);
+    console.error(error);
+    return c.json(
+      {
+        error: {
+          code: 'server_error',
+          message: 'Algo ha fallado en el servidor. Vuelve a intentarlo en un momento.',
+        },
+      },
+      500,
+    );
+  });
 
   return app;
 }
