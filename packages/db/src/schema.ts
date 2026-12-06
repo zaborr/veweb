@@ -381,3 +381,176 @@ export const priceTiers = pgTable(
     check('price_tiers_values', sql`${t.minQuantity} >= 2 and ${t.unitPriceCents} > 0`),
   ],
 );
+
+/** Where a GB ships and what it costs: a flat price per order, optionally free from an amount. */
+export const shippingZones = pgTable(
+  'shipping_zones',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    gbId: uuid()
+      .notNull()
+      .references(() => gbs.id, { onDelete: 'cascade' }),
+    name: text().notNull(),
+    priceCents: integer().notNull(),
+    /** Free shipping when the products reach this amount; null = never free. */
+    freeFromCents: integer(),
+    active: boolean().notNull().default(true),
+    position: integer().notNull().default(0),
+  },
+  (t) => [
+    index('shipping_zones_gb_idx').on(t.gbId),
+    check('shipping_zones_price', sql`${t.priceCents} >= 0`),
+  ],
+);
+
+/**
+ * How a GB is paid: a wallet on a chain (checked on-chain), or a manual
+ * method with instructions (checked by an admin).
+ */
+export const paymentMethods = pgTable(
+  'payment_methods',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    gbId: uuid()
+      .notNull()
+      .references(() => gbs.id, { onDelete: 'cascade' }),
+    kind: text({ enum: ['crypto', 'manual'] }).notNull(),
+    chain: text({ enum: ['base', 'ethereum', 'solana'] }),
+    token: text({ enum: ['USDC', 'EURC'] }),
+    /** Wallet that receives the payments. */
+    address: text(),
+    /** Manual methods: the name shown ("Transferencia") and how to pay. */
+    name: text(),
+    instructions: text(),
+    active: boolean().notNull().default(true),
+    position: integer().notNull().default(0),
+  },
+  (t) => [
+    index('payment_methods_gb_idx').on(t.gbId),
+    check(
+      'payment_methods_shape',
+      sql`(${t.kind} = 'crypto' and ${t.chain} is not null and ${t.token} is not null and ${t.address} is not null) or (${t.kind} = 'manual' and ${t.name} is not null and ${t.instructions} is not null)`,
+    ),
+  ],
+);
+
+/** A customer's saved shipping addresses, encrypted (name, street, phone…). */
+export const addresses = pgTable(
+  'addresses',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    accountId: uuid()
+      .notNull()
+      .references(() => accounts.id, { onDelete: 'cascade' }),
+    label: text().notNull().default('Casa'),
+    /** JSON of the address, encrypted with DATA_ENCRYPTION_KEY. */
+    data: text().notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index('addresses_account_idx').on(t.accountId)],
+);
+
+/** What a customer is about to order in a GB. */
+export const cartItems = pgTable(
+  'cart_items',
+  {
+    accountId: uuid()
+      .notNull()
+      .references(() => accounts.id, { onDelete: 'cascade' }),
+    gbId: uuid()
+      .notNull()
+      .references(() => gbs.id, { onDelete: 'cascade' }),
+    variantId: uuid()
+      .notNull()
+      .references(() => productVariants.id, { onDelete: 'cascade' }),
+    quantity: integer().notNull(),
+    updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.accountId, t.variantId] }),
+    index('cart_items_gb_idx').on(t.accountId, t.gbId),
+    check('cart_items_quantity', sql`${t.quantity} > 0 and ${t.quantity} <= 1000`),
+  ],
+);
+
+/**
+ * An order. Totals are frozen when it is placed; the address is a copy
+ * (encrypted), so editing a saved address does not change past orders.
+ *
+ * awaiting_payment → payment_review → paid → shipped, or cancelled.
+ */
+export const orders = pgTable(
+  'orders',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    /** Short number shown to people: #1042. */
+    number: bigserial({ mode: 'number' }).notNull(),
+    gbId: uuid()
+      .notNull()
+      .references(() => gbs.id, { onDelete: 'restrict' }),
+    accountId: uuid().references(() => accounts.id, { onDelete: 'set null' }),
+    status: text({ enum: ['awaiting_payment', 'payment_review', 'paid', 'shipped', 'cancelled'] })
+      .notNull()
+      .default('awaiting_payment'),
+    currency: text().notNull(),
+    itemsCents: integer().notNull(),
+    shippingCents: integer().notNull().default(0),
+    totalCents: integer().notNull(),
+    /** Confirmed so far by admins (partial payments add up). */
+    paidCents: integer().notNull().default(0),
+    zoneName: text(),
+    /** Encrypted copy of the shipping address; erased by the retention clean-up. */
+    addressData: text(),
+    tracking: text(),
+    termsVersion: integer(),
+    /** Migrated from the bot. */
+    legacy: boolean().notNull().default(false),
+    cancelReason: text(),
+    createdAt: createdAt(),
+    paidAt: timestamp({ withTimezone: true }),
+    shippedAt: timestamp({ withTimezone: true }),
+    cancelledAt: timestamp({ withTimezone: true }),
+    /** When the address was erased (retention). */
+    anonymizedAt: timestamp({ withTimezone: true }),
+  },
+  (t) => [
+    uniqueIndex('orders_number_key').on(t.number),
+    index('orders_gb_status_idx').on(t.gbId, t.status),
+    index('orders_account_idx').on(t.accountId, t.createdAt),
+    check('orders_amounts', sql`${t.itemsCents} >= 0 and ${t.shippingCents} >= 0 and ${t.paidCents} >= 0`),
+  ],
+);
+
+/** A line of an order, with the names and price it had when ordered. */
+export const orderItems = pgTable(
+  'order_items',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    orderId: uuid()
+      .notNull()
+      .references(() => orders.id, { onDelete: 'cascade' }),
+    variantId: uuid().references(() => productVariants.id, { onDelete: 'set null' }),
+    productName: text().notNull(),
+    variantName: text().notNull(),
+    quantity: integer().notNull(),
+    unitPriceCents: integer().notNull(),
+    lineCents: integer().notNull(),
+  },
+  (t) => [index('order_items_order_idx').on(t.orderId)],
+);
+
+/** Who accepted which version of a GB's conditions. */
+export const termsAcceptances = pgTable(
+  'terms_acceptances',
+  {
+    gbId: uuid()
+      .notNull()
+      .references(() => gbs.id, { onDelete: 'cascade' }),
+    accountId: uuid()
+      .notNull()
+      .references(() => accounts.id, { onDelete: 'cascade' }),
+    termsVersion: integer().notNull(),
+    acceptedAt: createdAt(),
+  },
+  (t) => [primaryKey({ columns: [t.gbId, t.accountId, t.termsVersion] })],
+);
