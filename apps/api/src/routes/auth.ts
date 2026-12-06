@@ -16,7 +16,11 @@ import {
   verifyEmail,
 } from '../services/accounts';
 
-const email = z.email({ error: 'Escribe un correo válido, como nombre@ejemplo.com.' }).max(254);
+// Spaces pasted around an address are not a mistake worth showing.
+const email = z.preprocess(
+  (value) => (typeof value === 'string' ? value.trim() : value),
+  z.email({ error: 'Escribe un correo válido, como nombre@ejemplo.com.' }).max(254),
+);
 const password = z.string({ error: 'Escribe una contraseña.' }).min(1, 'Escribe una contraseña.').max(200);
 const token = z.string().min(10).max(200);
 
