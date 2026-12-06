@@ -20,7 +20,7 @@ deploy/     Docker Compose and server configuration
 
 ## Development
 
-Requires Node.js 22 and Docker.
+Requires Node.js 24 and Docker.
 
 ```sh
 npm install
