@@ -67,7 +67,13 @@ export function GbTabs({ id }: { id: string }) {
       aria-label="Secciones del GB"
       className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:overflow-visible md:px-0"
     >
-      <Link to="/staff/gb/$id" params={{ id }} className={tab} activeProps={active} activeOptions={{ exact: true }}>
+      <Link
+        to="/staff/gb/$id"
+        params={{ id }}
+        className={tab}
+        activeProps={active}
+        activeOptions={{ exact: true }}
+      >
         Resumen y ajustes
       </Link>
       <Link to="/staff/gb/$id/pagos" params={{ id }} className={tab} activeProps={active}>

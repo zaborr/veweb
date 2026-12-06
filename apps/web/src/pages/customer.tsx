@@ -45,9 +45,16 @@ function UnpaidOrders() {
   const first = unpaid[0];
   if (!first) return null;
   return (
-    <Notice tone="warn" title={unpaid.length === 1 ? 'Tienes un pedido sin pagar' : `Tienes ${unpaid.length} pedidos sin pagar`}>
+    <Notice
+      tone="warn"
+      title={unpaid.length === 1 ? 'Tienes un pedido sin pagar' : `Tienes ${unpaid.length} pedidos sin pagar`}
+    >
       <span>Si no se paga a tiempo, se cancela solo.</span>
-      <Link to="/pedidos/$id/pagar" params={{ id: first.id }} className={`${buttonClass('primary')} self-start`}>
+      <Link
+        to="/pedidos/$id/pagar"
+        params={{ id: first.id }}
+        className={`${buttonClass('primary')} self-start`}
+      >
         {unpaid.length === 1 ? 'Pagar ahora' : `Pagar el pedido #${first.number}`}
       </Link>
     </Notice>
