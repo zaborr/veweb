@@ -395,7 +395,7 @@ function toForm(product: Product | undefined): {
         name: v.name,
         price: formatCents(v.priceCents),
         stock: v.stock === null ? '' : String(v.stock),
-        tiers: v.tiers.map((t) => ({ min: String(t.minQuantity), price: formatCents(t.unitPriceCents) })),
+        tiers: v.tiers.map((tier) => ({ min: String(tier.minQuantity), price: formatCents(tier.unitPriceCents) })),
       })) ?? [{ name: '', price: '', stock: '', tiers: [] }],
   };
 }
@@ -454,8 +454,8 @@ function ProductEditor({
           priceCents: parseCents(v.price) ?? 0,
           stock: v.stock === '' ? null : Number(v.stock),
           tiers: v.tiers
-            .filter((t) => t.min !== '' || t.price !== '')
-            .map((t) => ({ minQuantity: Number(t.min), unitPriceCents: parseCents(t.price) ?? 0 })),
+            .filter((tier) => tier.min !== '' || tier.price !== '')
+            .map((item) => ({ minQuantity: Number(item.min), unitPriceCents: parseCents(item.price) ?? 0 })),
         })),
       };
       if (product) await staffApi.updateProduct(gbId, product.id, body);
@@ -581,14 +581,14 @@ function ProductEditor({
             </div>
             <div className="flex flex-col gap-2">
               <span className="text-sm font-semibold">Descuento por cantidad (opcional)</span>
-              {v.tiers.map((t, k) => (
+              {v.tiers.map((tier, k) => (
                 <div key={k} className="flex flex-wrap items-center gap-2 text-base">
                   <span>Desde</span>
                   <input
                     aria-label="Unidades mínimas"
                     inputMode="numeric"
                     className={`${input} !w-20`}
-                    value={t.min}
+                    value={tier.min}
                     onChange={(e) =>
                       editVariant(i, {
                         tiers: v.tiers.map((x, n) =>
@@ -602,7 +602,7 @@ function ProductEditor({
                     aria-label="Precio por unidad"
                     inputMode="decimal"
                     className={`${input} !w-28`}
-                    value={t.price}
+                    value={tier.price}
                     onChange={(e) =>
                       editVariant(i, {
                         tiers: v.tiers.map((x, n) => (n === k ? { ...x, price: e.target.value } : x)),

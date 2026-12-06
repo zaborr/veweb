@@ -205,9 +205,9 @@ export function CatalogPage() {
                   <li key={v.id} className="flex flex-col gap-0.5">
                     <span className="text-sm text-ink-muted">{v.name}</span>
                     <span className="text-lg font-bold">{money(v.priceCents, currency)}</span>
-                    {v.tiers.map((t) => (
-                      <span key={t.minQuantity} className="text-[13px] text-ok">
-                        {tierText(t.minQuantity, t.unitPriceCents, currency)}
+                    {v.tiers.map((tier) => (
+                      <span key={tier.minQuantity} className="text-[13px] text-ok">
+                        {tierText(tier.minQuantity, tier.unitPriceCents, currency)}
                       </span>
                     ))}
                     {v.stock === 0 ? (

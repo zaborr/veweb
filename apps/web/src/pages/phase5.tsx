@@ -28,7 +28,7 @@ function TierProgress({
   potCents: number;
   currency: string;
 }) {
-  const total = tiers.reduce((s, t) => s + t.costCents, 0);
+  const total = tiers.reduce((sum, tier) => sum + tier.costCents, 0);
   const pct = total === 0 ? 0 : Math.min(100, Math.round((potCents / total) * 100));
   return (
     <div className="flex flex-col gap-2">
@@ -49,11 +49,11 @@ function TierProgress({
         <div className="h-2.5 rounded-full bg-action" style={{ width: `${pct}%` }} />
       </div>
       <ul className="m-0 flex list-none flex-col gap-1 p-0">
-        {tiers.map((t, i) => (
-          <li key={t.name} className="flex items-center gap-2 text-[15px]">
+        {tiers.map((tier, i) => (
+          <li key={tier.name} className="flex items-center gap-2 text-[15px]">
             <span aria-hidden="true">{i < covered ? '✓' : '○'}</span>
             <span className={i < covered ? 'font-semibold text-ok-ink' : 'text-ink-soft'}>
-              {t.name} · {money(t.costCents, currency)}
+              {tier.name} · {money(tier.costCents, currency)}
             </span>
             <span className="sr-only">{i < covered ? '(cubierto)' : '(falta)'}</span>
           </li>
@@ -127,47 +127,47 @@ export function TestingsPage() {
           <p className="m-0">Este GB no tiene testings.</p>
         </Card>
       )}
-      {testings.data?.map((t) => (
-        <Card key={t.id}>
+      {testings.data?.map((testing) => (
+        <Card key={testing.id}>
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="m-0 text-lg">{t.title}</h2>
-            <Badge tone={t.status === 'reported' ? 'ok' : t.status === 'open' ? 'info' : 'neutral'}>
-              {t.status === 'open' ? 'Abierto' : t.status === 'closed' ? 'Cerrado' : 'Informe listo'}
+            <h2 className="m-0 text-lg">{testing.title}</h2>
+            <Badge tone={testing.status === 'reported' ? 'ok' : testing.status === 'open' ? 'info' : 'neutral'}>
+              {testing.status === 'open' ? 'Abierto' : testing.status === 'closed' ? 'Cerrado' : 'Informe listo'}
             </Badge>
           </div>
-          <span className="text-sm text-ink-muted">Laboratorio: {t.labName}</span>
-          {t.description && <p className="m-0 whitespace-pre-line text-[15px]">{t.description}</p>}
-          <TierProgress tiers={t.tiers} covered={t.covered} potCents={t.potCents} currency={currency} />
-          {t.missingCents > 0 && (
+          <span className="text-sm text-ink-muted">Laboratorio: {testing.labName}</span>
+          {testing.description && <p className="m-0 whitespace-pre-line text-[15px]">{testing.description}</p>}
+          <TierProgress tiers={testing.tiers} covered={testing.covered} potCents={testing.potCents} currency={currency} />
+          {testing.missingCents > 0 && (
             <span className="text-sm text-ink-muted">
-              Faltan {money(t.missingCents, currency)} para el siguiente análisis.
+              Faltan {money(testing.missingCents, currency)} para el siguiente análisis.
             </span>
           )}
-          {t.mine?.drawn && (
+          {testing.mine?.drawn && (
             <Notice tone="warn" title="Te ha tocado donar una unidad">
               El organizador te escribirá para explicarte cómo enviarla.
             </Notice>
           )}
-          {t.mine && !t.mine.paid && (
+          {testing.mine && !testing.mine.paid && (
             <Notice tone="warn" title="Te falta pagar tu parte">
               <Link
                 to="/pedidos/$id/pagar"
-                params={{ id: t.mine.orderId }}
+                params={{ id: testing.mine.orderId }}
                 className="font-semibold text-warn-ink underline"
               >
                 Pagar ahora
               </Link>
             </Notice>
           )}
-          {t.mine?.paid && <Notice tone="ok">Estás dentro. Te avisaremos cuando llegue el informe.</Notice>}
-          {!t.mine && t.status === 'open' && <JoinForm slug={slug} testing={t} currency={currency} />}
-          {t.draw && (
+          {testing.mine?.paid && <Notice tone="ok">Estás dentro. Te avisaremos cuando llegue el informe.</Notice>}
+          {!testing.mine && testing.status === 'open' && <JoinForm slug={slug} testing={testing} currency={currency} />}
+          {testing.draw && (
             <span className="text-sm text-ink-muted">
-              Sorteo hecho con el bloque <code className="break-all">{t.draw.blockHash}</code> entre{' '}
-              {t.draw.candidates} voluntarios.
+              Sorteo hecho con el bloque <code className="break-all">{testing.draw.blockHash}</code> entre{' '}
+              {testing.draw.candidates} voluntarios.
             </span>
           )}
-          {t.reports.map((r) => (
+          {testing.reports.map((r) => (
             <a key={r.id} href={`/api/reports/${r.fileId}`} className={buttonClass('primary')}>
               Descargar el informe ({day(r.createdAt)})
             </a>
@@ -245,8 +245,8 @@ function NewTestingForm({ gbId, onDone }: { gbId: string; onDone: () => void }) 
         feeCents: parseCents(form.fee) ?? 0,
         feeMode: form.feeMode,
         tiers: tiers
-          .filter((t) => t.name || t.cost)
-          .map((t) => ({ name: t.name, costCents: parseCents(t.cost) ?? 0 })),
+          .filter((tier) => tier.name || tier.cost)
+          .map((item) => ({ name: item.name, costCents: parseCents(item.cost) ?? 0 })),
       }),
     onSuccess: onDone,
   });
@@ -305,17 +305,17 @@ function NewTestingForm({ gbId, onDone }: { gbId: string; onDone: () => void }) 
         </label>
       </div>
       <span className="text-[15px] font-semibold">Análisis, en orden, con su precio</span>
-      {tiers.map((t, i) => (
+      {tiers.map((tier, i) => (
         <div key={i} className="grid grid-cols-[2fr_1fr_auto] items-end gap-2">
           <Field
             label="Análisis"
-            value={t.name}
+            value={tier.name}
             onChange={(e) => setTiers(tiers.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))}
           />
           <Field
             label="Precio"
             inputMode="decimal"
-            value={t.cost}
+            value={tier.cost}
             onChange={(e) => setTiers(tiers.map((x, j) => (j === i ? { ...x, cost: e.target.value } : x)))}
           />
           <Button
@@ -343,40 +343,40 @@ function NewTestingForm({ gbId, onDone }: { gbId: string; onDone: () => void }) 
   );
 }
 
-function StaffTestingCard({ gbId, t, currency }: { gbId: string; t: StaffTesting; currency: string }) {
+function StaffTestingCard({ gbId, testing, currency }: { gbId: string; testing: StaffTesting; currency: string }) {
   const queryClient = useQueryClient();
   const refresh = () => queryClient.invalidateQueries({ queryKey: ['staff', 'gb', gbId, 'testings'] });
   const [block, setBlock] = useState('');
   const status = useMutation({
-    mutationFn: (s: 'open' | 'closed') => testingsApi.setStatus(gbId, t.id, s),
+    mutationFn: (s: 'open' | 'closed') => testingsApi.setStatus(gbId, testing.id, s),
     onSuccess: refresh,
   });
-  const draw = useMutation({ mutationFn: () => testingsApi.draw(gbId, t.id, block), onSuccess: refresh });
+  const draw = useMutation({ mutationFn: () => testingsApi.draw(gbId, testing.id, block), onSuccess: refresh });
   const upload = useMutation({
-    mutationFn: (file: File) => testingsApi.uploadReport(gbId, t.id, file),
+    mutationFn: (file: File) => testingsApi.uploadReport(gbId, testing.id, file),
     onSuccess: refresh,
   });
-  const paid = t.entries.filter((e) => e.paid);
-  const winner = t.entries.find((e) => e.winner);
+  const paid = testing.entries.filter((e) => e.paid);
+  const winner = testing.entries.find((e) => e.winner);
   return (
     <Card>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="m-0 text-lg">{t.title}</h2>
+        <h2 className="m-0 text-lg">{testing.title}</h2>
         <Badge>
-          {t.status === 'open' ? 'Abierto' : t.status === 'closed' ? 'Cerrado' : 'Informe enviado'}
+          {testing.status === 'open' ? 'Abierto' : testing.status === 'closed' ? 'Cerrado' : 'Informe enviado'}
         </Badge>
       </div>
       <span className="text-sm text-ink-muted">
-        {t.labName} · cuota {money(t.feeCents, currency)} ·{' '}
-        {t.feeMode === 'mandatory' ? 'obligatoria con el producto' : 'voluntaria'}
+        {testing.labName} · cuota {money(testing.feeCents, currency)} ·{' '}
+        {testing.feeMode === 'mandatory' ? 'obligatoria con el producto' : 'voluntaria'}
       </span>
-      <TierProgress tiers={t.tiers} covered={t.covered} potCents={t.potCents} currency={currency} />
+      <TierProgress tiers={testing.tiers} covered={testing.covered} potCents={testing.potCents} currency={currency} />
       <details>
         <summary className="min-h-11 cursor-pointer font-semibold">
-          Participantes: {paid.length} pagados de {t.entries.length}
+          Participantes: {paid.length} pagados de {testing.entries.length}
         </summary>
         <ul className="m-0 flex list-none flex-col gap-1 p-0 text-[15px]">
-          {t.entries.map((e) => (
+          {testing.entries.map((e) => (
             <li key={e.id}>
               #{e.orderNumber} · {e.email ?? '—'} · {money(e.amountCents, currency)} ·{' '}
               {e.paid ? 'pagado' : 'sin pagar'}
@@ -387,18 +387,18 @@ function StaffTestingCard({ gbId, t, currency }: { gbId: string; t: StaffTesting
         </ul>
       </details>
       <div className="flex flex-wrap gap-2">
-        {t.status === 'open' && (
+        {testing.status === 'open' && (
           <Button tone="secondary" onClick={() => status.mutate('closed')}>
             Cerrar el testing
           </Button>
         )}
-        {t.status === 'closed' && (
+        {testing.status === 'closed' && (
           <Button tone="secondary" onClick={() => status.mutate('open')}>
             Reabrir
           </Button>
         )}
       </div>
-      {!t.draw ? (
+      {!testing.draw ? (
         <div className="flex flex-col gap-2">
           <Field
             label="Sorteo del donante: hash de un bloque de Bitcoin"
@@ -414,7 +414,7 @@ function StaffTestingCard({ gbId, t, currency }: { gbId: string; t: StaffTesting
       ) : (
         <Notice tone="ok" title="Sorteo hecho">
           Le toca donar a {winner?.email ?? 'un participante'} (pedido #{winner?.orderNumber}). Bloque{' '}
-          <code className="break-all">{t.draw.blockHash}</code>, {t.draw.candidates.length} voluntarios.
+          <code className="break-all">{testing.draw.blockHash}</code>, {testing.draw.candidates.length} voluntarios.
         </Notice>
       )}
       <label className={`${buttonClass('secondary')} cursor-pointer self-start`}>
@@ -427,7 +427,7 @@ function StaffTestingCard({ gbId, t, currency }: { gbId: string; t: StaffTesting
         />
       </label>
       {upload.isError && <Notice tone="danger">{errorMessage(upload.error)}</Notice>}
-      {t.reports.map((r) => (
+      {testing.reports.map((r) => (
         <a
           key={r.id}
           href={`/api/staff/gbs/${gbId}/reports/${r.fileId}`}
@@ -465,8 +465,8 @@ export function StaffTestingsPage() {
         </Button>
       )}
       <div className="grid gap-4 lg:grid-cols-2">
-        {testings.data?.map((t) => (
-          <StaffTestingCard key={t.id} gbId={id} t={t} currency={currency} />
+        {testings.data?.map((testing) => (
+          <StaffTestingCard key={testing.id} gbId={id} testing={testing} currency={currency} />
         ))}
       </div>
     </>
