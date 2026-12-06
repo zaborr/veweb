@@ -26,7 +26,9 @@ const isTemplate = (name: string): name is TemplateName => (TEMPLATE_NAMES as st
  * news, news before bulk messages), never more than the daily limit. A failed
  * send is retried later with growing waits, up to five times.
  */
-export async function sendDueEmails(deps: OutboxDeps): Promise<{ sent: number; failed: number; room: number }> {
+export async function sendDueEmails(
+  deps: OutboxDeps,
+): Promise<{ sent: number; failed: number; room: number }> {
   const now = deps.now();
   const [today] = await deps.db
     .select({ n: count() })

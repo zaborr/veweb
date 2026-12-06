@@ -43,7 +43,9 @@ describe.skipIf(!url)('email outbox', () => {
   });
 
   async function queue(template: string, priority: number, params: Record<string, string> = {}) {
-    await db.insert(emailOutbox).values({ toEmail: 'ana@example.com', template, priority, params, sendAfter: clock });
+    await db
+      .insert(emailOutbox)
+      .values({ toEmail: 'ana@example.com', template, priority, params, sendAfter: clock });
   }
 
   it('sends urgent emails first and forgets the one-time link once sent', async () => {
@@ -91,8 +93,18 @@ describe.skipIf(!url)('email outbox', () => {
   it('cleans up ended sessions and old emails', async () => {
     const [account] = await db.insert(accounts).values({ email: 'ana@example.com' }).returning();
     await db.insert(sessions).values([
-      { tokenHash: 'old', accountId: account?.id ?? '', sessionVersion: 1, expiresAt: new Date('2026-11-30') },
-      { tokenHash: 'live', accountId: account?.id ?? '', sessionVersion: 1, expiresAt: new Date('2026-12-30') },
+      {
+        tokenHash: 'old',
+        accountId: account?.id ?? '',
+        sessionVersion: 1,
+        expiresAt: new Date('2026-11-30'),
+      },
+      {
+        tokenHash: 'live',
+        accountId: account?.id ?? '',
+        sessionVersion: 1,
+        expiresAt: new Date('2026-12-30'),
+      },
     ]);
     await db
       .insert(emailOutbox)

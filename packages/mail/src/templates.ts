@@ -35,7 +35,10 @@ const TEXTS: Record<TemplateName, (site: string) => Text> = {
   }),
   reset_password: (site) => ({
     subject: 'Cambia tu contraseña',
-    lines: [`Alguien ha pedido cambiar la contraseña de tu cuenta en ${site}.`, 'Pulsa el botón para elegir una nueva.'],
+    lines: [
+      `Alguien ha pedido cambiar la contraseña de tu cuenta en ${site}.`,
+      'Pulsa el botón para elegir una nueva.',
+    ],
     button: 'Elegir una contraseña nueva',
     usesLink: true,
     footer: `El enlace sirve una vez y caduca en 1 hora. ${NOT_YOU}`,
@@ -81,11 +84,15 @@ export function renderEmail(
   const text = TEXTS[template](site.name);
   const href = text.usesLink ? params.link : site.url;
   if (!href || !/^https?:\/\//.test(href)) throw new Error(`Email ${template} needs an http(s) link`);
-  if (text.usesLink && !href.startsWith(site.url)) throw new Error(`Email ${template} links outside the site`);
+  if (text.usesLink && !href.startsWith(site.url))
+    throw new Error(`Email ${template} links outside the site`);
 
   const plain = [...text.lines, '', `${text.button}: ${href}`, '', text.footer].join('\n');
   const paragraphs = text.lines
-    .map((line) => `<p style="margin:0 0 12px;font-size:16px;line-height:1.5;color:#111827">${escapeHtml(line)}</p>`)
+    .map(
+      (line) =>
+        `<p style="margin:0 0 12px;font-size:16px;line-height:1.5;color:#111827">${escapeHtml(line)}</p>`,
+    )
     .join('');
   const html = `<!doctype html><html lang="es"><body style="margin:0;padding:24px;background:#f4f6f8;font-family:system-ui,-apple-system,'Segoe UI',sans-serif">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center">

@@ -24,7 +24,11 @@ describe('renderEmail', () => {
 
   it('carries no data in any template', () => {
     for (const name of TEMPLATE_NAMES) {
-      const email = renderEmail(name, { link: 'https://veweb.example/x?codigo=1', secret: 'ZZTOPSECRETZZ' }, site);
+      const email = renderEmail(
+        name,
+        { link: 'https://veweb.example/x?codigo=1', secret: 'ZZTOPSECRETZZ' },
+        site,
+      );
       expect(email.text + email.html + email.subject).not.toContain('ZZTOPSECRETZZ');
     }
   });
@@ -42,19 +46,32 @@ describe('renderEmail', () => {
 
 describe('transports', () => {
   it('reads a From header', () => {
-    expect(parseFrom('veweb <no-reply@veweb.example>')).toEqual({ name: 'veweb', email: 'no-reply@veweb.example' });
+    expect(parseFrom('veweb <no-reply@veweb.example>')).toEqual({
+      name: 'veweb',
+      email: 'no-reply@veweb.example',
+    });
     expect(parseFrom('no-reply@veweb.example')).toEqual({ email: 'no-reply@veweb.example' });
   });
 
   it('posts to Brevo and fails on an error answer', async () => {
     const fetchMock = vi.fn(async () => new Response('{}', { status: 201 }));
-    const transport = brevoTransport('key', 'veweb <no-reply@veweb.example>', fetchMock as unknown as typeof fetch);
+    const transport = brevoTransport(
+      'key',
+      'veweb <no-reply@veweb.example>',
+      fetchMock as unknown as typeof fetch,
+    );
     await transport.send('ana@example.com', { subject: 's', text: 't', html: 'h' });
     const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
     expect(url).toBe('https://api.brevo.com/v3/smtp/email');
     expect(JSON.parse(String(init.body))).toMatchObject({ to: [{ email: 'ana@example.com' }], subject: 's' });
 
-    const failing = brevoTransport('key', 'x@y.z', (async () => new Response('nope', { status: 401 })) as typeof fetch);
-    await expect(failing.send('ana@example.com', { subject: 's', text: 't', html: 'h' })).rejects.toThrow(/401/);
+    const failing = brevoTransport(
+      'key',
+      'x@y.z',
+      (async () => new Response('nope', { status: 401 })) as typeof fetch,
+    );
+    await expect(failing.send('ana@example.com', { subject: 's', text: 't', html: 'h' })).rejects.toThrow(
+      /401/,
+    );
   });
 });

@@ -20,6 +20,9 @@ export async function cleanUp(db: Database, now: Date): Promise<void> {
   await db
     .delete(emailOutbox)
     .where(
-      and(inArray(emailOutbox.status, ['sent', 'failed']), lt(emailOutbox.createdAt, new Date(now.getTime() - 30 * DAY))),
+      and(
+        inArray(emailOutbox.status, ['sent', 'failed']),
+        lt(emailOutbox.createdAt, new Date(now.getTime() - 30 * DAY)),
+      ),
     );
 }
