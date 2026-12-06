@@ -8,6 +8,7 @@
     "dev": "tsx watch --env-file-if-exists=../../.env src/index.ts",
     "start": "tsx --env-file-if-exists=../../.env src/index.ts",
     "hash-password": "tsx src/cli/hashPassword.ts",
+    "root-admin": "tsx src/cli/rootAdmin.ts",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run"
   },

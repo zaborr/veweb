@@ -1,0 +1,48 @@
+# The site and its API on one address.
+#
+# SITE_ADDRESS
+#   ":80" (default): plain HTTP inside Docker, behind another Caddy that holds
+#   the domain and its certificate (the bot's, through the "edge" network).
+#   A domain, e.g. "shop.example.org": this Caddy answers on 80/443 itself and
+#   gets the certificate (compose.standalone.yml publishes the ports).
+{
+	admin off
+	servers {
+		# The Caddy in front (a private address) passes on the visitor's address;
+		# the API limits sign-in attempts per visitor with it. Anyone else is
+		# never trusted, so nobody can pretend to be someone else.
+		trusted_proxies static private_ranges
+	}
+}
+
+{$SITE_ADDRESS::80} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "same-origin"
+		X-Robots-Tag "noindex, nofollow"
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+		Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+		-Server
+	}
+
+	# The API, without the /api prefix (as in development).
+	handle_path /api/* {
+		reverse_proxy api:3000
+	}
+
+	handle {
+		root * /srv
+		# File names carry a hash: they never change, so they can be kept forever.
+		@assets path /assets/*
+		header @assets Cache-Control "public, max-age=31536000, immutable"
+		@page not path /assets/*
+		header @page Cache-Control "no-cache"
+		# Every page of the app is index.html; the app shows the right screen.
+		try_files {path} /index.html
+		file_server
+	}
+}
