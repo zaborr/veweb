@@ -614,3 +614,79 @@ export const usedTxHashes = pgTable(
   },
   (t) => [primaryKey({ columns: [t.chain, t.hash] })],
 );
+
+/**
+ * A lab testing of a product: participants pay a fee (and may give more) into
+ * a pot; each tier of tests is done once the pot covers it. Volunteers can
+ * donate a unit; the donor is drawn with a Bitcoin block hash anyone can check.
+ */
+export const testings = pgTable(
+  'testings',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    gbId: uuid()
+      .notNull()
+      .references(() => gbs.id, { onDelete: 'cascade' }),
+    productId: uuid().references(() => products.id, { onDelete: 'set null' }),
+    title: text().notNull(),
+    labName: text().notNull(),
+    description: text().notNull().default(''),
+    /** What each participant pays (cents of the GB's currency). */
+    feeCents: integer().notNull(),
+    /** mandatory: buying the product adds the fee to the order; optional: whoever wants joins. */
+    feeMode: text({ enum: ['mandatory', 'optional'] })
+      .notNull()
+      .default('optional'),
+    /** Tests in order; tier i is covered when the pot reaches the sum of costs up to i. */
+    tiers: jsonb().$type<{ name: string; costCents: number }[]>().notNull(),
+    status: text({ enum: ['open', 'closed', 'reported'] })
+      .notNull()
+      .default('open'),
+    /** The donor draw: block hash, ordered candidates and who won. */
+    draw: jsonb().$type<{ blockHash: string; candidates: string[]; winner: string; at: string }>(),
+    createdAt: createdAt(),
+  },
+  (t) => [index('testings_gb_idx').on(t.gbId), check('testings_fee', sql`${t.feeCents} >= 0`)],
+);
+
+/** Someone's part in a testing, paid through an order. One per account. */
+export const testingEntries = pgTable(
+  'testing_entries',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    testingId: uuid()
+      .notNull()
+      .references(() => testings.id, { onDelete: 'cascade' }),
+    accountId: uuid().references(() => accounts.id, { onDelete: 'set null' }),
+    orderId: uuid()
+      .notNull()
+      .references(() => orders.id, { onDelete: 'cascade' }),
+    /** Fee plus what they chose to add. */
+    amountCents: integer().notNull(),
+    extraCents: integer().notNull().default(0),
+    /** Offers to give a unit for the lab. */
+    volunteer: boolean().notNull().default(false),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    unique('testing_entries_account').on(t.testingId, t.accountId),
+    index('testing_entries_order_idx').on(t.orderId),
+  ],
+);
+
+/** Lab reports (PDF or image) of a testing; the newest is shown first. */
+export const testingReports = pgTable(
+  'testing_reports',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    testingId: uuid()
+      .notNull()
+      .references(() => testings.id, { onDelete: 'cascade' }),
+    fileId: uuid()
+      .notNull()
+      .references(() => files.id, { onDelete: 'cascade' }),
+    note: text(),
+    createdAt: createdAt(),
+  },
+  (t) => [index('testing_reports_testing_idx').on(t.testingId)],
+);

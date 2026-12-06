@@ -1,0 +1,322 @@
+import {
+  accounts,
+  emailOutbox,
+  orderItems,
+  orders,
+  testingEntries,
+  testingReports,
+  testings,
+} from '@veweb/db';
+import { coveredTiers, drawWinner, missingForNextTier, BLOCK_HASH } from '@veweb/domain';
+import { and, asc, desc, eq, inArray, sql } from 'drizzle-orm';
+import { z } from 'zod';
+import type { Account, Deps } from '../context';
+import { ApiError } from '../lib/errors';
+import type { Gb } from './gbs';
+
+type Testing = typeof testings.$inferSelect;
+const PAID = ['paid', 'shipped'] as const;
+
+const cents = z.number().int().min(0).max(100_000_000);
+
+export const testingBody = z.object({
+  title: z.string().trim().min(3, 'Escribe un título, como «Testing de Producto A».').max(120),
+  labName: z.string().trim().min(2, 'Escribe el laboratorio.').max(80),
+  description: z.string().trim().max(3000).default(''),
+  productId: z.uuid().nullable().default(null),
+  feeCents: cents,
+  feeMode: z.enum(['mandatory', 'optional']).default('optional'),
+  tiers: z
+    .array(
+      z.object({
+        name: z.string().trim().min(1, 'Escribe el nombre del análisis.').max(80),
+        costCents: cents.positive(),
+      }),
+    )
+    .min(1, 'Añade al menos un análisis con su precio.')
+    .max(20),
+});
+
+/** The money in the pot: what paid orders bring to the testing. */
+export async function potOf(deps: Deps, testingIds: string[]): Promise<Map<string, number>> {
+  const pot = new Map<string, number>();
+  if (testingIds.length === 0) return pot;
+  const rows = await deps.db
+    .select({ testingId: testingEntries.testingId, total: sql<string>`sum(${testingEntries.amountCents})` })
+    .from(testingEntries)
+    .innerJoin(orders, eq(orders.id, testingEntries.orderId))
+    .where(and(inArray(testingEntries.testingId, testingIds), inArray(orders.status, [...PAID])))
+    .groupBy(testingEntries.testingId);
+  for (const r of rows) pot.set(r.testingId, Number(r.total));
+  return pot;
+}
+
+/** A testing as customers see it: progress, their part, reports they can open. */
+export async function testingsForCustomer(deps: Deps, account: Account, gb: Gb) {
+  const list = await deps.db
+    .select()
+    .from(testings)
+    .where(eq(testings.gbId, gb.id))
+    .orderBy(desc(testings.createdAt));
+  const ids = list.map((t) => t.id);
+  const [pot, mine, reports] = await Promise.all([
+    potOf(deps, ids),
+    ids.length === 0
+      ? []
+      : deps.db
+          .select({ entry: testingEntries, orderStatus: orders.status })
+          .from(testingEntries)
+          .innerJoin(orders, eq(orders.id, testingEntries.orderId))
+          .where(and(inArray(testingEntries.testingId, ids), eq(testingEntries.accountId, account.id))),
+    ids.length === 0
+      ? []
+      : deps.db
+          .select()
+          .from(testingReports)
+          .where(inArray(testingReports.testingId, ids))
+          .orderBy(desc(testingReports.createdAt)),
+  ]);
+  return list.map((t) => {
+    const p = pot.get(t.id) ?? 0;
+    const entry = mine.find((m) => m.entry.testingId === t.id);
+    const paid = entry ? (PAID as readonly string[]).includes(entry.orderStatus) : false;
+    return {
+      id: t.id,
+      title: t.title,
+      labName: t.labName,
+      description: t.description,
+      feeCents: t.feeCents,
+      feeMode: t.feeMode,
+      status: t.status,
+      tiers: t.tiers,
+      potCents: p,
+      covered: coveredTiers(p, t.tiers),
+      missingCents: missingForNextTier(p, t.tiers),
+      mine: entry
+        ? {
+            orderId: entry.entry.orderId,
+            paid,
+            volunteer: entry.entry.volunteer,
+            drawn: t.draw?.winner === entry.entry.id,
+          }
+        : null,
+      draw: t.draw ? { blockHash: t.draw.blockHash, candidates: t.draw.candidates.length } : null,
+      // Reports only for those who took part and paid.
+      reports: paid
+        ? reports
+            .filter((r) => r.testingId === t.id)
+            .map((r) => ({ id: r.id, fileId: r.fileId, createdAt: r.createdAt }))
+        : [],
+    };
+  });
+}
+
+/**
+ * Joins a testing: an order of only the fee plus what the person adds, paid
+ * like any other order.
+ */
+export async function joinTesting(
+  deps: Deps,
+  account: Account,
+  gb: Gb,
+  testingId: string,
+  input: { extraCents: number; volunteer: boolean },
+) {
+  if (!account.emailVerifiedAt) {
+    throw ApiError.forbidden(
+      'verify_email',
+      'Confirma tu correo antes de apuntarte. Mira el enlace que te enviamos.',
+    );
+  }
+  const [testing] = await deps.db
+    .select()
+    .from(testings)
+    .where(and(eq(testings.id, testingId), eq(testings.gbId, gb.id)));
+  if (!testing) throw ApiError.notFound('Este testing no existe.');
+  if (testing.status !== 'open')
+    throw ApiError.conflict('testing_closed', 'Este testing ya no admite participantes.');
+  const amount = testing.feeCents + input.extraCents;
+  if (amount <= 0) throw ApiError.badRequest('amount', 'Indica cuánto quieres aportar.');
+
+  return deps.db.transaction(async (tx) => {
+    const [order] = await tx
+      .insert(orders)
+      .values({
+        gbId: gb.id,
+        accountId: account.id,
+        currency: gb.currency,
+        itemsCents: amount,
+        totalCents: amount,
+        createdAt: deps.now(),
+      })
+      .returning();
+    if (!order) throw new Error('Order not created');
+    await tx.insert(orderItems).values({
+      orderId: order.id,
+      productName: 'Testing de laboratorio',
+      variantName: testing.title,
+      quantity: 1,
+      unitPriceCents: amount,
+      lineCents: amount,
+    });
+    const inserted = await tx
+      .insert(testingEntries)
+      .values({
+        testingId: testing.id,
+        accountId: account.id,
+        orderId: order.id,
+        amountCents: amount,
+        extraCents: input.extraCents,
+        volunteer: input.volunteer,
+      })
+      .onConflictDoNothing()
+      .returning({ id: testingEntries.id });
+    if (inserted.length === 0) throw ApiError.conflict('already_in', 'Ya estás apuntado a este testing.');
+    return order;
+  });
+}
+
+/**
+ * Mandatory testings of the products in a cart that the account is not in
+ * yet: their fee goes into the order being placed.
+ */
+export async function mandatoryTestingsFor(deps: Deps, account: Account, gbId: string, productIds: string[]) {
+  if (productIds.length === 0) return [];
+  const list = await deps.db
+    .select()
+    .from(testings)
+    .where(
+      and(
+        eq(testings.gbId, gbId),
+        eq(testings.status, 'open'),
+        eq(testings.feeMode, 'mandatory'),
+        inArray(testings.productId, productIds),
+      ),
+    );
+  if (list.length === 0) return [];
+  const mine = await deps.db
+    .select({ testingId: testingEntries.testingId })
+    .from(testingEntries)
+    .where(
+      and(
+        inArray(
+          testingEntries.testingId,
+          list.map((t) => t.id),
+        ),
+        eq(testingEntries.accountId, account.id),
+      ),
+    );
+  return list.filter((t) => !mine.some((m) => m.testingId === t.id));
+}
+
+/** Everything about a testing for its GB's admins. */
+export async function testingForStaff(deps: Deps, testing: Testing) {
+  const [pot, entries, reports] = await Promise.all([
+    potOf(deps, [testing.id]),
+    deps.db
+      .select({
+        entry: testingEntries,
+        email: accounts.email,
+        orderStatus: orders.status,
+        number: orders.number,
+      })
+      .from(testingEntries)
+      .innerJoin(orders, eq(orders.id, testingEntries.orderId))
+      .leftJoin(accounts, eq(accounts.id, testingEntries.accountId))
+      .where(eq(testingEntries.testingId, testing.id))
+      .orderBy(asc(testingEntries.createdAt)),
+    deps.db
+      .select()
+      .from(testingReports)
+      .where(eq(testingReports.testingId, testing.id))
+      .orderBy(desc(testingReports.createdAt)),
+  ]);
+  const p = pot.get(testing.id) ?? 0;
+  return {
+    ...testing,
+    potCents: p,
+    covered: coveredTiers(p, testing.tiers),
+    missingCents: missingForNextTier(p, testing.tiers),
+    entries: entries.map((e) => ({
+      id: e.entry.id,
+      email: e.email,
+      orderNumber: e.number,
+      paid: (PAID as readonly string[]).includes(e.orderStatus),
+      amountCents: e.entry.amountCents,
+      volunteer: e.entry.volunteer,
+      winner: testing.draw?.winner === e.entry.id,
+    })),
+    reports: reports.map((r) => ({ id: r.id, fileId: r.fileId, note: r.note, createdAt: r.createdAt })),
+  };
+}
+
+/**
+ * Draws the donor among volunteers whose part is paid, in the order they
+ * joined, with a Bitcoin block hash chosen after the list is closed.
+ */
+export async function drawDonor(deps: Deps, testing: Testing, blockHash: string) {
+  const hash = blockHash.trim().toLowerCase();
+  if (!BLOCK_HASH.test(hash)) {
+    throw ApiError.badRequest('bad_block', 'Pega el hash del bloque: 64 letras y números.', {
+      blockHash: 'Hash no válido.',
+    });
+  }
+  if (testing.draw) throw ApiError.conflict('drawn', 'Este sorteo ya se hizo.');
+  const volunteers = await deps.db
+    .select({ id: testingEntries.id })
+    .from(testingEntries)
+    .innerJoin(orders, eq(orders.id, testingEntries.orderId))
+    .where(
+      and(
+        eq(testingEntries.testingId, testing.id),
+        eq(testingEntries.volunteer, true),
+        inArray(orders.status, [...PAID]),
+      ),
+    )
+    .orderBy(asc(testingEntries.createdAt), asc(testingEntries.id));
+  const candidates = volunteers.map((v) => v.id);
+  if (candidates.length === 0)
+    throw ApiError.conflict('no_volunteers', 'No hay voluntarios con su parte pagada.');
+  const draw = {
+    blockHash: hash,
+    candidates,
+    winner: drawWinner(hash, candidates),
+    at: deps.now().toISOString(),
+  };
+  await deps.db.update(testings).set({ draw }).where(eq(testings.id, testing.id));
+  return draw;
+}
+
+/** Whether an account may open a report: paid participant of its testing. */
+export async function canReadReport(deps: Deps, account: Account, fileId: string): Promise<boolean> {
+  const [row] = await deps.db
+    .select({ id: testingReports.id })
+    .from(testingReports)
+    .innerJoin(testingEntries, eq(testingEntries.testingId, testingReports.testingId))
+    .innerJoin(orders, eq(orders.id, testingEntries.orderId))
+    .where(
+      and(
+        eq(testingReports.fileId, fileId),
+        eq(testingEntries.accountId, account.id),
+        inArray(orders.status, [...PAID]),
+      ),
+    )
+    .limit(1);
+  return Boolean(row);
+}
+
+/** Tells paid participants there is news (a report): the email says nothing more. */
+export async function notifyParticipants(deps: Deps, testingId: string): Promise<void> {
+  const rows = await deps.db
+    .selectDistinct({ email: accounts.email, wants: accounts.emailNotifications })
+    .from(testingEntries)
+    .innerJoin(orders, eq(orders.id, testingEntries.orderId))
+    .innerJoin(accounts, eq(accounts.id, testingEntries.accountId))
+    .where(and(eq(testingEntries.testingId, testingId), inArray(orders.status, [...PAID])));
+  const to = rows.filter((r) => r.email && r.wants).map((r) => r.email as string);
+  if (to.length > 0) {
+    await deps.db
+      .insert(emailOutbox)
+      .values(to.map((toEmail) => ({ toEmail, template: 'news', priority: 1 })));
+  }
+}

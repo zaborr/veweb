@@ -19,23 +19,54 @@ export function imageType(bytes: Uint8Array): { mime: string; ext: string } | nu
   return null;
 }
 
+/** A PDF, from its first bytes. */
+export function pdfType(bytes: Uint8Array): { mime: string; ext: string } | null {
+  return String.fromCharCode(...bytes.slice(0, 5)) === '%PDF-'
+    ? { mime: 'application/pdf', ext: 'pdf' }
+    : null;
+}
+
+export const MAX_REPORT_BYTES = 20 * 1024 * 1024;
+
 /** Saves an uploaded product image under a random name. */
-export async function saveImage(deps: Deps, actor: Account, gbId: string, bytes: Uint8Array) {
-  if (bytes.length === 0) throw ApiError.badRequest('empty_file', 'El archivo está vacío.');
+export function saveImage(deps: Deps, actor: Account, gbId: string, bytes: Uint8Array) {
   if (bytes.length > MAX_IMAGE_BYTES) {
     throw ApiError.badRequest('file_too_big', 'La imagen pesa demasiado: el máximo son 5 MB.');
   }
   const type = imageType(bytes);
-  if (!type) throw ApiError.badRequest('bad_image', 'Solo se pueden subir fotos JPG, PNG o WEBP.');
+  if (bytes.length > 0 && !type)
+    throw ApiError.badRequest('bad_image', 'Solo se pueden subir fotos JPG, PNG o WEBP.');
+  return saveFile(deps, actor, gbId, 'image', bytes, type);
+}
 
-  const storageKey = join('images', `${randomUUID()}.${type.ext}`);
+/** Saves a lab report: a PDF or a photo, up to 20 MB. */
+export function saveReport(deps: Deps, actor: Account, gbId: string, bytes: Uint8Array) {
+  if (bytes.length > MAX_REPORT_BYTES) {
+    throw ApiError.badRequest('file_too_big', 'El archivo pesa demasiado: el máximo son 20 MB.');
+  }
+  const type = pdfType(bytes) ?? imageType(bytes);
+  if (bytes.length > 0 && !type) throw ApiError.badRequest('bad_file', 'Sube el informe en PDF o como foto.');
+  return saveFile(deps, actor, gbId, 'report', bytes, type);
+}
+
+async function saveFile(
+  deps: Deps,
+  actor: Account,
+  gbId: string,
+  kind: 'image' | 'report',
+  bytes: Uint8Array,
+  type: { mime: string; ext: string } | null,
+) {
+  if (bytes.length === 0 || !type) throw ApiError.badRequest('empty_file', 'El archivo está vacío.');
+  const folder = kind === 'image' ? 'images' : 'reports';
+  const storageKey = join(folder, `${randomUUID()}.${type.ext}`);
   const root = resolve(deps.config.UPLOADS_DIR);
-  await mkdir(join(root, 'images'), { recursive: true });
+  await mkdir(join(root, folder), { recursive: true });
   await writeFile(join(root, storageKey), bytes, { flag: 'wx' });
   const [row] = await deps.db
     .insert(files)
     .values({
-      kind: 'image',
+      kind,
       storageKey,
       mime: type.mime,
       size: bytes.length,
@@ -49,9 +80,14 @@ export async function saveImage(deps: Deps, actor: Account, gbId: string, bytes:
 }
 
 /** A stored image and its bytes, or a 404. */
-export async function readImage(deps: Deps, id: string) {
+export function readImage(deps: Deps, id: string) {
+  return readFileOfKind(deps, id, 'image');
+}
+
+/** A stored file of one kind and its bytes, or a 404. */
+export async function readFileOfKind(deps: Deps, id: string, kind: 'image' | 'report') {
   const [row] = await deps.db.select().from(files).where(eq(files.id, id));
-  if (!row || row.kind !== 'image') throw ApiError.notFound();
+  if (!row || row.kind !== kind) throw ApiError.notFound();
   const root = resolve(deps.config.UPLOADS_DIR);
   const path = resolve(root, row.storageKey);
   // The key comes from our own database, but a path is still never allowed out of the folder.
