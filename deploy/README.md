@@ -51,7 +51,7 @@ cp /path/to/veweb/deploy/behind-gbbot/docker-compose.override.yml .
 docker compose up -d caddy postgres
 ```
 
-Git ignores neither file for gbbot, but nothing there commits or pulls any
+Both stay untracked in gbbot's folder; nothing commits or pulls there any
 more. When the bot is removed, switch veweb to "On its own".
 
 **On its own.** Set `SITE_ADDRESS` to the domain and add the standalone file,
