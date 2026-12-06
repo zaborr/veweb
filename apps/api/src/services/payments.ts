@@ -1,5 +1,5 @@
 import { orders, payments, usedTxHashes } from '@veweb/db';
-import { normalizeTxHash } from '@veweb/domain';
+import { msg, normalizeTxHash } from '@veweb/domain';
 import { and, asc, desc, eq, inArray, isNull, sql } from 'drizzle-orm';
 import type { Account, Deps } from '../context';
 import { ApiError } from '../lib/errors';
@@ -138,9 +138,11 @@ export async function acceptPayment(deps: Deps, actor: Account, paymentId: strin
   const covered = updated.status === 'paid';
   await notify(deps, [order.accountId], {
     title: covered
-      ? `Pago confirmado del pedido #${order.number}`
-      : `Hemos recibido parte del pago del pedido #${order.number}`,
-    body: covered ? 'Lo enviaremos cuando llegue el material.' : 'Entra en el pedido para ver lo que falta.',
+      ? msg('Pago confirmado del pedido #{number}', { number: order.number })
+      : msg('Hemos recibido parte del pago del pedido #{number}', { number: order.number }),
+    body: msg(
+      covered ? 'Lo enviaremos cuando llegue el material.' : 'Entra en el pedido para ver lo que falta.',
+    ),
     link: `/pedidos/${order.id}`,
   });
 }
@@ -199,7 +201,7 @@ export async function rejectPayment(deps: Deps, actor: Account, paymentId: strin
     details: { note },
   });
   await notify(deps, [order.accountId], {
-    title: `Hay un problema con el pago del pedido #${order.number}`,
+    title: msg('Hay un problema con el pago del pedido #{number}', { number: order.number }),
     body: note,
     link: `/pedidos/${order.id}`,
   });

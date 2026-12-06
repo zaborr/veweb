@@ -20,7 +20,7 @@ import type {
   testings,
   usedTxHashes,
 } from '@veweb/db';
-import { normalizeTxHash, slugify } from '@veweb/domain';
+import { isLang, langFrom, normalizeTxHash, slugify } from '@veweb/domain';
 import type { BotData, BotFile, BotOrder, BotPaymentLogEntry, VipList } from './source';
 
 type Row<T extends { $inferInsert: unknown }> = T['$inferInsert'];
@@ -164,6 +164,13 @@ export function planMigration(bot: BotData, now: Date): Plan {
   const skip = (reason: string) => count.set(reason, (count.get(reason) ?? 0) + 1);
 
   // --- Accounts: one per web account and per Telegram user, all to be claimed.
+  // Each keeps the bot's language: the one chosen there, else Telegram's.
+  const languageOf = new Map(
+    bot.users.map((u) => [
+      u.telegramId,
+      isLang(u.preferredLang) ? u.preferredLang : langFrom(u.languageCode),
+    ]),
+  );
   const accountOf = new Map<number, string>();
   const usernames = new Set<string>();
   for (const web of bot.webAccounts) {
@@ -176,6 +183,7 @@ export function planMigration(bot: BotData, now: Date): Plan {
       passwordHash: web.passwordHash,
       status: 'claimable',
       isSuperadmin: web.role === 'platform' || web.role === 'platform_limited',
+      language: (web.telegramId !== null && languageOf.get(web.telegramId)) || 'es',
       createdAt: web.createdAt,
     });
     if (web.telegramId !== null) accountOf.set(web.telegramId, id);
@@ -186,7 +194,13 @@ export function planMigration(bot: BotData, now: Date): Plan {
     const legacyUsername = handle && !usernames.has(handle) ? handle : `tg:${user.telegramId}`;
     usernames.add(legacyUsername);
     const id = randomUUID();
-    plan.accounts.push({ id, legacyUsername, status: 'claimable', createdAt: user.createdAt });
+    plan.accounts.push({
+      id,
+      legacyUsername,
+      status: 'claimable',
+      language: languageOf.get(user.telegramId) ?? 'es',
+      createdAt: user.createdAt,
+    });
     accountOf.set(user.telegramId, id);
   }
   const account = (telegramId: number | null | undefined) =>

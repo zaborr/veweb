@@ -1,5 +1,6 @@
 import { queryOptions, useQuery } from '@tanstack/react-query';
 import { api } from '../../lib/api';
+import { hasChosenLang, isLang, lang, setLang } from '../../i18n';
 
 export interface Me {
   id: string;
@@ -24,9 +25,29 @@ export interface MeResponse {
 
 export type SecondStep = 'none' | 'code' | 'setup';
 
+/**
+ * Device and account keep the same language: a language picked on this
+ * device goes to the account; otherwise the device takes the account's (for
+ * example, the one a bot user had in the bot).
+ */
+function syncLanguage(account: Me | null) {
+  if (!account || !isLang(account.language) || account.language === lang()) return;
+  if (hasChosenLang()) {
+    void api('/account', { method: 'PATCH', body: { language: lang() } }).catch(() => undefined);
+    return;
+  }
+  setLang(account.language, false);
+  // Reload only if it was kept, or the page would reload again and again.
+  if (hasChosenLang() && typeof window !== 'undefined') window.location.reload();
+}
+
 export const meQuery = queryOptions({
   queryKey: ['me'],
-  queryFn: () => api<MeResponse>('/auth/me'),
+  queryFn: async () => {
+    const me = await api<MeResponse>('/auth/me');
+    syncLanguage(me.account);
+    return me;
+  },
   staleTime: 60_000,
 });
 

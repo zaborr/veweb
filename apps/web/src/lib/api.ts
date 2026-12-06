@@ -1,5 +1,5 @@
 /** An error the API answered, with a message ready to show to the person. */
-import { t } from '../i18n';
+import { lang, t } from '../i18n';
 export class ApiError extends Error {
   constructor(
     readonly status: number,
@@ -32,6 +32,7 @@ export async function api<T>(path: string, init: { method?: string; body?: unkno
       credentials: 'same-origin',
       headers: {
         accept: 'application/json',
+        'x-lang': lang(),
         ...(init.body === undefined ? {} : { 'content-type': 'application/json' }),
         ...(method === 'GET' ? {} : { 'x-veweb': '1' }),
       },
@@ -63,7 +64,7 @@ export async function apiUpload<T>(path: string, file: File): Promise<T> {
     res = await fetch(`/api${path}`, {
       method: 'POST',
       credentials: 'same-origin',
-      headers: { accept: 'application/json', 'x-veweb': '1' },
+      headers: { accept: 'application/json', 'x-lang': lang(), 'x-veweb': '1' },
       body: form,
     });
   } catch {

@@ -1,4 +1,5 @@
 import { Hono } from 'hono';
+import { requestLang } from '../lib/lang';
 import { z } from 'zod';
 import { elevateSession, endSession, requireAccount, startSession } from '../auth/session';
 import { changePassword, signOutEverywhere } from '../services/users';
@@ -61,7 +62,7 @@ export function authRoutes() {
 
   app.post('/signup', async (c) => {
     const body = await readBody(c, signUpBody);
-    const account = await signUp(c.get('deps'), body);
+    const account = await signUp(c.get('deps'), { ...body, language: requestLang(c) });
     await startSession(c, account);
     return c.json({ account: publicAccount(account) }, 201);
   });

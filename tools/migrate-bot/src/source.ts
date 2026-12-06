@@ -15,6 +15,9 @@ export interface BotUser {
   telegramId: number;
   firstName: string;
   username: string | null;
+  /** The language chosen in the bot, and Telegram's. */
+  preferredLang: string | null;
+  languageCode: string | null;
   createdAt: Date;
 }
 
@@ -213,7 +216,8 @@ export async function readBot(pool: pg.Pool): Promise<BotData> {
     await client.query('begin transaction isolation level repeatable read read only');
     const data: BotData = {
       users: await q(
-        `select telegram_id::float8 as "telegramId", first_name as "firstName", username, created_at as "createdAt" from users`,
+        `select telegram_id::float8 as "telegramId", first_name as "firstName", username,
+           preferred_lang as "preferredLang", language_code as "languageCode", created_at as "createdAt" from users`,
       ),
       webAccounts: await q(
         `select username, role, telegram_id::float8 as "telegramId", password_hash as "passwordHash", created_at as "createdAt" from web_admins`,

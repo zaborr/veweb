@@ -4,6 +4,8 @@ import { secureHeaders } from 'hono/secure-headers';
 import { loadSession } from './auth/session';
 import type { AppEnv, Deps } from './context';
 import { ApiError, errorBody } from './lib/errors';
+import { requestLang } from './lib/lang';
+import { tr } from '@veweb/domain';
 import { adminRoutes } from './routes/admin';
 import { authRoutes } from './routes/auth';
 import { fileRoutes, staffCatalogRoutes } from './routes/catalog';
@@ -91,16 +93,18 @@ export function createApp(deps: Deps) {
   app.route('/', customerTestingRoutes());
   app.route('/', inboxRoutes());
 
-  app.notFound((c) => c.json({ error: { code: 'not_found', message: 'No existe.' } }, 404));
+  app.notFound((c) =>
+    c.json({ error: { code: 'not_found', message: tr(requestLang(c), 'No existe.') } }, 404),
+  );
 
   app.onError((error, c) => {
-    if (error instanceof ApiError) return c.json(errorBody(error), error.status);
+    if (error instanceof ApiError) return c.json(errorBody(error, requestLang(c)), error.status);
     console.error(error);
     return c.json(
       {
         error: {
           code: 'server_error',
-          message: 'Algo ha fallado en el servidor. Vuelve a intentarlo en un momento.',
+          message: tr(requestLang(c), 'Algo ha fallado en el servidor. Vuelve a intentarlo en un momento.'),
         },
       },
       500,
