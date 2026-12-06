@@ -15,6 +15,7 @@ COPY packages/db/package.json packages/db/
 COPY packages/domain/package.json packages/domain/
 COPY packages/mail/package.json packages/mail/
 COPY tools/migrate-bot/package.json tools/migrate-bot/
+COPY e2e/package.json e2e/
 RUN npm ci --omit=dev --no-audit --no-fund && npm cache clean --force
 
 COPY tsconfig.base.json ./
