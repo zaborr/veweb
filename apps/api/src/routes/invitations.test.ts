@@ -70,7 +70,9 @@ describe.skipIf(!TEST_DATABASE_URL)('invitations and bot accounts', () => {
     const [gb] = await db.insert(gbs).values({ slug: 'gb', name: 'GB' }).returning();
     await db.insert(gbAdmins).values({ gbId: gb!.id, accountId: gbAdmin.id });
     const browser = await signedIn(t, 'gestor@example.com', true);
-    expect((await browser.call('POST', '/invitations', { kind: 'personal', expiresInDays: 3 })).status).toBe(201);
+    expect((await browser.call('POST', '/invitations', { kind: 'personal', expiresInDays: 3 })).status).toBe(
+      201,
+    );
     const mine = await browser.call('GET', '/invitations');
     expect(mine.body?.invitations).toHaveLength(1);
 
@@ -92,7 +94,11 @@ describe.skipIf(!TEST_DATABASE_URL)('invitations and bot accounts', () => {
 
     const claimed = await browser.call('POST', '/auth/claim', { email: 'Pepe@Example.com ' });
     expect(claimed.status).toBe(200);
-    expect(claimed.body?.account).toMatchObject({ email: 'pepe@example.com', needsEmail: false, emailVerified: false });
+    expect(claimed.body?.account).toMatchObject({
+      email: 'pepe@example.com',
+      needsEmail: false,
+      emailVerified: false,
+    });
     const [row] = await db.select().from(accounts).where(eq(accounts.id, bot!.id));
     expect(row?.status).toBe('active');
     expect(row?.passwordHash?.startsWith('$argon2')).toBe(true);

@@ -107,7 +107,10 @@ export async function revokeInvitation(deps: Deps, actor: Account, id: string): 
 
 /** Accounts copied from the bot and not claimed yet, by their old name. */
 export async function searchClaimable(deps: Deps, query: string) {
-  const q = query.trim().toLowerCase().replace(/[%_\\]/g, '');
+  const q = query
+    .trim()
+    .toLowerCase()
+    .replace(/[%_\\]/g, '');
   if (q.length < 2) return [];
   return deps.db
     .select({

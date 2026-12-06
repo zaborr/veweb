@@ -66,11 +66,21 @@ function NewInvitation({ onLink }: { onLink: (link: string) => void }) {
       <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
         <legend className="mb-1 text-[15px] font-semibold">¿Para quién?</legend>
         <label className="flex min-h-11 items-center gap-3">
-          <input type="radio" className="size-5" checked={kind === 'personal'} onChange={() => setKind('personal')} />
+          <input
+            type="radio"
+            className="size-5"
+            checked={kind === 'personal'}
+            onChange={() => setKind('personal')}
+          />
           Una persona (el enlace vale una vez)
         </label>
         <label className="flex min-h-11 items-center gap-3">
-          <input type="radio" className="size-5" checked={kind === 'group'} onChange={() => setKind('group')} />
+          <input
+            type="radio"
+            className="size-5"
+            checked={kind === 'group'}
+            onChange={() => setKind('group')}
+          />
           Un grupo (el mismo enlace para varias personas)
         </label>
       </fieldset>
@@ -134,14 +144,20 @@ function ClaimBotAccount({ onLink }: { onLink: (link: string) => void }) {
     <Card>
       <h2 className="m-0 text-lg">Cuentas del bot sin reclamar</h2>
       <p className="m-0 text-[15px] text-ink-muted">
-        Quien tenía usuario web en el bot puede entrar con él y su contraseña. Para el resto, busca su @usuario de
-        Telegram (o tg: y su número) y envíale su enlace: al abrirlo crea su contraseña y se queda con sus pedidos.
+        Quien tenía usuario web en el bot puede entrar con él y su contraseña. Para el resto, busca su
+        @usuario de Telegram (o tg: y su número) y envíale su enlace: al abrirlo crea su contraseña y se queda
+        con sus pedidos.
       </p>
       <Field label="Buscar" placeholder="@usuario" value={q} onChange={(e) => setQ(e.target.value)} />
-      {search.data?.accounts.length === 0 && <span className="text-[15px] text-ink-muted">Nadie con ese nombre.</span>}
+      {search.data?.accounts.length === 0 && (
+        <span className="text-[15px] text-ink-muted">Nadie con ese nombre.</span>
+      )}
       <ul className="m-0 flex list-none flex-col gap-2 p-0">
         {search.data?.accounts.map((a) => (
-          <li key={a.id} className="flex flex-wrap items-center justify-between gap-2 border-b border-line py-2">
+          <li
+            key={a.id}
+            className="flex flex-wrap items-center justify-between gap-2 border-b border-line py-2"
+          >
             <span>
               <strong>{a.legacyUsername}</strong>
               <span className="text-sm text-ink-muted">
@@ -150,7 +166,11 @@ function ClaimBotAccount({ onLink }: { onLink: (link: string) => void }) {
                 {a.hasPassword ? ' · puede entrar con su contraseña del bot' : ''}
               </span>
             </span>
-            <Button tone="secondary" busy={hand.isPending && hand.variables === a.id} onClick={() => hand.mutate(a.id)}>
+            <Button
+              tone="secondary"
+              busy={hand.isPending && hand.variables === a.id}
+              onClick={() => hand.mutate(a.id)}
+            >
               Crear su enlace
             </Button>
           </li>
@@ -183,10 +203,15 @@ export function InvitationsPage() {
       </div>
       <Card>
         <h2 className="m-0 text-lg">Enlaces creados</h2>
-        {list.data?.invitations.length === 0 && <span className="text-[15px] text-ink-muted">Todavía ninguno.</span>}
+        {list.data?.invitations.length === 0 && (
+          <span className="text-[15px] text-ink-muted">Todavía ninguno.</span>
+        )}
         <ul className="m-0 flex list-none flex-col p-0">
           {list.data?.invitations.map((i) => (
-            <li key={i.id} className="flex flex-wrap items-center justify-between gap-2 border-b border-line py-3">
+            <li
+              key={i.id}
+              className="flex flex-wrap items-center justify-between gap-2 border-b border-line py-3"
+            >
               <span className="flex flex-col gap-0.5">
                 <span className="flex flex-wrap items-center gap-2">
                   <strong>
