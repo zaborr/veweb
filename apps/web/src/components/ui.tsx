@@ -45,7 +45,10 @@ export function Button({ tone = 'primary', big, busy, className, children, disab
 export function Card({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <section
-      className={cx('flex flex-col gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-4', className)}
+      className={cx(
+        'flex flex-col gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-4',
+        className,
+      )}
     >
       {children}
     </section>
@@ -115,7 +118,10 @@ export function Notice({
   return (
     <div
       role={tone === 'danger' || tone === 'warn' ? 'alert' : 'status'}
-      className={cx('flex flex-col gap-1 rounded-[var(--radius-control)] border-2 p-4 text-[15px]', noticeClass[tone])}
+      className={cx(
+        'flex flex-col gap-1 rounded-[var(--radius-control)] border-2 p-4 text-[15px]',
+        noticeClass[tone],
+      )}
     >
       {title && <strong className="text-base">{title}</strong>}
       {children}

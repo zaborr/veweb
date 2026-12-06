@@ -6,7 +6,9 @@ afterEach(() => {
 });
 
 function stubFetch(response: Response | Error) {
-  const fetchMock = vi.fn(() => (response instanceof Error ? Promise.reject(response) : Promise.resolve(response)));
+  const fetchMock = vi.fn(() =>
+    response instanceof Error ? Promise.reject(response) : Promise.resolve(response),
+  );
   vi.stubGlobal('fetch', fetchMock);
   return fetchMock;
 }
@@ -30,9 +32,12 @@ describe('api', () => {
 
   it('turns API errors into a message to show', async () => {
     stubFetch(
-      new Response(JSON.stringify({ error: { code: 'bad_password', message: 'La contraseña no es correcta.' } }), {
-        status: 400,
-      }),
+      new Response(
+        JSON.stringify({ error: { code: 'bad_password', message: 'La contraseña no es correcta.' } }),
+        {
+          status: 400,
+        },
+      ),
     );
     const error = await api('/session', { body: {} }).catch((e: unknown) => e);
     expect(error).toBeInstanceOf(ApiError);

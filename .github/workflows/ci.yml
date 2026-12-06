@@ -67,6 +67,7 @@ jobs:
 
       # On failure, the fix is printed as a patch (gzip + base64) to apply.
       - name: Check formatting
+        id: format
         run: |
           if ! npm run format; then
             npx prettier --write . > /dev/null
@@ -74,12 +75,14 @@ jobs:
             git diff -- . ':!package-lock.json' | gzip -9c | base64 -w0
             echo
             echo "FORMAT-PATCH-END"
-            exit 1
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            git checkout -- .
           fi
 
       # Migrations must match the schema. When they do not, the generated
       # files are printed (tar.gz + base64) to commit.
       - name: Check migrations are up to date
+        id: migrations
         run: |
           npm run db:generate
           if [ -n "$(git status --porcelain packages/db/drizzle)" ]; then
@@ -88,7 +91,7 @@ jobs:
             tar -czf - $(git status --porcelain packages/db/drizzle | awk '{print $2}') | base64 -w0
             echo
             echo "MIGRATIONS-END"
-            exit 1
+            echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Typecheck
@@ -100,8 +103,13 @@ jobs:
       - name: Build
         run: npm run build
 
-      - name: Lock file must be committed
-        if: steps.lockfile.outputs.changed == 'true'
+      # Every check above runs to the end; this step fails the run when one of
+      # them printed something to commit.
+      - name: Generated files must be committed
+        if: always()
         run: |
-          echo "package-lock.json is out of date: commit the one printed above."
-          exit 1
+          status=0
+          if [ "${{ steps.lockfile.outputs.changed }}" = "true" ]; then echo "package-lock.json is out of date."; status=1; fi
+          if [ "${{ steps.format.outputs.changed }}" = "true" ]; then echo "Formatting is off: apply the printed patch."; status=1; fi
+          if [ "${{ steps.migrations.outputs.changed }}" = "true" ]; then echo "Migrations are missing: commit the printed files."; status=1; fi
+          exit $status
