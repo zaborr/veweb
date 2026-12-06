@@ -14,6 +14,8 @@ export interface Me {
 
 export interface MeResponse {
   account: Me | null;
+  /** Administers a GB or is a superadmin. */
+  isAdmin?: boolean;
   elevated?: boolean;
   secondStep?: 'none' | 'code' | 'setup';
 }

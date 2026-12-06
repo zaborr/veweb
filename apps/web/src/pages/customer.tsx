@@ -1,0 +1,183 @@
+import { useQuery } from '@tanstack/react-query';
+import { getRouteApi, Link } from '@tanstack/react-router';
+import { useState } from 'react';
+import { Badge, Card, Notice } from '../components/ui';
+import {
+  customerCatalogQuery,
+  customerGbQuery,
+  customerGbsQuery,
+  STATUS_LABEL,
+  type PublicGb,
+} from '../features/gbs/api';
+import { errorMessage } from '../lib/api';
+import { day, money, tierText } from '../lib/format';
+
+function GbCard({ gb }: { gb: PublicGb }) {
+  const open = gb.status === 'open';
+  return (
+    <Link
+      to="/gb/$slug"
+      params={{ slug: gb.slug }}
+      className="flex flex-col gap-2.5 rounded-[var(--radius-card)] border border-line bg-surface p-4 text-ink no-underline"
+    >
+      <div className="flex items-center justify-between gap-2">
+        <strong className="text-lg">{gb.name}</strong>
+        <Badge tone={open ? 'ok' : 'neutral'}>{STATUS_LABEL[gb.status]}</Badge>
+      </div>
+      {gb.closesAt && open && (
+        <span className="text-[15px] text-ink-muted">Cierra el {day(gb.closesAt)}</span>
+      )}
+      {gb.description && <span className="line-clamp-2 text-[15px] text-ink-muted">{gb.description}</span>}
+      {open && (
+        <span className="self-start rounded-[var(--radius-control)] bg-action px-4 py-3 font-semibold text-white">
+          Ver productos
+        </span>
+      )}
+    </Link>
+  );
+}
+
+export function HomePage() {
+  const gbs = useQuery(customerGbsQuery);
+  const open = gbs.data?.filter((g) => g.status === 'open') ?? [];
+  const other = gbs.data?.filter((g) => g.status !== 'open') ?? [];
+  return (
+    <>
+      <h1 className="m-0 text-[26px] tracking-tight">Tus GB</h1>
+      {gbs.isPending && <p className="m-0 text-ink-muted">Cargando…</p>}
+      {gbs.isError && <Notice tone="danger">{errorMessage(gbs.error)}</Notice>}
+      {gbs.data && gbs.data.length === 0 && (
+        <Card>
+          <p className="m-0">Todavía no tienes ningún GB. Cuando alguien te dé acceso, aparecerá aquí.</p>
+        </Card>
+      )}
+      {open.length > 0 && (
+        <section className="flex flex-col gap-3" aria-label="Abiertos ahora">
+          <h2 className="m-0 text-[17px]">Abiertos ahora</h2>
+          <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+            {open.map((gb) => (
+              <GbCard key={gb.id} gb={gb} />
+            ))}
+          </div>
+        </section>
+      )}
+      {other.length > 0 && (
+        <section className="flex flex-col gap-3" aria-label="Otros">
+          <h2 className="m-0 text-[17px]">Cerrados</h2>
+          <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+            {other.map((gb) => (
+              <GbCard key={gb.id} gb={gb} />
+            ))}
+          </div>
+        </section>
+      )}
+    </>
+  );
+}
+
+const catalogRoute = getRouteApi('/app/gb/$slug');
+
+function Placeholder() {
+  return (
+    <div className="grid size-[72px] flex-none place-items-center rounded-[12px] bg-[#eef2f6] text-[#9ca3af]">
+      <svg
+        width="28"
+        height="28"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        aria-hidden="true"
+      >
+        <path d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8" />
+      </svg>
+    </div>
+  );
+}
+
+export function CatalogPage() {
+  const { slug } = catalogRoute.useParams();
+  const gb = useQuery(customerGbQuery(slug));
+  const catalog = useQuery(customerCatalogQuery(slug));
+  const [category, setCategory] = useState<string | null>(null);
+
+  if (gb.isError) return <Notice tone="danger">{errorMessage(gb.error)}</Notice>;
+  if (!gb.data) return <p className="m-0 text-ink-muted">Cargando…</p>;
+  const currency = gb.data.currency;
+  const products = (catalog.data?.products ?? []).filter((p) => !category || p.categoryId === category);
+
+  return (
+    <>
+      <div className="flex flex-col gap-1">
+        <Link to="/" className="text-[15px] font-semibold text-action">
+          ← Tus GB
+        </Link>
+        <h1 className="m-0 text-[26px] tracking-tight">{gb.data.name}</h1>
+        <span className="text-[15px] font-semibold text-ok">
+          {STATUS_LABEL[gb.data.status]}
+          {gb.data.closesAt && gb.data.status === 'open' ? ` · cierra el ${day(gb.data.closesAt)}` : ''}
+        </span>
+        {gb.data.description && <p className="m-0 text-ink-muted">{gb.data.description}</p>}
+      </div>
+
+      {(catalog.data?.categories.length ?? 0) > 0 && (
+        <div className="flex gap-2 overflow-x-auto" role="group" aria-label="Categorías">
+          {[{ id: null, name: 'Todo' }, ...(catalog.data?.categories ?? [])].map((c) => (
+            <button
+              key={c.id ?? 'all'}
+              type="button"
+              aria-pressed={category === c.id}
+              onClick={() => setCategory(c.id)}
+              className={`min-h-11 flex-none rounded-full border px-4 text-[15px] ${
+                category === c.id
+                  ? 'border-ink bg-ink font-semibold text-white'
+                  : 'border-line-strong bg-surface'
+              }`}
+            >
+              {c.name}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {catalog.isPending && <p className="m-0 text-ink-muted">Cargando productos…</p>}
+      {catalog.data && products.length === 0 && (
+        <Card>
+          <p className="m-0">Aún no hay productos aquí.</p>
+        </Card>
+      )}
+      <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+        {products.map((p) => (
+          <article
+            key={p.id}
+            className="flex gap-3.5 rounded-[var(--radius-card)] border border-line bg-surface p-3.5"
+          >
+            {p.imageUrl ? (
+              <img src={p.imageUrl} alt="" className="size-[72px] flex-none rounded-[12px] object-cover" />
+            ) : (
+              <Placeholder />
+            )}
+            <div className="flex min-w-0 flex-1 flex-col gap-2">
+              <h2 className="m-0 text-base">{p.name}</h2>
+              {p.description && <p className="m-0 text-sm text-ink-muted">{p.description}</p>}
+              <ul className="m-0 flex list-none flex-col gap-2 p-0">
+                {p.variants.map((v) => (
+                  <li key={v.id} className="flex flex-col gap-0.5">
+                    <span className="text-sm text-ink-muted">{v.name}</span>
+                    <span className="text-lg font-bold">{money(v.priceCents, currency)}</span>
+                    {v.tiers.map((t) => (
+                      <span key={t.minQuantity} className="text-[13px] text-ok">
+                        {tierText(t.minQuantity, t.unitPriceCents, currency)}
+                      </span>
+                    ))}
+                    {v.stock === 0 && <span className="text-[13px] font-semibold text-danger">Agotado</span>}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </article>
+        ))}
+      </div>
+    </>
+  );
+}

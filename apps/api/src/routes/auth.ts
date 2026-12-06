@@ -1,7 +1,13 @@
 import { Hono } from 'hono';
 import { z } from 'zod';
 import { elevateSession, endSession, requireAccount, startSession } from '../auth/session';
-import { checkSecondStep, confirmTotpSetup, secondStepFor, startTotpSetup } from '../services/secondStep';
+import {
+  checkSecondStep,
+  confirmTotpSetup,
+  isAdmin,
+  secondStepFor,
+  startTotpSetup,
+} from '../services/secondStep';
 import type { AppEnv } from '../context';
 import { limitPerIp } from '../lib/rateLimit';
 import { readBody } from '../lib/validate';
@@ -108,6 +114,7 @@ export function authRoutes() {
     if (!account) return c.json({ account: null });
     return c.json({
       account: publicAccount(account),
+      isAdmin: await isAdmin(c.get('deps'), account),
       elevated: c.get('elevated'),
       secondStep: c.get('elevated') ? 'none' : await secondStepFor(c.get('deps'), account),
     });

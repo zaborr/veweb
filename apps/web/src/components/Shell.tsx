@@ -1,4 +1,6 @@
+import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
+import { meQuery } from '../features/auth/session';
 import type { ReactNode } from 'react';
 
 const icon = {
@@ -49,6 +51,7 @@ const tabs = [
  * page in between. Every tab has an icon and a word.
  */
 export function CustomerShell({ children }: { children: ReactNode }) {
+  const me = useQuery(meQuery);
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="hidden border-b border-line bg-surface md:block">
@@ -68,6 +71,14 @@ export function CustomerShell({ children }: { children: ReactNode }) {
                 {tab.label}
               </Link>
             ))}
+            {me.data?.isAdmin && (
+              <Link
+                to="/staff"
+                className="rounded-[10px] px-3.5 py-2.5 font-medium text-ink-soft no-underline hover:bg-page"
+              >
+                Administración
+              </Link>
+            )}
           </nav>
         </div>
       </header>
