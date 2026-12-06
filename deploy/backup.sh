@@ -8,10 +8,11 @@ umask 077
 mkdir -p backups
 chmod 700 backups
 stamp=$(date +%Y%m%d-%H%M)
-compose="docker compose -f deploy/compose.yml"
+# From deploy/: Compose reads compose.yml, .env and compose.override.yml there.
+compose() { (cd deploy && docker compose "$@"); }
 
-$compose exec -T db pg_dump -U veweb -d veweb --no-owner | gzip >"backups/veweb-$stamp.sql.gz"
-$compose exec -T api tar -C /data -cz uploads >"backups/uploads-$stamp.tar.gz"
+compose exec -T db pg_dump -U veweb -d veweb --no-owner | gzip >"backups/veweb-$stamp.sql.gz"
+compose exec -T api tar -C /data -cz uploads >"backups/uploads-$stamp.tar.gz"
 
 find backups -name 'veweb-*.sql.gz' -mtime +14 -delete
 find backups -name 'uploads-*.tar.gz' -mtime +14 -delete

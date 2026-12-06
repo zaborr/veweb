@@ -1,0 +1,35 @@
+# While the bot (gbbot) still runs on this server: this Caddy serves the bot's
+# domains too, and the worker reads the bot's payment hashes. The bot's own
+# Caddy is switched off by bot-override.yml, kept in the bot's folder.
+#
+#   docker network create edge                       # once
+#   COMPOSE_FILE=compose.yml:compose.gbbot.yml       # in .env: used by every command
+#
+# GBBOT_DOMAIN (and optionally GBBOT_EXTRA_DOMAINS, GBBOT_CUSTOMER_DOMAINS)
+# go in .env, with the same values as DOMAIN, EXTRA_DOMAINS and
+# CUSTOMER_ONLY_DOMAINS in the bot's .env.
+
+services:
+  web:
+    environment:
+      GBBOT_DOMAIN: ${GBBOT_DOMAIN:?set GBBOT_DOMAIN in .env}
+      GBBOT_EXTRA_DOMAINS: ${GBBOT_EXTRA_DOMAINS:-}
+      GBBOT_CUSTOMER_DOMAINS: ${GBBOT_CUSTOMER_DOMAINS:-http://customer.invalid}
+    ports:
+      # The bot's internal site for its onion service: this server only.
+      - '127.0.0.1:8080:8080'
+    volumes:
+      - ./gbbot.caddy:/etc/caddy/sites/gbbot.caddy:ro
+    networks:
+      - default
+      - edge
+
+  worker:
+    networks:
+      - default
+      - edge
+
+networks:
+  edge:
+    external: true
+    name: edge

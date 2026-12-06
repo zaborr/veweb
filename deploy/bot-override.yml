@@ -1,0 +1,36 @@
+# For the bot's folder on the server, saved there as docker-compose.override.yml.
+# It is not part of gbbot's repository and changes none of its files: Docker
+# Compose reads it on top of theirs.
+#
+# - The bot's Caddy no longer starts: veweb's Caddy serves the bot's domains.
+# - The bot's API, Mini App and Postgres join the shared "edge" network under
+#   names veweb's Caddy and worker use.
+
+services:
+  caddy:
+    # Never started (no command starts this profile).
+    profiles:
+      - replaced-by-veweb
+  api:
+    networks:
+      default:
+      edge:
+        aliases:
+          - gbbot-api
+  miniapp:
+    networks:
+      default:
+      edge:
+        aliases:
+          - gbbot-miniapp
+  postgres:
+    networks:
+      default:
+      edge:
+        aliases:
+          - gbbot-postgres
+
+networks:
+  edge:
+    external: true
+    name: edge
