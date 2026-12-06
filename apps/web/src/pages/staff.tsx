@@ -5,6 +5,7 @@ import { useState, type FormEvent } from 'react';
 import { GbTabs } from '../components/StaffShell';
 import { Badge, Button, buttonClass, Card, Field, Notice } from '../components/ui';
 import { useSubmit } from '../features/auth/forms';
+import { meQuery } from '../features/auth/session';
 import {
   LIST_LABEL,
   staffApi,
@@ -24,9 +25,17 @@ import { day, money } from '../lib/format';
 
 export function StaffHomePage() {
   const gbs = useQuery(staffGbsQuery);
+  const me = useQuery(meQuery);
   return (
     <>
-      <h1 className="m-0 text-[28px] tracking-tight">Mis GB</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="m-0 text-[28px] tracking-tight">Mis GB</h1>
+        {me.data?.account?.isSuperadmin && (
+          <Link to="/admin" className={buttonClass('primary')}>
+            + Crear un GB
+          </Link>
+        )}
+      </div>
       {gbs.isError && <Notice tone="danger">{errorMessage(gbs.error)}</Notice>}
       {gbs.data?.length === 0 && (
         <Card>

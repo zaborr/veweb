@@ -9,7 +9,7 @@ import {
   STATUS_LABEL,
   type PublicGb,
 } from '../features/gbs/api';
-import { cartQuery, ordersApi } from '../features/orders/api';
+import { cartQuery, ordersApi, ordersQuery } from '../features/orders/api';
 import { errorMessage } from '../lib/api';
 import { day, money, tierText } from '../lib/format';
 
@@ -38,6 +38,29 @@ function GbCard({ gb }: { gb: PublicGb }) {
   );
 }
 
+/** Orders still to pay, on top of the home page: the easiest thing to forget. */
+function UnpaidOrders() {
+  const list = useQuery(ordersQuery);
+  const unpaid = list.data?.filter((o) => o.status === 'awaiting_payment') ?? [];
+  const first = unpaid[0];
+  if (!first) return null;
+  return (
+    <Notice
+      tone="warn"
+      title={unpaid.length === 1 ? 'Tienes un pedido sin pagar' : `Tienes ${unpaid.length} pedidos sin pagar`}
+    >
+      <span>Si no se paga a tiempo, se cancela solo.</span>
+      <Link
+        to="/pedidos/$id/pagar"
+        params={{ id: first.id }}
+        className={`${buttonClass('primary')} self-start`}
+      >
+        {unpaid.length === 1 ? 'Pagar ahora' : `Pagar el pedido #${first.number}`}
+      </Link>
+    </Notice>
+  );
+}
+
 export function HomePage() {
   const gbs = useQuery(customerGbsQuery);
   const open = gbs.data?.filter((g) => g.status === 'open') ?? [];
@@ -45,6 +68,7 @@ export function HomePage() {
   return (
     <>
       <h1 className="m-0 text-[26px] tracking-tight">Tus GB</h1>
+      <UnpaidOrders />
       {gbs.isPending && <p className="m-0 text-ink-muted">Cargando…</p>}
       {gbs.isError && <Notice tone="danger">{errorMessage(gbs.error)}</Notice>}
       {gbs.data && gbs.data.length === 0 && (
