@@ -1,0 +1,14 @@
+{
+  "name": "@veweb/chain",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Checks stablecoin transfers on EVM chains and Solana through JSON-RPC.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  }
+}
