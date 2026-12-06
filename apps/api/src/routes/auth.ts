@@ -1,6 +1,7 @@
 import { Hono } from 'hono';
 import { z } from 'zod';
 import { elevateSession, endSession, requireAccount, startSession } from '../auth/session';
+import { changePassword, signOutEverywhere } from '../services/users';
 import {
   checkSecondStep,
   confirmTotpSetup,
@@ -103,6 +104,29 @@ export function authRoutes() {
     const recoveryCodes = await confirmTotpSetup(deps, account, body.code);
     await elevateSession(c, account);
     return c.json({ recoveryCodes });
+  });
+
+  /** Changes the password; other browsers are signed out, this one stays. */
+  app.post('/password', async (c) => {
+    const deps = c.get('deps');
+    const body = await readBody(
+      c,
+      z.object({
+        current: z.string().min(1, 'Escribe tu contraseña actual.').max(200),
+        password: z.string().max(200),
+      }),
+    );
+    const account = await changePassword(deps, requireAccount(c), body.current, body.password);
+    await startSession(c, account, c.get('elevated'));
+    return c.body(null, 204);
+  });
+
+  /** Signs out every browser, this one included. */
+  app.post('/signout-all', async (c) => {
+    const deps = c.get('deps');
+    await signOutEverywhere(deps, requireAccount(c).id);
+    await endSession(c);
+    return c.body(null, 204);
   });
 
   app.post('/signout', async (c) => {

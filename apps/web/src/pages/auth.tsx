@@ -6,6 +6,7 @@ import { buttonClass, Button, Card, Field, Notice } from '../components/ui';
 import { authApi, meQuery } from '../features/auth/session';
 import { CodeForm, FormShell, SignInForm, SignUpForm, useSubmit } from '../features/auth/forms';
 import { errorMessage } from '../lib/api';
+import { AddressesCard, SecurityCard } from './account';
 import { testingsApi } from '../features/testings/api';
 
 const linkClass = 'font-semibold text-action';
@@ -388,6 +389,8 @@ export function AccountPage() {
           {account.emailVerified ? 'Confirmado.' : 'Sin confirmar.'}
         </p>
       </Card>
+      <AddressesCard />
+      <SecurityCard isRoot={account.isRoot} />
       <AccountSettings
         emailNotifications={account.emailNotifications}
         securityPhrase={account.securityPhrase}

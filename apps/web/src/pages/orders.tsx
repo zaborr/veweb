@@ -23,6 +23,7 @@ import {
   orderQuery,
   ordersApi,
   ordersQuery,
+  type Address,
   type AddressInput,
   type Order,
   type PaymentMethodView,
@@ -77,18 +78,42 @@ const emptyAddress: AddressInput = {
   phone: '',
 };
 
-function AddressForm({ onSaved, onCancel }: { onSaved: (id: string) => void; onCancel: () => void }) {
-  const [a, setA] = useState<AddressInput>(emptyAddress);
+export function AddressForm({
+  onSaved,
+  onCancel,
+  initial,
+}: {
+  onSaved: (id: string) => void;
+  onCancel: () => void;
+  /** An address to edit; without it, a new one. */
+  initial?: Address;
+}) {
+  const [a, setA] = useState<AddressInput>(() => {
+    if (!initial) return emptyAddress;
+    return Object.fromEntries(Object.entries(initial).filter(([key]) => key !== 'id')) as AddressInput;
+  });
   const { busy, errors, run } = useSubmit();
   const set = (key: keyof AddressInput) => (e: { target: { value: string } }) =>
     setA({ ...a, [key]: e.target.value });
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    void run(async () => onSaved((await ordersApi.addAddress(a)).id));
+    void run(async () => {
+      if (initial) {
+        await ordersApi.updateAddress(initial.id, a);
+        onSaved(initial.id);
+      } else onSaved((await ordersApi.addAddress(a)).id);
+    });
   };
   return (
     <form className="flex flex-col gap-3" onSubmit={submit} noValidate>
       {errors.message && <Notice tone="danger">{errors.message}</Notice>}
+      <Field
+        label="Para reconocerla"
+        placeholder="Casa, trabajo…"
+        value={a.label}
+        onChange={set('label')}
+        error={errors.fields.label}
+      />
       <Field
         label="Nombre y apellidos"
         autoComplete="name"
