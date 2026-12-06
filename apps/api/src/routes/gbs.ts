@@ -1,6 +1,7 @@
 import { Hono } from 'hono';
 import { requireAccount } from '../auth/session';
 import type { AppEnv } from '../context';
+import { catalogOf } from '../services/catalog';
 import { gbForAccount, gbsFor, publicGb } from '../services/gbs';
 
 /** What customers see: the GBs open to them. */
@@ -19,6 +20,12 @@ export function gbRoutes() {
   app.get('/:slug', async (c) => {
     const { gb, access } = await gbForAccount(c.get('deps'), requireAccount(c), c.req.param('slug'));
     return c.json({ gb: publicGb(gb, access) });
+  });
+
+  app.get('/:slug/catalog', async (c) => {
+    const deps = c.get('deps');
+    const { gb } = await gbForAccount(deps, requireAccount(c), c.req.param('slug'));
+    return c.json(await catalogOf(deps, gb.id, true));
   });
 
   return app;
