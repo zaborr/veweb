@@ -289,3 +289,95 @@ export const accessEntries = pgTable(
     index('access_entries_account_idx').on(t.accountId),
   ],
 );
+
+/** Uploaded files (product images; later shipping labels and lab reports), kept on disk. */
+export const files = pgTable(
+  'files',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    kind: text({ enum: ['image', 'label', 'report'] }).notNull(),
+    /** Path under UPLOADS_DIR. */
+    storageKey: text().notNull(),
+    mime: text().notNull(),
+    size: integer().notNull(),
+    sha256: text().notNull(),
+    gbId: uuid().references(() => gbs.id, { onDelete: 'set null' }),
+    createdBy: uuid().references(() => accounts.id, { onDelete: 'set null' }),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex('files_storage_key').on(t.storageKey)],
+);
+
+export const categories = pgTable(
+  'categories',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    gbId: uuid()
+      .notNull()
+      .references(() => gbs.id, { onDelete: 'cascade' }),
+    name: text().notNull(),
+    position: integer().notNull().default(0),
+  },
+  (t) => [index('categories_gb_idx').on(t.gbId, t.position)],
+);
+
+export const products = pgTable(
+  'products',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    gbId: uuid()
+      .notNull()
+      .references(() => gbs.id, { onDelete: 'cascade' }),
+    categoryId: uuid().references(() => categories.id, { onDelete: 'set null' }),
+    name: text().notNull(),
+    description: text().notNull().default(''),
+    imageFileId: uuid().references(() => files.id, { onDelete: 'set null' }),
+    /** Hidden products stay for the orders that have them. */
+    visible: boolean().notNull().default(true),
+    position: integer().notNull().default(0),
+    createdAt: createdAt(),
+    updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index('products_gb_idx').on(t.gbId, t.position)],
+);
+
+/** What is actually bought: "10 mg · vial", with its price and stock. */
+export const productVariants = pgTable(
+  'product_variants',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    productId: uuid()
+      .notNull()
+      .references(() => products.id, { onDelete: 'cascade' }),
+    name: text().notNull(),
+    /** Whole cents of the GB's currency. */
+    priceCents: integer().notNull(),
+    /** Units left; null means no limit. */
+    stock: integer(),
+    position: integer().notNull().default(0),
+    /** Removed versions stay (inactive) for the orders that have them. */
+    active: boolean().notNull().default(true),
+  },
+  (t) => [
+    index('product_variants_product_idx').on(t.productId),
+    check('product_variants_price', sql`${t.priceCents} > 0`),
+    check('product_variants_stock', sql`${t.stock} is null or ${t.stock} >= 0`),
+  ],
+);
+
+/** "From `minQuantity` units, each one costs `unitPriceCents`." */
+export const priceTiers = pgTable(
+  'price_tiers',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    variantId: uuid()
+      .notNull()
+      .references(() => productVariants.id, { onDelete: 'cascade' }),
+    minQuantity: integer().notNull(),
+    unitPriceCents: integer().notNull(),
+  },
+  (t) => [
+    unique('price_tiers_variant_min').on(t.variantId, t.minQuantity),
+    check('price_tiers_values', sql`${t.minQuantity} >= 2 and ${t.unitPriceCents} > 0`),
+  ],
+);
