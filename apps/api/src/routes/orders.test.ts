@@ -39,7 +39,11 @@ describe.skipIf(!TEST_DATABASE_URL)('carts and orders', () => {
     let zoneId: string | undefined;
     if (options.zone) {
       zoneId = (
-        await admin.call('POST', `/staff/gbs/${gb.id}/zones`, { name: 'España', priceCents: 1200, freeFromCents: 50000 })
+        await admin.call('POST', `/staff/gbs/${gb.id}/zones`, {
+          name: 'España',
+          priceCents: 1200,
+          freeFromCents: 50000,
+        })
       ).body?.zone.id;
     }
     await admin.call('POST', `/staff/gbs/${gb.id}/methods`, {
@@ -71,7 +75,9 @@ describe.skipIf(!TEST_DATABASE_URL)('carts and orders', () => {
     const cart = await ana.call('GET', '/gbs/diciembre/cart');
     expect(cart.body?.cart.terms).toEqual({ text: 'Las condiciones', version: 2, accepted: false });
 
-    expect((await ana.call('POST', '/gbs/diciembre/orders', { zoneId })).body?.error.code).toBe('accept_terms');
+    expect((await ana.call('POST', '/gbs/diciembre/orders', { zoneId })).body?.error.code).toBe(
+      'accept_terms',
+    );
     expect((await ana.call('POST', '/gbs/diciembre/orders', { acceptTerms: true })).body?.error.code).toBe(
       'zone_required',
     );

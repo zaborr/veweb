@@ -39,9 +39,18 @@ export const methodBody = z.discriminatedUnion('kind', [
 
 /** Official token contracts (EVM) and mints (Solana), 6 decimals both. */
 export const TOKEN_CONTRACTS = {
-  base: { USDC: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913', EURC: '0x60a3E35Cc302bFA44Cb288Bc5a4F316Fdb1adb42' },
-  ethereum: { USDC: '0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48', EURC: '0x1aBaEA1f7C830bD89Acc67eC4af516284b1bC33c' },
-  solana: { USDC: 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v', EURC: 'HzwqbKZw8HxMN6bF2yFZNrht3c2iXXzpKcFu7uBEDKtr' },
+  base: {
+    USDC: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913',
+    EURC: '0x60a3E35Cc302bFA44Cb288Bc5a4F316Fdb1adb42',
+  },
+  ethereum: {
+    USDC: '0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48',
+    EURC: '0x1aBaEA1f7C830bD89Acc67eC4af516284b1bC33c',
+  },
+  solana: {
+    USDC: 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v',
+    EURC: 'HzwqbKZw8HxMN6bF2yFZNrht3c2iXXzpKcFu7uBEDKtr',
+  },
 } as const;
 
 export const CHAIN_NAMES = { base: 'Base', ethereum: 'Ethereum', solana: 'Solana' } as const;
@@ -55,7 +64,11 @@ export async function zonesOf(deps: Deps, gbId: string, onlyActive = false) {
   return deps.db
     .select()
     .from(shippingZones)
-    .where(onlyActive ? and(eq(shippingZones.gbId, gbId), eq(shippingZones.active, true)) : eq(shippingZones.gbId, gbId))
+    .where(
+      onlyActive
+        ? and(eq(shippingZones.gbId, gbId), eq(shippingZones.active, true))
+        : eq(shippingZones.gbId, gbId),
+    )
     .orderBy(asc(shippingZones.position), asc(shippingZones.name));
 }
 
@@ -64,7 +77,9 @@ export async function methodsOf(deps: Deps, gbId: string, onlyActive = false) {
     .select()
     .from(paymentMethods)
     .where(
-      onlyActive ? and(eq(paymentMethods.gbId, gbId), eq(paymentMethods.active, true)) : eq(paymentMethods.gbId, gbId),
+      onlyActive
+        ? and(eq(paymentMethods.gbId, gbId), eq(paymentMethods.active, true))
+        : eq(paymentMethods.gbId, gbId),
     )
     .orderBy(asc(paymentMethods.position));
 }
@@ -89,7 +104,8 @@ export async function methodOfGb(deps: Deps, gbId: string, methodId: string) {
 
 /** A payment method as customers see it: what to send, where, and the token's contract. */
 export function publicMethod(m: typeof paymentMethods.$inferSelect) {
-  if (m.kind === 'manual') return { id: m.id, kind: 'manual' as const, name: m.name, instructions: m.instructions };
+  if (m.kind === 'manual')
+    return { id: m.id, kind: 'manual' as const, name: m.name, instructions: m.instructions };
   const chain = m.chain ?? 'base';
   const token = m.token ?? 'USDC';
   return {

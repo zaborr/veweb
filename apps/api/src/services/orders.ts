@@ -113,22 +113,36 @@ export async function cartOf(deps: Deps, account: Account, gb: Gb) {
     unavailable: rows.length - usable.length,
     itemsCents: totals.items,
     units: totals.units,
-    zones: zones.map((z) => ({ id: z.id, name: z.name, priceCents: z.priceCents, freeFromCents: z.freeFromCents })),
+    zones: zones.map((z) => ({
+      id: z.id,
+      name: z.name,
+      priceCents: z.priceCents,
+      freeFromCents: z.freeFromCents,
+    })),
     terms: gb.terms ? { text: gb.terms, version: gb.termsVersion, accepted: accepted.length > 0 } : null,
   };
 }
 
 /** Sets how many units of a version are in the cart (0 removes it). */
-export async function setCartQuantity(deps: Deps, account: Account, gb: Gb, variantId: string, quantity: number) {
+export async function setCartQuantity(
+  deps: Deps,
+  account: Account,
+  gb: Gb,
+  variantId: string,
+  quantity: number,
+) {
   if (!takesOrders(gb.status)) throw ApiError.conflict('gb_closed', 'Este GB no acepta pedidos ahora.');
   const [row] = await deps.db
     .select({ variant: productVariants, product: products })
     .from(productVariants)
     .innerJoin(products, eq(products.id, productVariants.productId))
     .where(and(eq(productVariants.id, variantId), eq(products.gbId, gb.id)));
-  if (!row || !row.variant.active || !row.product.visible) throw ApiError.notFound('Este producto ya no está.');
+  if (!row || !row.variant.active || !row.product.visible)
+    throw ApiError.notFound('Este producto ya no está.');
   if (quantity === 0) {
-    await deps.db.delete(cartItems).where(and(eq(cartItems.accountId, account.id), eq(cartItems.variantId, variantId)));
+    await deps.db
+      .delete(cartItems)
+      .where(and(eq(cartItems.accountId, account.id), eq(cartItems.variantId, variantId)));
     return;
   }
   if (row.variant.stock !== null && quantity > row.variant.stock) {
@@ -161,7 +175,10 @@ export interface CheckoutInput {
  */
 export async function placeOrder(deps: Deps, account: Account, gb: Gb, input: CheckoutInput) {
   if (!account.emailVerifiedAt) {
-    throw ApiError.forbidden('verify_email', 'Confirma tu correo antes de hacer un pedido. Mira el enlace que te enviamos.');
+    throw ApiError.forbidden(
+      'verify_email',
+      'Confirma tu correo antes de hacer un pedido. Mira el enlace que te enviamos.',
+    );
   }
   if (!takesOrders(gb.status)) throw ApiError.conflict('gb_closed', 'Este GB no acepta pedidos ahora.');
 
@@ -177,12 +194,17 @@ export async function placeOrder(deps: Deps, account: Account, gb: Gb, input: Ch
   let addressData: string | null = null;
   if (cart.zones.length > 0) {
     if (!input.zoneId) {
-      throw ApiError.badRequest('zone_required', 'Elige a qué zona te lo enviamos.', { zoneId: 'Elige una zona.' });
+      throw ApiError.badRequest('zone_required', 'Elige a qué zona te lo enviamos.', {
+        zoneId: 'Elige una zona.',
+      });
     }
     zone = await zoneOfGb(deps, gb.id, input.zoneId);
-    if (!zone.active) throw ApiError.badRequest('zone_required', 'Esa zona ya no está disponible. Elige otra.');
+    if (!zone.active)
+      throw ApiError.badRequest('zone_required', 'Esa zona ya no está disponible. Elige otra.');
     if (!input.addressId) {
-      throw ApiError.badRequest('address_required', 'Elige la dirección de envío.', { addressId: 'Elige una dirección.' });
+      throw ApiError.badRequest('address_required', 'Elige la dirección de envío.', {
+        addressId: 'Elige una dirección.',
+      });
     }
     const [address] = await deps.db
       .select()
@@ -270,7 +292,9 @@ export async function orderView(deps: Deps, order: OrderRow, withPaymentMethods:
     totalCents: order.totalCents,
     paidCents: order.paidCents,
     zoneName: order.zoneName,
-    address: order.addressData ? (JSON.parse(decryptText(deps.dataKey, order.addressData)) as AddressData) : null,
+    address: order.addressData
+      ? (JSON.parse(decryptText(deps.dataKey, order.addressData)) as AddressData)
+      : null,
     tracking: order.tracking,
     cancelReason: order.cancelReason,
     createdAt: order.createdAt,
@@ -288,7 +312,11 @@ export async function orderView(deps: Deps, order: OrderRow, withPaymentMethods:
 }
 
 export async function ordersOf(deps: Deps, account: Account) {
-  return deps.db.select().from(orders).where(eq(orders.accountId, account.id)).orderBy(desc(orders.createdAt));
+  return deps.db
+    .select()
+    .from(orders)
+    .where(eq(orders.accountId, account.id))
+    .orderBy(desc(orders.createdAt));
 }
 
 export async function ownOrder(deps: Deps, account: Account, id: string): Promise<OrderRow> {
@@ -303,7 +331,10 @@ export async function ownOrder(deps: Deps, account: Account, id: string): Promis
 /** Cancels an unpaid order and puts its units back in stock. */
 export async function cancelOrder(deps: Deps, order: OrderRow, reason: string) {
   if (order.status !== 'awaiting_payment') {
-    throw ApiError.conflict('cannot_cancel', 'Este pedido ya no se puede cancelar desde aquí. Escribe al organizador.');
+    throw ApiError.conflict(
+      'cannot_cancel',
+      'Este pedido ya no se puede cancelar desde aquí. Escribe al organizador.',
+    );
   }
   await deps.db.transaction(async (tx) => {
     const [cancelled] = await tx

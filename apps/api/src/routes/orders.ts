@@ -27,7 +27,9 @@ import { methodBody, methodsOf, zoneBody, zonesOf } from '../services/setup';
 export function customerOrderRoutes() {
   const app = new Hono<AppEnv>();
 
-  app.get('/addresses', async (c) => c.json({ addresses: await addressesOf(c.get('deps'), requireAccount(c)) }));
+  app.get('/addresses', async (c) =>
+    c.json({ addresses: await addressesOf(c.get('deps'), requireAccount(c)) }),
+  );
 
   app.post('/addresses', async (c) => {
     const body = await readBody(c, addressBody);
