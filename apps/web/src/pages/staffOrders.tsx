@@ -26,8 +26,15 @@ export function SummaryTiles({ gbId, currency }: { gbId: string; currency: strin
   if (!s) return null;
   const tile = 'flex flex-col gap-1.5 rounded-[var(--radius-card)] p-4 no-underline';
   return (
-    <section aria-label="Necesitan tu atención" className="grid gap-3.5 [grid-template-columns:repeat(auto-fit,minmax(200px,1fr))]">
-      <Link to="/staff/gb/$id/pagos" params={{ id: gbId }} className={`${tile} border-2 border-warn-line bg-warn-soft text-warn-ink`}>
+    <section
+      aria-label="Necesitan tu atención"
+      className="grid gap-3.5 [grid-template-columns:repeat(auto-fit,minmax(200px,1fr))]"
+    >
+      <Link
+        to="/staff/gb/$id/pagos"
+        params={{ id: gbId }}
+        className={`${tile} border-2 border-warn-line bg-warn-soft text-warn-ink`}
+      >
         <strong className="text-[34px]">{s.paymentsToReview}</strong>
         <span className="font-semibold">Pagos por revisar</span>
         <span className="text-sm">Revisar ahora →</span>
@@ -130,14 +137,24 @@ export function StaffOrdersPage() {
               ))}
             </tbody>
           </table>
-          {orders.data?.length === 0 && <p className="m-0 p-3 text-ink-muted">No hay pedidos con estos filtros.</p>}
+          {orders.data?.length === 0 && (
+            <p className="m-0 p-3 text-ink-muted">No hay pedidos con estos filtros.</p>
+          )}
         </div>
       </Card>
     </>
   );
 }
 
-function PaymentReview({ payment, currency, onDone }: { payment: Payment; currency: string; onDone: () => void }) {
+function PaymentReview({
+  payment,
+  currency,
+  onDone,
+}: {
+  payment: Payment;
+  currency: string;
+  onDone: () => void;
+}) {
   const [mode, setMode] = useState<'idle' | 'partial' | 'reject'>('idle');
   const [amount, setAmount] = useState('');
   const [note, setNote] = useState('');
@@ -151,11 +168,15 @@ function PaymentReview({ payment, currency, onDone }: { payment: Payment; curren
   const check = CHECK_TEXT[payment.check];
   return (
     <div className="flex flex-col gap-3">
-      <div className={`flex flex-col gap-1 rounded-[12px] border p-3.5 text-[15px] ${check.good ? 'border-ok-line bg-ok-soft text-ok-ink' : 'border-warn-line bg-warn-soft text-warn-ink'}`}>
+      <div
+        className={`flex flex-col gap-1 rounded-[12px] border p-3.5 text-[15px] ${check.good ? 'border-ok-line bg-ok-soft text-ok-ink' : 'border-warn-line bg-warn-soft text-warn-ink'}`}
+      >
         <strong>{check.text}</strong>
         <span>
           Esperado: {money(payment.expectedCents, currency)}
-          {payment.receivedUnits ? ` · llegan ${(Number(payment.receivedUnits) / 1e6).toFixed(2).replace('.', ',')}` : ''}
+          {payment.receivedUnits
+            ? ` · llegan ${(Number(payment.receivedUnits) / 1e6).toFixed(2).replace('.', ',')}`
+            : ''}
           {payment.chain ? ` · ${payment.chain}` : ''}
         </span>
         {payment.reference && <span>Referencia del cliente: {payment.reference}</span>}
@@ -164,12 +185,19 @@ function PaymentReview({ payment, currency, onDone }: { payment: Payment; curren
             Ver la operación en el explorador
           </a>
         )}
-        {!payment.txHash && payment.kind === 'crypto' && <span>El cliente no encontró el hash: búscalo por importe y hora.</span>}
+        {!payment.txHash && payment.kind === 'crypto' && (
+          <span>El cliente no encontró el hash: búscalo por importe y hora.</span>
+        )}
       </div>
       {act.isError && <Notice tone="danger">{errorMessage(act.error)}</Notice>}
       {mode === 'idle' && (
         <div className="flex flex-wrap gap-2.5">
-          <Button tone="success" busy={act.isPending} className="flex-[1_1_200px]" onClick={() => act.mutate('accept')}>
+          <Button
+            tone="success"
+            busy={act.isPending}
+            className="flex-[1_1_200px]"
+            onClick={() => act.mutate('accept')}
+          >
             Confirmar pago
           </Button>
           <Button tone="secondary" className="flex-[1_1_160px]" onClick={() => setMode('partial')}>
@@ -201,7 +229,11 @@ function PaymentReview({ payment, currency, onDone }: { payment: Payment; curren
       )}
       {mode === 'reject' && (
         <div className="flex flex-col gap-2">
-          <Field label="¿Qué falla? (lo verá el cliente)" value={note} onChange={(e) => setNote(e.target.value)} />
+          <Field
+            label="¿Qué falla? (lo verá el cliente)"
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+          />
           <div className="flex gap-2">
             <Button tone="danger" busy={act.isPending} onClick={() => act.mutate('reject')}>
               Rechazar el pago
@@ -235,7 +267,15 @@ export function StaffOrderPage() {
   const open = payments.filter((p) => p.decision === null);
   const address = o.address;
   const addressText = address
-    ? [address.name, address.line1, address.line2, `${address.postcode} ${address.city}`, address.region, address.country, address.phone]
+    ? [
+        address.name,
+        address.line1,
+        address.line2,
+        `${address.postcode} ${address.city}`,
+        address.region,
+        address.country,
+        address.phone,
+      ]
         .filter(Boolean)
         .join('\n')
     : '';
@@ -256,7 +296,9 @@ export function StaffOrderPage() {
         <div className="flex min-w-0 flex-[999_1_520px] flex-col gap-4">
           <Card>
             <h2 className="m-0 text-lg">1 · Pago</h2>
-            {open.length === 0 && o.status === 'awaiting_payment' && <p className="m-0 text-ink-muted">El cliente aún no ha avisado de ningún pago.</p>}
+            {open.length === 0 && o.status === 'awaiting_payment' && (
+              <p className="m-0 text-ink-muted">El cliente aún no ha avisado de ningún pago.</p>
+            )}
             {open.map((p) => (
               <PaymentReview key={p.id} payment={p} currency={o.currency} onDone={() => void refresh()} />
             ))}
@@ -264,8 +306,10 @@ export function StaffOrderPage() {
               .filter((p) => p.decision !== null)
               .map((p) => (
                 <p key={p.id} className="m-0 text-sm text-ink-muted">
-                  {p.decision === 'accepted' ? `Aceptado: ${money(p.acceptedCents ?? 0, o.currency)}` : `Rechazado: ${p.note ?? ''}`} ·{' '}
-                  {day(p.createdAt)}
+                  {p.decision === 'accepted'
+                    ? `Aceptado: ${money(p.acceptedCents ?? 0, o.currency)}`
+                    : `Rechazado: ${p.note ?? ''}`}{' '}
+                  · {day(p.createdAt)}
                 </p>
               ))}
           </Card>
@@ -273,16 +317,24 @@ export function StaffOrderPage() {
             <h2 className="m-0 text-lg">2 · Envío</h2>
             {o.status === 'paid' ? (
               <>
-                <Field label="Número de seguimiento (opcional)" value={tracking} onChange={(e) => setTracking(e.target.value)} />
+                <Field
+                  label="Número de seguimiento (opcional)"
+                  value={tracking}
+                  onChange={(e) => setTracking(e.target.value)}
+                />
                 {ship.isError && <Notice tone="danger">{errorMessage(ship.error)}</Notice>}
                 <Button busy={ship.isPending} className="self-start" onClick={() => ship.mutate()}>
                   Marcar como enviado
                 </Button>
               </>
             ) : o.status === 'shipped' ? (
-              <p className="m-0 font-semibold text-ok-ink">Enviado{o.tracking ? ` · seguimiento ${o.tracking}` : ''}.</p>
+              <p className="m-0 font-semibold text-ok-ink">
+                Enviado{o.tracking ? ` · seguimiento ${o.tracking}` : ''}.
+              </p>
             ) : (
-              <p className="m-0 text-ink-muted">Primero confirma el pago. Después podrás marcarlo como enviado aquí.</p>
+              <p className="m-0 text-ink-muted">
+                Primero confirma el pago. Después podrás marcarlo como enviado aquí.
+              </p>
             )}
           </Card>
           {o.status === 'awaiting_payment' && (
@@ -404,7 +456,10 @@ export function StaffSetupPage() {
   const { id } = setupRoute.useParams();
   const gb = useQuery(staffGbQuery(id));
   const queryClient = useQueryClient();
-  const zones = useQuery({ queryKey: ['staff', 'gb', id, 'zones'], queryFn: () => api<{ zones: Zone[] }>(`/staff/gbs/${id}/zones`) });
+  const zones = useQuery({
+    queryKey: ['staff', 'gb', id, 'zones'],
+    queryFn: () => api<{ zones: Zone[] }>(`/staff/gbs/${id}/zones`),
+  });
   const methods = useQuery({
     queryKey: ['staff', 'gb', id, 'methods'],
     queryFn: () => api<{ methods: Method[] }>(`/staff/gbs/${id}/methods`),
@@ -433,7 +488,13 @@ export function StaffSetupPage() {
   });
 
   const [kind, setKind] = useState<'crypto' | 'manual'>('crypto');
-  const [method, setMethod] = useState({ chain: 'base', token: 'USDC', address: '', name: '', instructions: '' });
+  const [method, setMethod] = useState({
+    chain: 'base',
+    token: 'USDC',
+    address: '',
+    name: '',
+    instructions: '',
+  });
   const addMethod = useMutation({
     mutationFn: () =>
       api(`/staff/gbs/${id}/methods`, {
@@ -448,7 +509,8 @@ export function StaffSetupPage() {
     },
   });
   const toggleMethod = useMutation({
-    mutationFn: (m: Method) => api(`/staff/gbs/${id}/methods/${m.id}`, { method: 'PATCH', body: { active: !m.active } }),
+    mutationFn: (m: Method) =>
+      api(`/staff/gbs/${id}/methods/${m.id}`, { method: 'PATCH', body: { active: !m.active } }),
     onSuccess: refresh,
   });
   const select = 'min-h-12 rounded-[var(--radius-control)] border border-[#9ca3af] bg-surface px-3 text-base';
@@ -460,21 +522,37 @@ export function StaffSetupPage() {
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>
           <h2 className="m-0 text-lg">Zonas de envío</h2>
-          <p className="m-0 text-sm text-ink-muted">Sin zonas, el pedido no pide dirección (por ejemplo, entrega en mano).</p>
+          <p className="m-0 text-sm text-ink-muted">
+            Sin zonas, el pedido no pide dirección (por ejemplo, entrega en mano).
+          </p>
           {zones.data?.zones.map((z) => (
             <div key={z.id} className="flex items-center justify-between gap-2 border-b border-line py-2">
               <span>
                 <strong>{z.name}</strong> · {money(z.priceCents, currency)}
                 {z.freeFromCents !== null && ` · gratis desde ${money(z.freeFromCents, currency)}`}
               </span>
-              <button type="button" className="min-h-11 px-2 text-sm font-semibold text-danger" onClick={() => removeZone.mutate(z.id)}>
+              <button
+                type="button"
+                className="min-h-11 px-2 text-sm font-semibold text-danger"
+                onClick={() => removeZone.mutate(z.id)}
+              >
                 Quitar
               </button>
             </div>
           ))}
-          <Field label="Nombre de la zona" placeholder="España" value={zone.name} onChange={(e) => setZone({ ...zone, name: e.target.value })} />
+          <Field
+            label="Nombre de la zona"
+            placeholder="España"
+            value={zone.name}
+            onChange={(e) => setZone({ ...zone, name: e.target.value })}
+          />
           <div className="grid grid-cols-2 gap-3">
-            <Field label="Precio del envío" inputMode="decimal" value={zone.price} onChange={(e) => setZone({ ...zone, price: e.target.value })} />
+            <Field
+              label="Precio del envío"
+              inputMode="decimal"
+              value={zone.price}
+              onChange={(e) => setZone({ ...zone, price: e.target.value })}
+            />
             <Field
               label="Gratis desde (opcional)"
               inputMode="decimal"
@@ -491,7 +569,8 @@ export function StaffSetupPage() {
         <Card>
           <h2 className="m-0 text-lg">Formas de pago</h2>
           <p className="m-0 text-sm text-ink-muted">
-            Para cambiar una wallet, añade la nueva y desactiva la antigua: los pagos anteriores siguen apuntando a ella.
+            Para cambiar una wallet, añade la nueva y desactiva la antigua: los pagos anteriores siguen
+            apuntando a ella.
           </p>
           {methods.data?.methods.map((m) => (
             <div key={m.id} className="flex items-center justify-between gap-2 border-b border-line py-2">
@@ -517,7 +596,11 @@ export function StaffSetupPage() {
               <div className="grid grid-cols-2 gap-3">
                 <label className="flex flex-col gap-1.5 text-[15px] font-semibold">
                   Red
-                  <select className={select} value={method.chain} onChange={(e) => setMethod({ ...method, chain: e.target.value })}>
+                  <select
+                    className={select}
+                    value={method.chain}
+                    onChange={(e) => setMethod({ ...method, chain: e.target.value })}
+                  >
                     <option value="base">Base</option>
                     <option value="ethereum">Ethereum</option>
                     <option value="solana">Solana</option>
@@ -525,7 +608,11 @@ export function StaffSetupPage() {
                 </label>
                 <label className="flex flex-col gap-1.5 text-[15px] font-semibold">
                   Moneda
-                  <select className={select} value={method.token} onChange={(e) => setMethod({ ...method, token: e.target.value })}>
+                  <select
+                    className={select}
+                    value={method.token}
+                    onChange={(e) => setMethod({ ...method, token: e.target.value })}
+                  >
                     <option value="USDC">USDC</option>
                     <option value="EURC">EURC</option>
                   </select>
@@ -539,7 +626,12 @@ export function StaffSetupPage() {
             </>
           ) : (
             <>
-              <Field label="Nombre" placeholder="Transferencia" value={method.name} onChange={(e) => setMethod({ ...method, name: e.target.value })} />
+              <Field
+                label="Nombre"
+                placeholder="Transferencia"
+                value={method.name}
+                onChange={(e) => setMethod({ ...method, name: e.target.value })}
+              />
               <Field
                 label="Cómo se paga"
                 value={method.instructions}

@@ -64,7 +64,13 @@ export interface Order {
   createdAt: string;
   paidAt: string | null;
   shippedAt: string | null;
-  items: { productName: string; variantName: string; quantity: number; unitPriceCents: number; lineCents: number }[];
+  items: {
+    productName: string;
+    variantName: string;
+    quantity: number;
+    unitPriceCents: number;
+    lineCents: number;
+  }[];
   paymentMethods: PaymentMethodView[];
 }
 
@@ -97,13 +103,14 @@ export interface Payment {
   order?: { id: string; number: number; email: string | null; currency: string } | null;
 }
 
-export const ORDER_STATUS: Record<OrderStatus, { label: string; tone: 'neutral' | 'info' | 'ok' | 'warn' }> = {
-  awaiting_payment: { label: 'Esperando pago', tone: 'neutral' },
-  payment_review: { label: 'Pago por revisar', tone: 'warn' },
-  paid: { label: 'Pagado · por enviar', tone: 'info' },
-  shipped: { label: 'Enviado', tone: 'ok' },
-  cancelled: { label: 'Cancelado', tone: 'neutral' },
-};
+export const ORDER_STATUS: Record<OrderStatus, { label: string; tone: 'neutral' | 'info' | 'ok' | 'warn' }> =
+  {
+    awaiting_payment: { label: 'Esperando pago', tone: 'neutral' },
+    payment_review: { label: 'Pago por revisar', tone: 'warn' },
+    paid: { label: 'Pagado · por enviar', tone: 'info' },
+    shipped: { label: 'Enviado', tone: 'ok' },
+    cancelled: { label: 'Cancelado', tone: 'neutral' },
+  };
 
 /** What the payment check says, for admins, in plain words. */
 export const CHECK_TEXT: Record<Payment['check'], { text: string; good: boolean }> = {
@@ -118,7 +125,10 @@ export const CHECK_TEXT: Record<Payment['check'], { text: string; good: boolean 
 
 export const cartsQuery = queryOptions({
   queryKey: ['carts'],
-  queryFn: () => api<{ carts: { slug: string; name: string; lines: number; units: number }[] }>('/cart').then((r) => r.carts),
+  queryFn: () =>
+    api<{ carts: { slug: string; name: string; lines: number; units: number }[] }>('/cart').then(
+      (r) => r.carts,
+    ),
 });
 
 export const cartQuery = (slug: string) =>
@@ -147,9 +157,13 @@ export const staffSummaryQuery = (gbId: string) =>
   queryOptions({
     queryKey: ['staff', 'gb', gbId, 'summary'],
     queryFn: () =>
-      api<{ paymentsToReview: number; toShip: number; orderedCents: number; paidCents: number; unpaidOver48h: number }>(
-        `/staff/gbs/${gbId}/summary`,
-      ),
+      api<{
+        paymentsToReview: number;
+        toShip: number;
+        orderedCents: number;
+        paidCents: number;
+        unpaidOver48h: number;
+      }>(`/staff/gbs/${gbId}/summary`),
   });
 
 export const staffOrdersQuery = (gbId: string, estado: string, buscar: string) =>
@@ -164,7 +178,10 @@ export const staffOrdersQuery = (gbId: string, estado: string, buscar: string) =
 export const staffOrderQuery = (gbId: string, orderId: string) =>
   queryOptions({
     queryKey: ['staff', 'gb', gbId, 'order', orderId],
-    queryFn: () => api<{ order: Order & { email: string | null }; payments: Payment[] }>(`/staff/gbs/${gbId}/orders/${orderId}`),
+    queryFn: () =>
+      api<{ order: Order & { email: string | null }; payments: Payment[] }>(
+        `/staff/gbs/${gbId}/orders/${orderId}`,
+      ),
   });
 
 export const staffPaymentsQuery = (gbId: string) =>
@@ -175,9 +192,14 @@ export const staffPaymentsQuery = (gbId: string) =>
 
 export const ordersApi = {
   setQuantity: (slug: string, variantId: string, quantity: number) =>
-    api<{ cart: Cart }>(`/gbs/${encodeURIComponent(slug)}/cart/${variantId}`, { method: 'PUT', body: { quantity } }),
-  placeOrder: (slug: string, body: { zoneId?: string | null; addressId?: string | null; acceptTerms?: boolean }) =>
-    api<{ order: Order }>(`/gbs/${encodeURIComponent(slug)}/orders`, { body }),
+    api<{ cart: Cart }>(`/gbs/${encodeURIComponent(slug)}/cart/${variantId}`, {
+      method: 'PUT',
+      body: { quantity },
+    }),
+  placeOrder: (
+    slug: string,
+    body: { zoneId?: string | null; addressId?: string | null; acceptTerms?: boolean },
+  ) => api<{ order: Order }>(`/gbs/${encodeURIComponent(slug)}/orders`, { body }),
   addAddress: (body: AddressInput) => api<{ id: string }>('/addresses', { body }),
   pay: (orderId: string, body: { methodId: string; txHash?: string; reference?: string }) =>
     api<{ payment: { id: string } }>(`/orders/${orderId}/payments`, { body }),

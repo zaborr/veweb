@@ -103,14 +103,16 @@ export function CatalogPage() {
   const cart = useQuery(cartQuery(slug));
   const queryClient = useQueryClient();
   const setQuantity = useMutation({
-    mutationFn: (v: { variantId: string; quantity: number }) => ordersApi.setQuantity(slug, v.variantId, v.quantity),
+    mutationFn: (v: { variantId: string; quantity: number }) =>
+      ordersApi.setQuantity(slug, v.variantId, v.quantity),
     onSuccess: async (res) => {
       queryClient.setQueryData(cartQuery(slug).queryKey, res.cart);
       await queryClient.invalidateQueries({ queryKey: ['carts'] });
     },
   });
   const [category, setCategory] = useState<string | null>(null);
-  const inCart = (variantId: string) => cart.data?.items.find((i) => i.variantId === variantId)?.quantity ?? 0;
+  const inCart = (variantId: string) =>
+    cart.data?.items.find((i) => i.variantId === variantId)?.quantity ?? 0;
 
   if (gb.isError) return <Notice tone="danger">{errorMessage(gb.error)}</Notice>;
   if (!gb.data) return <p className="m-0 text-ink-muted">Cargando…</p>;

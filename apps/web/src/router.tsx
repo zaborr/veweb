@@ -124,8 +124,16 @@ const catalogRoute = createRoute({
 });
 const cartRoute = createRoute({ getParentRoute: () => appLayout, path: '/carrito', component: CartsPage });
 const ordersRoute = createRoute({ getParentRoute: () => appLayout, path: '/pedidos', component: OrdersPage });
-const orderRoute = createRoute({ getParentRoute: () => appLayout, path: '/pedidos/$id', component: OrderPage });
-const payRoute = createRoute({ getParentRoute: () => appLayout, path: '/pedidos/$id/pagar', component: PayPage });
+const orderRoute = createRoute({
+  getParentRoute: () => appLayout,
+  path: '/pedidos/$id',
+  component: OrderPage,
+});
+const payRoute = createRoute({
+  getParentRoute: () => appLayout,
+  path: '/pedidos/$id/pagar',
+  component: PayPage,
+});
 const checkoutRoute = createRoute({
   getParentRoute: () => appLayout,
   path: '/gb/$slug/carrito',

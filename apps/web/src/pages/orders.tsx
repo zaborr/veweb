@@ -3,7 +3,16 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { getRouteApi, Link, useNavigate } from '@tanstack/react-router';
 import QRCode from 'qrcode';
 import { useEffect, useState, type FormEvent } from 'react';
-import { Badge, Button, buttonClass, Card, Field, Notice, QuantityStepper, StepLabel } from '../components/ui';
+import {
+  Badge,
+  Button,
+  buttonClass,
+  Card,
+  Field,
+  Notice,
+  QuantityStepper,
+  StepLabel,
+} from '../components/ui';
 import { useSubmit } from '../features/auth/forms';
 import { customerGbQuery } from '../features/gbs/api';
 import {
@@ -45,7 +54,9 @@ export function CartsPage() {
         >
           <span className="flex flex-col">
             <strong>{c.name}</strong>
-            <span className="text-sm text-ink-muted">{c.units === 1 ? '1 unidad' : `${c.units} unidades`}</span>
+            <span className="text-sm text-ink-muted">
+              {c.units === 1 ? '1 unidad' : `${c.units} unidades`}
+            </span>
           </span>
           <span className={buttonClass('primary')}>Revisar</span>
         </Link>
@@ -69,7 +80,8 @@ const emptyAddress: AddressInput = {
 function AddressForm({ onSaved, onCancel }: { onSaved: (id: string) => void; onCancel: () => void }) {
   const [a, setA] = useState<AddressInput>(emptyAddress);
   const { busy, errors, run } = useSubmit();
-  const set = (key: keyof AddressInput) => (e: { target: { value: string } }) => setA({ ...a, [key]: e.target.value });
+  const set = (key: keyof AddressInput) => (e: { target: { value: string } }) =>
+    setA({ ...a, [key]: e.target.value });
   const submit = (event: FormEvent) => {
     event.preventDefault();
     void run(async () => onSaved((await ordersApi.addAddress(a)).id));
@@ -77,18 +89,65 @@ function AddressForm({ onSaved, onCancel }: { onSaved: (id: string) => void; onC
   return (
     <form className="flex flex-col gap-3" onSubmit={submit} noValidate>
       {errors.message && <Notice tone="danger">{errors.message}</Notice>}
-      <Field label="Nombre y apellidos" autoComplete="name" value={a.name} onChange={set('name')} error={errors.fields.name} />
-      <Field label="Calle, número, piso" autoComplete="address-line1" value={a.line1} onChange={set('line1')} error={errors.fields.line1} />
-      <Field label="Más datos (opcional)" autoComplete="address-line2" value={a.line2} onChange={set('line2')} />
+      <Field
+        label="Nombre y apellidos"
+        autoComplete="name"
+        value={a.name}
+        onChange={set('name')}
+        error={errors.fields.name}
+      />
+      <Field
+        label="Calle, número, piso"
+        autoComplete="address-line1"
+        value={a.line1}
+        onChange={set('line1')}
+        error={errors.fields.line1}
+      />
+      <Field
+        label="Más datos (opcional)"
+        autoComplete="address-line2"
+        value={a.line2}
+        onChange={set('line2')}
+      />
       <div className="grid grid-cols-2 gap-3">
-        <Field label="Código postal" autoComplete="postal-code" value={a.postcode} onChange={set('postcode')} error={errors.fields.postcode} />
-        <Field label="Ciudad" autoComplete="address-level2" value={a.city} onChange={set('city')} error={errors.fields.city} />
+        <Field
+          label="Código postal"
+          autoComplete="postal-code"
+          value={a.postcode}
+          onChange={set('postcode')}
+          error={errors.fields.postcode}
+        />
+        <Field
+          label="Ciudad"
+          autoComplete="address-level2"
+          value={a.city}
+          onChange={set('city')}
+          error={errors.fields.city}
+        />
       </div>
       <div className="grid grid-cols-2 gap-3">
-        <Field label="Provincia (opcional)" autoComplete="address-level1" value={a.region} onChange={set('region')} />
-        <Field label="País" autoComplete="country-name" value={a.country} onChange={set('country')} error={errors.fields.country} />
+        <Field
+          label="Provincia (opcional)"
+          autoComplete="address-level1"
+          value={a.region}
+          onChange={set('region')}
+        />
+        <Field
+          label="País"
+          autoComplete="country-name"
+          value={a.country}
+          onChange={set('country')}
+          error={errors.fields.country}
+        />
       </div>
-      <Field label="Teléfono" type="tel" autoComplete="tel" value={a.phone} onChange={set('phone')} error={errors.fields.phone} />
+      <Field
+        label="Teléfono"
+        type="tel"
+        autoComplete="tel"
+        value={a.phone}
+        onChange={set('phone')}
+        error={errors.fields.phone}
+      />
       <div className="flex flex-wrap gap-2">
         <Button type="submit" busy={busy}>
           Guardar dirección
@@ -116,7 +175,8 @@ export function CheckoutPage() {
   const [accept, setAccept] = useState(false);
   const { busy, errors, run } = useSubmit();
   const setQuantity = useMutation({
-    mutationFn: (v: { variantId: string; quantity: number }) => ordersApi.setQuantity(slug, v.variantId, v.quantity),
+    mutationFn: (v: { variantId: string; quantity: number }) =>
+      ordersApi.setQuantity(slug, v.variantId, v.quantity),
     onSuccess: (res) => queryClient.setQueryData(cartQuery(slug).queryKey, res.cart),
   });
 
@@ -133,7 +193,11 @@ export function CheckoutPage() {
   if (!data) return <p className="m-0 text-ink-muted">Cargando…</p>;
 
   const zone = data.zones.find((z) => z.id === zoneId);
-  const shipping = zone ? (zone.freeFromCents !== null && data.itemsCents >= zone.freeFromCents ? 0 : zone.priceCents) : 0;
+  const shipping = zone
+    ? zone.freeFromCents !== null && data.itemsCents >= zone.freeFromCents
+      ? 0
+      : zone.priceCents
+    : 0;
   const needsShipping = data.zones.length > 0;
 
   const submit = () =>
@@ -164,7 +228,10 @@ export function CheckoutPage() {
         <h2 className="m-0 text-[17px]">Lo que pides</h2>
         {data.items.length === 0 && <p className="m-0 text-ink-muted">Tu carrito está vacío.</p>}
         {data.items.map((i) => (
-          <div key={i.variantId} className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3 last:border-0">
+          <div
+            key={i.variantId}
+            className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3 last:border-0"
+          >
             <div className="flex flex-col">
               <strong>{i.productName}</strong>
               <span className="text-[15px] text-ink-muted">
@@ -193,12 +260,20 @@ export function CheckoutPage() {
               <legend className="mb-1 text-[15px] font-semibold">Zona</legend>
               {data.zones.map((z) => (
                 <label key={z.id} className="flex min-h-11 items-center gap-3 text-[15px]">
-                  <input type="radio" name="zone" className="size-5" checked={zoneId === z.id} onChange={() => setZoneId(z.id)} />
+                  <input
+                    type="radio"
+                    name="zone"
+                    className="size-5"
+                    checked={zoneId === z.id}
+                    onChange={() => setZoneId(z.id)}
+                  />
                   {z.name} · {money(z.priceCents, currency)}
                   {z.freeFromCents !== null && ` (gratis desde ${money(z.freeFromCents, currency)})`}
                 </label>
               ))}
-              {errors.fields.zoneId && <p className="m-0 text-sm font-semibold text-danger">{errors.fields.zoneId}</p>}
+              {errors.fields.zoneId && (
+                <p className="m-0 text-sm font-semibold text-danger">{errors.fields.zoneId}</p>
+              )}
             </fieldset>
           )}
           {addresses.data?.map((a) => (
@@ -208,7 +283,13 @@ export function CheckoutPage() {
                 addressId === a.id ? 'border-2 border-action bg-action-soft' : 'border border-line'
               }`}
             >
-              <input type="radio" name="address" className="mt-0.5 size-5" checked={addressId === a.id} onChange={() => setAddressId(a.id)} />
+              <input
+                type="radio"
+                name="address"
+                className="mt-0.5 size-5"
+                checked={addressId === a.id}
+                onChange={() => setAddressId(a.id)}
+              />
               <span className="flex flex-col">
                 <strong>{a.label}</strong>
                 <span className="text-ink-soft">
@@ -217,7 +298,9 @@ export function CheckoutPage() {
               </span>
             </label>
           ))}
-          {errors.fields.addressId && <p className="m-0 text-sm font-semibold text-danger">{errors.fields.addressId}</p>}
+          {errors.fields.addressId && (
+            <p className="m-0 text-sm font-semibold text-danger">{errors.fields.addressId}</p>
+          )}
           {adding ? (
             <AddressForm
               onCancel={() => setAdding(false)}
@@ -228,7 +311,11 @@ export function CheckoutPage() {
               }}
             />
           ) : (
-            <button type="button" className="min-h-11 self-start text-[15px] font-semibold text-action" onClick={() => setAdding(true)}>
+            <button
+              type="button"
+              className="min-h-11 self-start text-[15px] font-semibold text-action"
+              onClick={() => setAdding(true)}
+            >
               + {addresses.data?.length ? 'Usar otra dirección' : 'Añadir la dirección de envío'}
             </button>
           )}
@@ -255,14 +342,23 @@ export function CheckoutPage() {
       {data.terms && !data.terms.accepted && (
         <Card>
           <details>
-            <summary className="min-h-11 cursor-pointer font-semibold">Leer las condiciones de este GB</summary>
+            <summary className="min-h-11 cursor-pointer font-semibold">
+              Leer las condiciones de este GB
+            </summary>
             <p className="whitespace-pre-line text-[15px] text-ink-soft">{data.terms.text}</p>
           </details>
           <label className="flex items-start gap-3 text-[15px]">
-            <input type="checkbox" className="mt-0.5 size-5" checked={accept} onChange={(e) => setAccept(e.target.checked)} />
+            <input
+              type="checkbox"
+              className="mt-0.5 size-5"
+              checked={accept}
+              onChange={(e) => setAccept(e.target.checked)}
+            />
             He leído y acepto las condiciones de este GB.
           </label>
-          {errors.fields.acceptTerms && <p className="m-0 text-sm font-semibold text-danger">{errors.fields.acceptTerms}</p>}
+          {errors.fields.acceptTerms && (
+            <p className="m-0 text-sm font-semibold text-danger">{errors.fields.acceptTerms}</p>
+          )}
         </Card>
       )}
 
@@ -270,7 +366,9 @@ export function CheckoutPage() {
         <Button big busy={busy} disabled={data.items.length === 0} onClick={() => void submit()}>
           Confirmar pedido · {money(data.itemsCents + shipping, currency)}
         </Button>
-        <span className="text-center text-sm text-ink-muted">En el siguiente paso te explicamos cómo pagar.</span>
+        <span className="text-center text-sm text-ink-muted">
+          En el siguiente paso te explicamos cómo pagar.
+        </span>
       </div>
     </div>
   );
@@ -319,7 +417,8 @@ function PayForm({ order }: { order: Order }) {
   const amount = formatCents(due);
 
   useEffect(() => {
-    if (method?.kind === 'crypto') void QRCode.toDataURL(method.address, { margin: 1, width: 168 }).then(setQr);
+    if (method?.kind === 'crypto')
+      void QRCode.toDataURL(method.address, { margin: 1, width: 168 }).then(setQr);
     else setQr(null);
   }, [method]);
 
@@ -376,7 +475,13 @@ function PayForm({ order }: { order: Order }) {
               m.id === methodId ? 'border-2 border-action bg-action-soft' : 'border border-line-strong'
             }`}
           >
-            <input type="radio" name="method" className="size-5" checked={m.id === methodId} onChange={() => setMethodId(m.id)} />
+            <input
+              type="radio"
+              name="method"
+              className="size-5"
+              checked={m.id === methodId}
+              onChange={() => setMethodId(m.id)}
+            />
             <strong>{label(m)}</strong>
           </label>
         ))}
@@ -405,10 +510,18 @@ function PayForm({ order }: { order: Order }) {
                 <CopyButton value={method.address} label="la dirección" />
               </div>
             </div>
-            {qr && <img src={qr} alt="Código QR de la dirección" width={168} height={168} className="self-center" />}
+            {qr && (
+              <img
+                src={qr}
+                alt="Código QR de la dirección"
+                width={168}
+                height={168}
+                className="self-center"
+              />
+            )}
             <Notice tone="danger">
-              Usa solo la red <strong>{method.chainName}</strong> y la moneda <strong>{method.token}</strong>. Si envías
-              por otra red, el dinero se pierde y no se puede recuperar.
+              Usa solo la red <strong>{method.chainName}</strong> y la moneda <strong>{method.token}</strong>.
+              Si envías por otra red, el dinero se pierde y no se puede recuperar.
             </Notice>
           </Card>
           <Card>
@@ -428,8 +541,8 @@ function PayForm({ order }: { order: Order }) {
               Ya he pagado
             </Button>
             <span className="text-sm text-ink-muted">
-              Lo comprobamos nosotros y te avisamos por correo. Si no encuentras el código, pulsa igualmente y te
-              ayudamos.
+              Lo comprobamos nosotros y te avisamos por correo. Si no encuentras el código, pulsa igualmente y
+              te ayudamos.
             </span>
           </Card>
         </>
@@ -496,14 +609,21 @@ const STEPS: { key: string; title: string; sub: string }[] = [
   { key: 'shipped', title: 'Enviado', sub: 'Cuando cierre el GB y llegue el material' },
 ];
 
-const NOW_TEXT: Record<Order['status'], { title: string; text: string; tone: 'info' | 'warn' | 'ok' | 'danger' }> = {
+const NOW_TEXT: Record<
+  Order['status'],
+  { title: string; text: string; tone: 'info' | 'warn' | 'ok' | 'danger' }
+> = {
   awaiting_payment: { title: 'Falta el pago', text: 'Paga tu pedido para que cuente.', tone: 'warn' },
   payment_review: {
     title: 'Estamos comprobando tu pago',
     text: 'No tienes que hacer nada. Te escribiremos cuando esté confirmado.',
     tone: 'info',
   },
-  paid: { title: 'Pagado', text: 'Lo enviaremos cuando llegue el material. No tienes que hacer nada.', tone: 'ok' },
+  paid: {
+    title: 'Pagado',
+    text: 'Lo enviaremos cuando llegue el material. No tienes que hacer nada.',
+    tone: 'ok',
+  },
   shipped: { title: 'Enviado', text: 'Tu pedido está de camino.', tone: 'ok' },
   cancelled: { title: 'Cancelado', text: 'Este pedido ya no sigue adelante.', tone: 'danger' },
 };
@@ -548,7 +668,11 @@ export function OrderPage() {
                   <div className="flex flex-col items-center">
                     <span
                       className={`grid size-7 place-items-center rounded-full ${
-                        done ? 'bg-ok text-white' : current ? 'border-4 border-action bg-surface' : 'border-2 border-line-strong bg-surface'
+                        done
+                          ? 'bg-ok text-white'
+                          : current
+                            ? 'border-4 border-action bg-surface'
+                            : 'border-2 border-line-strong bg-surface'
                       }`}
                       aria-hidden="true"
                     >
@@ -562,7 +686,11 @@ export function OrderPage() {
                       <span className="sr-only">{done ? ' (hecho)' : current ? ' (ahora)' : ''}</span>
                     </strong>
                     <span className="text-sm text-ink-muted">
-                      {s.key === 'placed' ? day(o.createdAt) : s.key === 'shipped' && o.tracking ? `Seguimiento: ${o.tracking}` : s.sub}
+                      {s.key === 'placed'
+                        ? day(o.createdAt)
+                        : s.key === 'shipped' && o.tracking
+                          ? `Seguimiento: ${o.tracking}`
+                          : s.sub}
                     </span>
                   </div>
                 </li>
