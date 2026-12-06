@@ -20,6 +20,7 @@ export interface ServerInfo {
       updates: number;
       updatesLatest: string | null;
       backup: { at: string; bytes: number } | null;
+      offsite: { enabled: boolean; okAt: string | null; failedAt: string | null; error: string | null };
       system: { pending: number; security: number; automatic: boolean } | null;
       rebootRequired: boolean;
     } | null;

@@ -25,6 +25,9 @@ updates=2
 updates_latest=Web: something new
 backup_last=1764560000
 backup_size=123456
+offsite=on
+offsite_failed=1764570000
+offsite_error=rclone
 apt_pending=5
 apt_security=1
 unattended=on
@@ -75,6 +78,7 @@ describe.skipIf(!TEST_DATABASE_URL)('Servidor page', () => {
       updates: 2,
       updatesLatest: 'Web: something new',
       backup: { bytes: 123456 },
+      offsite: { enabled: true, okAt: null, error: 'rclone' },
       system: { pending: 5, security: 1, automatic: true },
       rebootRequired: true,
     });

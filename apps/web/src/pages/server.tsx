@@ -282,6 +282,21 @@ export function ServerPage() {
                   <strong className="text-danger">Ninguna todavía</strong>
                 )}
               </Row>
+              <Row label="Copia cifrada en Backblaze B2">
+                {!s.offsite.enabled ? (
+                  'Sin configurar'
+                ) : s.offsite.failedAt ? (
+                  <strong className="text-danger">
+                    Falló {ago(s.offsite.failedAt)}
+                    {s.offsite.error ? ` (${s.offsite.error})` : ''}
+                  </strong>
+                ) : (
+                  `Subida ${ago(s.offsite.okAt)}`
+                )}
+              </Row>
+              <p className="m-0 text-sm text-ink-muted">
+                Se hace sola cada noche y antes de cada actualización. Se guardan las de los últimos 14 días.
+              </p>
               <div className="flex flex-wrap gap-2">{button('backup')}</div>
             </Card>
           </>

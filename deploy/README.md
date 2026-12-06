@@ -126,10 +126,50 @@ crontab -e   # 30 4 * * * /path/to/veweb/deploy/backup.sh
 ```
 
 `backup.sh` writes the database and the uploads to `backups/` and keeps 14
-days. `update.sh` makes a backup, pulls `main`, rebuilds and restarts.
+days, plus the encrypted copy in B2 when set up (below). `update.sh` makes a
+backup, pulls `main`, rebuilds and restarts.
+
+### Encrypted copy in Backblaze B2
+
+Every backup (nightly, before each update and from the Servidor page) can
+also go off the server, encrypted on the server with your **age** public key:
+the database, the uploaded files, `deploy/.env` and, with Tor, the onion
+keys. Without your private key nobody can open it: not Backblaze, not whoever
+gets into the server. If the upload fails the local copy is still there, and
+the Servidor page shows the failure in red.
+
+1. **Your key**, on your computer (not on the server):
+   `age-keygen -o veweb-backup-key.txt`. It prints the public key (`age1…`).
+   Keep the file in two safe places (a password manager and a USB stick).
+   **Without it no copy can be opened.**
+2. **B2**: create a private bucket, with a lifecycle rule that deletes files
+   after 30 days, and an application key for that bucket only (*Read and
+   Write*).
+3. **On the server**:
+   ```sh
+   apt install rclone age
+   sudo /path/to/veweb/deploy/offsite/install.sh
+   ```
+   It asks for the key, the bucket and your public key, and makes a test
+   copy.
+4. **Restoring from B2**: download `veweb-YYYYMMDD-HHMM.tar.age` and, where
+   your private key is:
+   ```sh
+   age -d -i veweb-backup-key.txt veweb-YYYYMMDD-HHMM.tar.age | tar -xf -
+   ```
+   It gives `backups/…sql.gz`, `backups/uploads-….tar.gz`, `deploy/.env` and,
+   if there was one, `deploy/tor/`.
+
+### Restoring
 
 Restore a database backup into an empty `db`:
 
 ```sh
 gunzip -c ../backups/veweb-YYYYMMDD-HHMM.sql.gz | docker compose exec -T db psql -U veweb -d veweb
+```
+
+and the uploaded files:
+
+```sh
+docker compose exec -T api tar -C /data -xz <../backups/uploads-YYYYMMDD-HHMM.tar.gz
 ```
