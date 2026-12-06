@@ -1,0 +1,172 @@
+import { accessEntries, accounts, auditLog, gbs } from '@veweb/db';
+import { eq } from 'drizzle-orm';
+import { describe, expect, it } from 'vitest';
+import { createAccount, signedIn, TEST_PASSWORD } from '../test/accounts';
+import { TEST_DATABASE_URL, useTestApi } from '../test/helpers';
+
+describe.skipIf(!TEST_DATABASE_URL)('GBs, admins and access', () => {
+  const t = useTestApi();
+  const db = t.deps.db;
+
+  async function superadmin() {
+    await createAccount(t, 'sara@example.com', { superadmin: true });
+    return signedIn(t, 'sara@example.com', true);
+  }
+
+  async function newGb(admin: Awaited<ReturnType<typeof superadmin>>, name: string) {
+    const res = await admin.call('POST', '/admin/gbs', { name });
+    expect(res.status).toBe(201);
+    return res.body?.gb as { id: string; slug: string };
+  }
+
+  describe('platform', () => {
+    it('lets a superadmin with the app code create GBs with free addresses', async () => {
+      const admin = await superadmin();
+      expect((await newGb(admin, 'GB de Diciembre')).slug).toBe('gb-de-diciembre');
+      expect((await newGb(admin, 'GB de diciembre')).slug).toBe('gb-de-diciembre-2');
+      const log = await db.select().from(auditLog);
+      expect(log.map((l) => l.action)).toEqual(['gb.create', 'gb.create']);
+    });
+
+    it('refuses customers and superadmins without the app code', async () => {
+      await createAccount(t, 'ana@example.com');
+      const customer = await signedIn(t, 'ana@example.com');
+      expect((await customer.call('POST', '/admin/gbs', { name: 'X GB' })).status).toBe(403);
+      await createAccount(t, 'sara@example.com', { superadmin: true });
+      const halfway = await signedIn(t, 'sara@example.com');
+      const res = await halfway.call('POST', '/admin/gbs', { name: 'X GB' });
+      expect(res.body?.error.code).toBe('second_step');
+    });
+
+    it('keeps the root administrator out of every list and untouchable', async () => {
+      const admin = await superadmin();
+      const root = await createAccount(t, 'root@example.com', { superadmin: true, root: true });
+      await createAccount(t, 'otro@example.com');
+      await admin.call('POST', '/admin/superadmins', { email: 'otro@example.com' });
+      const list = await admin.call('GET', '/admin/superadmins');
+      expect(list.body?.superadmins.map((s: { email: string }) => s.email)).toEqual([
+        'otro@example.com',
+        'sara@example.com',
+      ]);
+      expect((await admin.call('DELETE', `/admin/superadmins/${root.id}`)).status).toBe(404);
+      expect((await admin.call('POST', '/admin/superadmins', { email: 'root@example.com' })).status).toBe(404);
+      const [still] = await db.select().from(accounts).where(eq(accounts.id, root.id));
+      expect(still?.isSuperadmin).toBe(true);
+    });
+
+    it('removes a superadmin and signs them out', async () => {
+      const admin = await superadmin();
+      const other = await createAccount(t, 'otro@example.com', { superadmin: true });
+      const theirs = await signedIn(t, 'otro@example.com', true);
+      expect((await admin.call('DELETE', `/admin/superadmins/${other.id}`)).status).toBe(204);
+      expect((await theirs.call('GET', '/auth/me')).body?.account).toBeNull();
+    });
+
+    it('switches the registration mode', async () => {
+      const admin = await superadmin();
+      await admin.call('PATCH', '/admin/settings', { registrationMode: 'open' });
+      const res = await t
+        .browser()
+        .call('POST', '/auth/signup', { email: 'nuevo@example.com', password: TEST_PASSWORD });
+      expect(res.status).toBe(201);
+    });
+
+    it('answers 404 to a malformed id', async () => {
+      const admin = await superadmin();
+      expect((await admin.call('GET', '/admin/gbs/not-a-uuid/admins')).status).toBe(404);
+    });
+  });
+
+  describe('GB admins', () => {
+    it('makes a named admin answer the app code and run only their GBs', async () => {
+      const admin = await superadmin();
+      const mine = await newGb(admin, 'Mi GB');
+      const other = await newGb(admin, 'Otro GB');
+      await createAccount(t, 'gestor@example.com', { totp: true });
+      expect((await admin.call('POST', `/admin/gbs/${mine.id}/admins`, { email: 'gestor@example.com' })).status).toBe(
+        201,
+      );
+
+      const signIn = await t
+        .browser()
+        .call('POST', '/auth/signin', { identifier: 'gestor@example.com', password: TEST_PASSWORD });
+      expect(signIn.body?.secondStep).toBe('code');
+
+      const gestor = await signedIn(t, 'gestor@example.com', true);
+      const list = await gestor.call('GET', '/staff/gbs');
+      expect(list.body?.gbs.map((g: { id: string }) => g.id)).toEqual([mine.id]);
+      expect((await gestor.call('GET', `/staff/gbs/${other.id}`)).status).toBe(404);
+
+      const patch = await gestor.call('PATCH', `/staff/gbs/${mine.id}`, {
+        description: 'Compra conjunta de diciembre',
+        minUnits: 100,
+        terms: 'Condiciones nuevas',
+      });
+      expect(patch.body?.gb).toMatchObject({ minUnits: 100, termsVersion: 2 });
+
+      expect((await gestor.call('POST', `/staff/gbs/${mine.id}/status`, { action: 'open' })).body?.gb.status).toBe(
+        'open',
+      );
+      const bad = await gestor.call('POST', `/staff/gbs/${mine.id}/status`, { action: 'finish' });
+      expect(bad.status).toBe(409);
+    });
+
+    it('needs the app code for staff pages', async () => {
+      await createAccount(t, 'gestor@example.com', { totp: true });
+      const halfway = await signedIn(t, 'gestor@example.com');
+      expect((await halfway.call('GET', '/staff/gbs')).body?.error.code).toBe('second_step');
+    });
+  });
+
+  describe('what customers see', () => {
+    async function setup() {
+      const admin = await superadmin();
+      const gb = await newGb(admin, 'Abierto');
+      await admin.call('POST', `/staff/gbs/${gb.id}/status`, { action: 'open' });
+      await newGb(admin, 'Borrador');
+      const ana = await createAccount(t, 'ana@example.com');
+      return { admin, gb, ana, browser: await signedIn(t, 'ana@example.com') };
+    }
+
+    const slugs = (res: { body: unknown }) => (res.body as { gbs: { slug: string }[] }).gbs.map((g) => g.slug);
+
+    it('lists open GBs, never drafts', async () => {
+      const { browser } = await setup();
+      expect(slugs(await browser.call('GET', '/gbs'))).toEqual(['abierto']);
+      expect((await browser.call('GET', '/gbs/borrador')).status).toBe(404);
+      expect((await browser.call('GET', '/gbs/abierto')).body?.gb).toMatchObject({ name: 'Abierto', isAdmin: false });
+    });
+
+    it('hides a VIP or private GB until the account is on its list', async () => {
+      const { admin, gb, browser } = await setup();
+      await admin.call('PATCH', `/staff/gbs/${gb.id}`, { visibility: 'vip' });
+      expect(slugs(await browser.call('GET', '/gbs'))).toEqual([]);
+      await admin.call('POST', `/staff/gbs/${gb.id}/access/vip`, { email: 'ana@example.com' });
+      expect(slugs(await browser.call('GET', '/gbs'))).toEqual(['abierto']);
+
+      await admin.call('PATCH', `/staff/gbs/${gb.id}`, { visibility: 'visible', privateMode: true });
+      expect(slugs(await browser.call('GET', '/gbs'))).toEqual([]);
+      await admin.call('POST', `/staff/gbs/${gb.id}/access/member`, { email: 'ana@example.com' });
+      expect(slugs(await browser.call('GET', '/gbs'))).toEqual(['abierto']);
+    });
+
+    it('hides every GB from a globally blocked account', async () => {
+      const { admin, browser, ana } = await setup();
+      await admin.call('POST', '/admin/access/blocked', { email: 'ana@example.com' });
+      expect(slugs(await browser.call('GET', '/gbs'))).toEqual([]);
+      const entries = await admin.call('GET', '/admin/access/blocked');
+      expect(entries.body?.entries).toHaveLength(1);
+      await admin.call('DELETE', `/admin/access/blocked/${entries.body?.entries[0].id}`);
+      expect(slugs(await browser.call('GET', '/gbs'))).toEqual(['abierto']);
+      expect(await db.select().from(accessEntries).where(eq(accessEntries.accountId, ana.id))).toHaveLength(0);
+    });
+
+    it('answers a clear message for an unknown email', async () => {
+      const { admin, gb } = await setup();
+      const res = await admin.call('POST', `/staff/gbs/${gb.id}/access/vip`, { email: 'nadie@example.com' });
+      expect(res.status).toBe(404);
+      expect(res.body?.error.message).toMatch(/cree su cuenta/);
+      expect(await db.select().from(gbs)).toHaveLength(2);
+    });
+  });
+});

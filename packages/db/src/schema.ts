@@ -7,6 +7,7 @@ import {
   integer,
   jsonb,
   pgTable,
+  primaryKey,
   smallint,
   text,
   timestamp,
@@ -203,4 +204,87 @@ export const emailOutbox = pgTable(
     createdAt: createdAt(),
   },
   (t) => [index('email_outbox_pending_idx').on(t.status, t.priority, t.sendAfter)],
+);
+
+/**
+ * A group buy. Superadmins create it and name its admins; admins run it.
+ * `status`: draft (only admins see it) → open (customers buy) → closed (no
+ * more orders, payments and shipping go on) → finished.
+ */
+export const gbs = pgTable(
+  'gbs',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    /** Part of the address: /gb/<slug>. Lowercase letters, digits and dashes. */
+    slug: text().notNull(),
+    name: text().notNull(),
+    description: text().notNull().default(''),
+    currency: text().notNull().default('USD'),
+    status: text({ enum: ['draft', 'open', 'closed', 'finished'] })
+      .notNull()
+      .default('draft'),
+    /** visible: listed; hidden: only admins; vip: only VIP members. */
+    visibility: text({ enum: ['visible', 'hidden', 'vip'] })
+      .notNull()
+      .default('visible'),
+    /** Only accounts on the GB's member list can see it. */
+    privateMode: boolean().notNull().default(false),
+    /** When it stops taking orders (shown to customers). */
+    closesAt: timestamp({ withTimezone: true }),
+    /** Units needed for the GB to go ahead; null when there is no minimum. */
+    minUnits: integer(),
+    /** Conditions customers accept before their first order. */
+    terms: text().notNull().default(''),
+    /** Goes up when the conditions change: customers accept them again. */
+    termsVersion: integer().notNull().default(1),
+    /** Unpaid orders are cancelled after this many hours. */
+    autoCancelHours: integer().notNull().default(72),
+    createdBy: uuid().references(() => accounts.id, { onDelete: 'set null' }),
+    createdAt: createdAt(),
+    updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex('gbs_slug_key').on(t.slug),
+    check('gbs_slug_format', sql`${t.slug} ~ '^[a-z0-9]+(-[a-z0-9]+)*$'`),
+    check('gbs_min_units', sql`${t.minUnits} is null or ${t.minUnits} > 0`),
+  ],
+);
+
+/** Who administers each GB. */
+export const gbAdmins = pgTable(
+  'gb_admins',
+  {
+    gbId: uuid()
+      .notNull()
+      .references(() => gbs.id, { onDelete: 'cascade' }),
+    accountId: uuid()
+      .notNull()
+      .references(() => accounts.id, { onDelete: 'cascade' }),
+    addedBy: uuid().references(() => accounts.id, { onDelete: 'set null' }),
+    createdAt: createdAt(),
+  },
+  (t) => [primaryKey({ columns: [t.gbId, t.accountId] }), index('gb_admins_account_idx').on(t.accountId)],
+);
+
+/**
+ * VIP, members (private mode) and blocked accounts. `gbId` null means for
+ * every GB (only superadmins manage those).
+ */
+export const accessEntries = pgTable(
+  'access_entries',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    kind: text({ enum: ['vip', 'member', 'blocked'] }).notNull(),
+    gbId: uuid().references(() => gbs.id, { onDelete: 'cascade' }),
+    accountId: uuid()
+      .notNull()
+      .references(() => accounts.id, { onDelete: 'cascade' }),
+    note: text(),
+    addedBy: uuid().references(() => accounts.id, { onDelete: 'set null' }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    uniqueIndex('access_entries_key').on(t.kind, t.gbId, t.accountId).nullsNotDistinct(),
+    index('access_entries_account_idx').on(t.accountId),
+  ],
 );

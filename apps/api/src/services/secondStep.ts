@@ -3,11 +3,12 @@ import { eq } from 'drizzle-orm';
 import type { Account, Deps } from '../context';
 import { decryptText, encryptText, hashToken } from '../lib/crypto';
 import { ApiError } from '../lib/errors';
+import { administersAnyGb } from './gbs';
 import { matchTotp, newRecoveryCodes, newTotpSecret, normalizeRecoveryCode, otpauthUrl } from '../lib/totp';
 
-/** Admins (superadmins now, GB admins from phase 3) sign in with a code too. */
-export async function isAdmin(_deps: Deps, account: Account): Promise<boolean> {
-  return account.isSuperadmin;
+/** Admins (superadmins and GB admins) sign in with a code too. */
+export async function isAdmin(deps: Deps, account: Account): Promise<boolean> {
+  return account.isSuperadmin || (await administersAnyGb(deps, account.id));
 }
 
 /** What has to happen after the password: nothing, the app code, or setting it up. */

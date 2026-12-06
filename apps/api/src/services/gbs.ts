@@ -1,0 +1,179 @@
+import { accessEntries, accounts, gbAdmins, gbs } from '@veweb/db';
+import { gbAccess, slugify } from '@veweb/domain';
+import { and, asc, eq, inArray, isNull } from 'drizzle-orm';
+import type { Account, Deps } from '../context';
+import { ApiError } from '../lib/errors';
+import { normalizeEmail } from './accounts';
+
+export type Gb = typeof gbs.$inferSelect;
+export type AccessKind = 'vip' | 'member' | 'blocked';
+
+/** The lists an account is on: for every GB (null) or for some GBs. */
+async function entriesOf(deps: Deps, accountId: string) {
+  return deps.db
+    .select({ kind: accessEntries.kind, gbId: accessEntries.gbId })
+    .from(accessEntries)
+    .where(eq(accessEntries.accountId, accountId));
+}
+
+async function adminGbIds(deps: Deps, accountId: string): Promise<Set<string>> {
+  const rows = await deps.db.select({ gbId: gbAdmins.gbId }).from(gbAdmins).where(eq(gbAdmins.accountId, accountId));
+  return new Set(rows.map((r) => r.gbId));
+}
+
+function accessFor(
+  gb: Gb,
+  account: Account,
+  adminOf: Set<string>,
+  entries: { kind: AccessKind; gbId: string | null }[],
+) {
+  const on = (kind: AccessKind, onlyThisGb = false) =>
+    entries.some((e) => e.kind === kind && (e.gbId === gb.id || (!onlyThisGb && e.gbId === null)));
+  return gbAccess({
+    status: gb.status,
+    visibility: gb.visibility,
+    privateMode: gb.privateMode,
+    isGbAdmin: adminOf.has(gb.id),
+    isSuperadmin: account.isSuperadmin,
+    blocked: on('blocked'),
+    vip: on('vip'),
+    member: on('member', true),
+  });
+}
+
+/** Whether the account administers at least one GB (then it signs in with the app code). */
+export async function administersAnyGb(deps: Deps, accountId: string): Promise<boolean> {
+  return (await adminGbIds(deps, accountId)).size > 0;
+}
+
+/** The GBs an account can see, with what it may do in each. */
+export async function gbsFor(deps: Deps, account: Account) {
+  const [adminOf, entries] = await Promise.all([adminGbIds(deps, account.id), entriesOf(deps, account.id)]);
+  const rows = await deps.db.select().from(gbs).orderBy(asc(gbs.closesAt), asc(gbs.name));
+  return rows
+    .map((gb) => ({ gb, access: accessFor(gb, account, adminOf, entries) }))
+    .filter((r) => r.access !== 'none');
+}
+
+/** One GB by its address, or a 404 when the account may not see it. */
+export async function gbForAccount(deps: Deps, account: Account, slug: string) {
+  const [gb] = await deps.db.select().from(gbs).where(eq(gbs.slug, slug));
+  if (!gb) throw ApiError.notFound('Este GB no existe o no tienes acceso.');
+  const [adminOf, entries] = await Promise.all([adminGbIds(deps, account.id), entriesOf(deps, account.id)]);
+  const access = accessFor(gb, account, adminOf, entries);
+  if (access === 'none') throw ApiError.notFound('Este GB no existe o no tienes acceso.');
+  return { gb, access };
+}
+
+/** A GB the account administers, or a 404 (never a hint that it exists). */
+export async function managedGb(deps: Deps, account: Account, gbId: string): Promise<Gb> {
+  const [gb] = await deps.db.select().from(gbs).where(eq(gbs.id, gbId));
+  if (gb) {
+    if (account.isSuperadmin) return gb;
+    const [row] = await deps.db
+      .select()
+      .from(gbAdmins)
+      .where(and(eq(gbAdmins.gbId, gbId), eq(gbAdmins.accountId, account.id)));
+    if (row) return gb;
+  }
+  throw ApiError.notFound('Este GB no existe o no lo administras.');
+}
+
+export async function managedGbs(deps: Deps, account: Account): Promise<Gb[]> {
+  if (account.isSuperadmin) return deps.db.select().from(gbs).orderBy(asc(gbs.name));
+  const ids = [...(await adminGbIds(deps, account.id))];
+  if (ids.length === 0) return [];
+  return deps.db.select().from(gbs).where(inArray(gbs.id, ids)).orderBy(asc(gbs.name));
+}
+
+/** A free address for a new GB: the name's slug, with -2, -3… when taken. */
+export async function freeSlug(deps: Deps, wanted: string): Promise<string> {
+  const base = slugify(wanted) || 'gb';
+  for (let n = 1; n < 100; n += 1) {
+    const slug = n === 1 ? base : `${base}-${n}`;
+    const [taken] = await deps.db.select({ id: gbs.id }).from(gbs).where(eq(gbs.slug, slug));
+    if (!taken) return slug;
+  }
+  throw ApiError.conflict('slug_taken', 'Ya hay muchos GB con ese nombre. Elige otro.');
+}
+
+/**
+ * An existing, active, ordinary account by email. The root administrator is
+ * never found this way: it does not appear anywhere.
+ */
+export async function accountByEmail(deps: Deps, rawEmail: string): Promise<Account> {
+  const [account] = await deps.db
+    .select()
+    .from(accounts)
+    .where(and(eq(accounts.email, normalizeEmail(rawEmail)), eq(accounts.isRoot, false)));
+  if (!account) {
+    throw ApiError.notFound('No hay ninguna cuenta con ese correo. Pide a esa persona que cree su cuenta primero.');
+  }
+  return account;
+}
+
+/** The entries of one list (of a GB, or global with gbId null), with emails. */
+export async function listEntries(deps: Deps, gbId: string | null, kind: AccessKind) {
+  return deps.db
+    .select({ id: accessEntries.id, email: accounts.email, note: accessEntries.note, createdAt: accessEntries.createdAt })
+    .from(accessEntries)
+    .innerJoin(accounts, eq(accounts.id, accessEntries.accountId))
+    .where(
+      and(
+        eq(accessEntries.kind, kind),
+        gbId === null ? isNull(accessEntries.gbId) : eq(accessEntries.gbId, gbId),
+        eq(accounts.isRoot, false),
+      ),
+    )
+    .orderBy(asc(accounts.email));
+}
+
+export async function addEntry(
+  deps: Deps,
+  actor: Account,
+  gbId: string | null,
+  kind: AccessKind,
+  email: string,
+  note?: string,
+) {
+  const account = await accountByEmail(deps, email);
+  await deps.db
+    .insert(accessEntries)
+    .values({ kind, gbId, accountId: account.id, note: note ?? null, addedBy: actor.isRoot ? null : actor.id })
+    .onConflictDoNothing();
+  return account;
+}
+
+export async function removeEntry(deps: Deps, gbId: string | null, entryId: string): Promise<boolean> {
+  const removed = await deps.db
+    .delete(accessEntries)
+    .where(
+      and(
+        eq(accessEntries.id, entryId),
+        gbId === null ? isNull(accessEntries.gbId) : eq(accessEntries.gbId, gbId),
+      ),
+    )
+    .returning({ id: accessEntries.id });
+  return removed.length > 0;
+}
+
+/** What a customer sees of a GB. */
+export function publicGb(gb: Gb, access: 'admin' | 'view') {
+  return {
+    id: gb.id,
+    slug: gb.slug,
+    name: gb.name,
+    description: gb.description,
+    currency: gb.currency,
+    status: gb.status,
+    closesAt: gb.closesAt,
+    minUnits: gb.minUnits,
+    isAdmin: access === 'admin',
+  };
+}
+
+/** Everything about a GB, for its admins. */
+export function staffGb(gb: Gb) {
+  return { ...gb };
+}
+
