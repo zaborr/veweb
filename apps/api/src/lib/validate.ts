@@ -22,3 +22,11 @@ export async function readBody<S extends z.ZodType>(c: Context, schema: S): Prom
   }
   return result.data;
 }
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** An id from the address; anything else is a 404, not a database error. */
+export function idParam(value: string | undefined): string {
+  if (!value || !UUID.test(value)) throw ApiError.notFound();
+  return value.toLowerCase();
+}

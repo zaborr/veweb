@@ -3,7 +3,10 @@ import { secureHeaders } from 'hono/secure-headers';
 import { loadSession } from './auth/session';
 import type { AppEnv, Deps } from './context';
 import { ApiError, errorBody } from './lib/errors';
+import { adminRoutes } from './routes/admin';
 import { authRoutes } from './routes/auth';
+import { gbRoutes } from './routes/gbs';
+import { staffRoutes } from './routes/staff';
 
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 
@@ -41,6 +44,9 @@ export function createApp(deps: Deps) {
 
   app.get('/health', (c) => c.json({ ok: true }));
   app.route('/auth', authRoutes());
+  app.route('/admin', adminRoutes());
+  app.route('/staff', staffRoutes());
+  app.route('/gbs', gbRoutes());
 
   app.notFound((c) => c.json({ error: { code: 'not_found', message: 'No existe.' } }, 404));
 

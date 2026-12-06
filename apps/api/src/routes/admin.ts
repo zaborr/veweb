@@ -1,0 +1,191 @@
+import { accounts, gbAdmins, gbs, platformSettings } from '@veweb/db';
+import { and, asc, eq } from 'drizzle-orm';
+import { Hono } from 'hono';
+import { z } from 'zod';
+import { requireSuperadmin } from '../auth/guards';
+import { endAllSessions } from '../auth/session';
+import type { AppEnv } from '../context';
+import { ApiError } from '../lib/errors';
+import { idParam, readBody } from '../lib/validate';
+import { audit } from '../services/audit';
+import {
+  accountByEmail,
+  addEntry,
+  freeSlug,
+  listEntries,
+  managedGb,
+  removeEntry,
+  staffGb,
+  type AccessKind,
+} from '../services/gbs';
+
+const email = z.preprocess(
+  (v) => (typeof v === 'string' ? v.trim() : v),
+  z.email({ error: 'Escribe un correo válido.' }),
+);
+const kinds = ['vip', 'member', 'blocked'] as const;
+/** The list named in the address, or a 404. */
+const listKind = (value: string): AccessKind => {
+  const found = kinds.find((k) => k === value);
+  if (!found) throw ApiError.notFound('Lista desconocida.');
+  return found;
+};
+
+/** The platform: GBs and their admins, superadmins, global lists, settings. Superadmins only. */
+export function adminRoutes() {
+  const app = new Hono<AppEnv>();
+
+  app.use('/*', async (c, next) => {
+    requireSuperadmin(c);
+    await next();
+  });
+
+  app.get('/gbs', async (c) => {
+    const rows = await c.get('deps').db.select().from(gbs).orderBy(asc(gbs.name));
+    return c.json({ gbs: rows.map(staffGb) });
+  });
+
+  app.post('/gbs', async (c) => {
+    const deps = c.get('deps');
+    const actor = requireSuperadmin(c);
+    const body = await readBody(
+      c,
+      z.object({ name: z.string().trim().min(2, 'Escribe un nombre de al menos 2 letras.').max(80) }),
+    );
+    const slug = await freeSlug(deps, body.name);
+    const [gb] = await deps.db
+      .insert(gbs)
+      .values({ name: body.name, slug, createdBy: actor.isRoot ? null : actor.id })
+      .returning();
+    if (!gb) throw new Error('GB not created');
+    await audit(deps, actor, 'gb.create', { gbId: gb.id, details: { name: gb.name } });
+    return c.json({ gb: staffGb(gb) }, 201);
+  });
+
+  app.get('/gbs/:id/admins', async (c) => {
+    const deps = c.get('deps');
+    const gb = await managedGb(deps, requireSuperadmin(c), idParam(c.req.param('id')));
+    const rows = await deps.db
+      .select({ id: accounts.id, email: accounts.email })
+      .from(gbAdmins)
+      .innerJoin(accounts, eq(accounts.id, gbAdmins.accountId))
+      .where(and(eq(gbAdmins.gbId, gb.id), eq(accounts.isRoot, false)))
+      .orderBy(asc(accounts.email));
+    return c.json({ admins: rows });
+  });
+
+  app.post('/gbs/:id/admins', async (c) => {
+    const deps = c.get('deps');
+    const actor = requireSuperadmin(c);
+    const gb = await managedGb(deps, actor, idParam(c.req.param('id')));
+    const body = await readBody(c, z.object({ email }));
+    const account = await accountByEmail(deps, body.email);
+    await deps.db
+      .insert(gbAdmins)
+      .values({ gbId: gb.id, accountId: account.id, addedBy: actor.isRoot ? null : actor.id })
+      .onConflictDoNothing();
+    await audit(deps, actor, 'gb.admin.add', { gbId: gb.id, type: 'account', id: account.id });
+    return c.json({ admin: { id: account.id, email: account.email } }, 201);
+  });
+
+  app.delete('/gbs/:id/admins/:accountId', async (c) => {
+    const deps = c.get('deps');
+    const actor = requireSuperadmin(c);
+    const gb = await managedGb(deps, actor, idParam(c.req.param('id')));
+    const accountId = idParam(c.req.param('accountId'));
+    await deps.db.delete(gbAdmins).where(and(eq(gbAdmins.gbId, gb.id), eq(gbAdmins.accountId, accountId)));
+    await audit(deps, actor, 'gb.admin.remove', { gbId: gb.id, type: 'account', id: accountId });
+    return c.body(null, 204);
+  });
+
+  /** Superadmins, without the root administrator: it appears in no list. */
+  app.get('/superadmins', async (c) => {
+    const rows = await c
+      .get('deps')
+      .db.select({ id: accounts.id, email: accounts.email })
+      .from(accounts)
+      .where(and(eq(accounts.isSuperadmin, true), eq(accounts.isRoot, false)))
+      .orderBy(asc(accounts.email));
+    return c.json({ superadmins: rows });
+  });
+
+  app.post('/superadmins', async (c) => {
+    const deps = c.get('deps');
+    const actor = requireSuperadmin(c);
+    const body = await readBody(c, z.object({ email }));
+    const account = await accountByEmail(deps, body.email);
+    await deps.db.update(accounts).set({ isSuperadmin: true }).where(eq(accounts.id, account.id));
+    await audit(deps, actor, 'superadmin.add', { type: 'account', id: account.id });
+    return c.json({ superadmin: { id: account.id, email: account.email } }, 201);
+  });
+
+  app.delete('/superadmins/:accountId', async (c) => {
+    const deps = c.get('deps');
+    const actor = requireSuperadmin(c);
+    const accountId = idParam(c.req.param('accountId'));
+    // The root administrator is changed only in the .env: the API refuses it
+    // whatever the page sends, and answers as if it did not exist.
+    const [target] = await deps.db.select().from(accounts).where(eq(accounts.id, accountId));
+    if (!target || target.isRoot || !target.isSuperadmin) throw ApiError.notFound();
+    await deps.db
+      .update(accounts)
+      .set({ isSuperadmin: false, sessionVersion: target.sessionVersion + 1 })
+      .where(and(eq(accounts.id, accountId), eq(accounts.isRoot, false)));
+    await endAllSessions(deps, accountId);
+    await audit(deps, actor, 'superadmin.remove', { type: 'account', id: accountId });
+    return c.body(null, 204);
+  });
+
+  app.get('/settings', async (c) => {
+    const [row] = await c.get('deps').db.select().from(platformSettings).where(eq(platformSettings.id, 1));
+    return c.json({ settings: row });
+  });
+
+  app.patch('/settings', async (c) => {
+    const deps = c.get('deps');
+    const actor = requireSuperadmin(c);
+    const body = await readBody(
+      c,
+      z
+        .object({
+          registrationMode: z.enum(['open', 'invite']),
+          retentionDays: z.number().int().min(7, 'Mínimo 7 días.').max(3650),
+          banner: z.string().trim().max(300).nullable(),
+        })
+        .partial(),
+    );
+    const [row] = await deps.db
+      .update(platformSettings)
+      .set({ ...body, updatedAt: deps.now() })
+      .where(eq(platformSettings.id, 1))
+      .returning();
+    await audit(deps, actor, 'settings.update', { details: body });
+    return c.json({ settings: row });
+  });
+
+  /** Lists for every GB: global VIP and blocked. */
+  app.get('/access/:kind', async (c) => {
+    const k = listKind(c.req.param('kind'));
+    return c.json({ entries: await listEntries(c.get('deps'), null, k) });
+  });
+
+  app.post('/access/:kind', async (c) => {
+    const deps = c.get('deps');
+    const actor = requireSuperadmin(c);
+    const k = listKind(c.req.param('kind'));
+    const body = await readBody(c, z.object({ email, note: z.string().trim().max(200).optional() }));
+    const account = await addEntry(deps, actor, null, k, body.email, body.note);
+    await audit(deps, actor, `access.${k}.add`, { type: 'account', id: account.id });
+    return c.body(null, 204);
+  });
+
+  app.delete('/access/:kind/:entryId', async (c) => {
+    const deps = c.get('deps');
+    const actor = requireSuperadmin(c);
+    if (!(await removeEntry(deps, null, idParam(c.req.param('entryId'))))) throw ApiError.notFound();
+    await audit(deps, actor, 'access.remove', { type: 'entry', id: idParam(c.req.param('entryId')) });
+    return c.body(null, 204);
+  });
+
+  return app;
+}
