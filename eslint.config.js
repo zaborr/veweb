@@ -4,7 +4,16 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
-  { ignores: ['**/dist/**', 'e2e/test-results/**', 'e2e/playwright-report/**', '**/coverage/**', '**/node_modules/**', '**/drizzle/**'] },
+  {
+    ignores: [
+      '**/dist/**',
+      'e2e/test-results/**',
+      'e2e/playwright-report/**',
+      '**/coverage/**',
+      '**/node_modules/**',
+      '**/drizzle/**',
+    ],
+  },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {

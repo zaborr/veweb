@@ -22,7 +22,9 @@ const url = process.env.DATABASE_URL;
 if (!url) throw new Error('DATABASE_URL is required');
 
 const pool = createPool(url, 1);
-await pool.query('drop schema if exists public cascade; drop schema if exists drizzle cascade; create schema public');
+await pool.query(
+  'drop schema if exists public cascade; drop schema if exists drizzle cascade; create schema public',
+);
 await runMigrations(url);
 const db = createDb(pool);
 
@@ -40,7 +42,9 @@ const [gb] = await db
   .returning();
 if (!gb) throw new Error('GB not created');
 const [product] = await db.insert(products).values({ gbId: gb.id, name: 'Caja azul' }).returning();
-await db.insert(productVariants).values({ productId: product!.id, name: 'Grande', priceCents: 2500, stock: 10 });
+await db
+  .insert(productVariants)
+  .values({ productId: product!.id, name: 'Grande', priceCents: 2500, stock: 10 });
 await db.insert(shippingZones).values({ gbId: gb.id, name: 'España', priceCents: 500 });
 await db.insert(paymentMethods).values({
   gbId: gb.id,
