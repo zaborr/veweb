@@ -33,8 +33,10 @@ describe.skipIf(!TEST_DATABASE_URL)('catalogue', () => {
 
   it('reorders products and GBs', async () => {
     const { admin, gb, customer } = await setup();
-    const a = (await admin.call('POST', `/staff/gbs/${gb.id}/products`, product({ name: 'A' }))).body?.id as string;
-    const b = (await admin.call('POST', `/staff/gbs/${gb.id}/products`, product({ name: 'B' }))).body?.id as string;
+    const a = (await admin.call('POST', `/staff/gbs/${gb.id}/products`, product({ name: 'A' }))).body
+      ?.id as string;
+    const b = (await admin.call('POST', `/staff/gbs/${gb.id}/products`, product({ name: 'B' }))).body
+      ?.id as string;
     expect((await admin.call('PUT', `/staff/gbs/${gb.id}/products/order`, { ids: [b, a] })).status).toBe(204);
     const catalog = await admin.call('GET', `/staff/gbs/${gb.id}/catalog`);
     expect(catalog.body?.products.map((p: { name: string }) => p.name)).toEqual(['B', 'A']);

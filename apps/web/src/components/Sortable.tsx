@@ -57,7 +57,12 @@ export function Sortable<T>({ items, getId, render, getName, onReorder, classNam
     for (const [id, el] of refs.current) {
       if (id === dragging) continue;
       const box = el.getBoundingClientRect();
-      if (e.clientX >= box.left && e.clientX <= box.right && e.clientY >= box.top && e.clientY <= box.bottom) {
+      if (
+        e.clientX >= box.left &&
+        e.clientX <= box.right &&
+        e.clientY >= box.top &&
+        e.clientY <= box.bottom
+      ) {
         setOrder((current) => {
           const next = current.filter((x) => x !== dragging);
           next.splice(current.indexOf(id), 0, dragging);

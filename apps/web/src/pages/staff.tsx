@@ -420,20 +420,20 @@ export function StaffProductsPage() {
           <div className="flex items-center justify-between gap-3">
             <h2 className="m-0 text-lg">{t('Productos')}</h2>
             <div className="flex gap-2">
-            {(catalog.data?.products.length ?? 0) > 1 && (
-              <Button tone="secondary" onClick={() => setSortingProducts((on) => !on)}>
-                {sortingProducts ? t('Hecho') : t('Ordenar')}
-              </Button>
-            )}
-            {!sortingProducts && (
-            <Link
-              to="/staff/gb/$id/producto/$productId"
-              params={{ id, productId: 'nuevo' }}
-              className={buttonClass('primary')}
-            >
-              {t('+ Nuevo producto')}
-            </Link>
-            )}
+              {(catalog.data?.products.length ?? 0) > 1 && (
+                <Button tone="secondary" onClick={() => setSortingProducts((on) => !on)}>
+                  {sortingProducts ? t('Hecho') : t('Ordenar')}
+                </Button>
+              )}
+              {!sortingProducts && (
+                <Link
+                  to="/staff/gb/$id/producto/$productId"
+                  params={{ id, productId: 'nuevo' }}
+                  className={buttonClass('primary')}
+                >
+                  {t('+ Nuevo producto')}
+                </Link>
+              )}
             </div>
           </div>
           {catalog.data?.products.length === 0 && (
@@ -480,37 +480,39 @@ export function StaffProductsPage() {
               getId={(c) => c.id}
               getName={(c) => c.name}
               render={(c) => (
-                <span className="flex min-h-11 items-center rounded-[12px] border border-line px-3">{c.name}</span>
+                <span className="flex min-h-11 items-center rounded-[12px] border border-line px-3">
+                  {c.name}
+                </span>
               )}
               onReorder={(ids) => orderCategories.mutate(ids)}
             />
           ) : (
-          <ul className="m-0 flex list-none flex-col gap-2 p-0">
-            {catalog.data?.categories.map((c) => (
-              <li key={c.id} className="flex items-center justify-between gap-2">
-                <span>
-                  {c.name}
-                  {c.nameEn && <span className="text-ink-muted"> · {c.nameEn}</span>}
-                </span>
-                <button
-                  type="button"
-                  className="min-h-11 px-2 text-sm font-semibold text-danger"
-                  onClick={() => {
-                    if (
-                      window.confirm(
-                        t('¿Quitar la categoría «{name}»? Sus productos se quedan sin categoría.', {
-                          name: c.name,
-                        }),
+            <ul className="m-0 flex list-none flex-col gap-2 p-0">
+              {catalog.data?.categories.map((c) => (
+                <li key={c.id} className="flex items-center justify-between gap-2">
+                  <span>
+                    {c.name}
+                    {c.nameEn && <span className="text-ink-muted"> · {c.nameEn}</span>}
+                  </span>
+                  <button
+                    type="button"
+                    className="min-h-11 px-2 text-sm font-semibold text-danger"
+                    onClick={() => {
+                      if (
+                        window.confirm(
+                          t('¿Quitar la categoría «{name}»? Sus productos se quedan sin categoría.', {
+                            name: c.name,
+                          }),
+                        )
                       )
-                    )
-                      removeCategory.mutate(c.id);
-                  }}
-                >
-                  {t('Quitar')}
-                </button>
-              </li>
-            ))}
-          </ul>
+                        removeCategory.mutate(c.id);
+                    }}
+                  >
+                    {t('Quitar')}
+                  </button>
+                </li>
+              ))}
+            </ul>
           )}
           <form
             className="flex flex-col gap-2"

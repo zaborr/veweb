@@ -86,11 +86,7 @@ export async function managedGbs(deps: Deps, account: Account): Promise<Gb[]> {
   if (account.isSuperadmin) return deps.db.select().from(gbs).orderBy(asc(gbs.position), asc(gbs.name));
   const ids = [...(await adminGbIds(deps, account.id))];
   if (ids.length === 0) return [];
-  return deps.db
-    .select()
-    .from(gbs)
-    .where(inArray(gbs.id, ids))
-    .orderBy(asc(gbs.position), asc(gbs.name));
+  return deps.db.select().from(gbs).where(inArray(gbs.id, ids)).orderBy(asc(gbs.position), asc(gbs.name));
 }
 
 /** Position for a new GB: before all the others, so it shows first. */
