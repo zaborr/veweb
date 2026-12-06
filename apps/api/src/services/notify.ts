@@ -21,16 +21,14 @@ export async function notify(
 ): Promise<number> {
   const ids = [...new Set(accountIds.filter((id): id is string => Boolean(id)))];
   if (ids.length === 0) return 0;
-  await deps.db
-    .insert(notifications)
-    .values(
-      ids.map((accountId) => ({
-        accountId,
-        title: note.title,
-        body: note.body ?? '',
-        link: note.link ?? null,
-      })),
-    );
+  await deps.db.insert(notifications).values(
+    ids.map((accountId) => ({
+      accountId,
+      title: note.title,
+      body: note.body ?? '',
+      link: note.link ?? null,
+    })),
+  );
   const rows = await deps.db.select().from(accounts).where(inArray(accounts.id, ids));
   const to = rows.filter((a) => a.email && a.emailNotifications && a.status === 'active');
   if (to.length > 0) {
