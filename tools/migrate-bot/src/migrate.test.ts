@@ -128,7 +128,10 @@ async function seedBot(client: pg.ClientBase) {
       JSON.stringify([{ id: 'es', name: 'España', price: 500, freeFrom: 10000, isActive: true }]),
     ],
   );
-  await client.query(`insert into categories (id, shop_id, title, sort_order) values ($1, $2, 'Viales', 1)`, [CAT, SHOP]);
+  await client.query(`insert into categories (id, shop_id, title, sort_order) values ($1, $2, 'Viales', 1)`, [
+    CAT,
+    SHOP,
+  ]);
   await client.query(
     `insert into products (id, shop_id, category_id, title, price, image_url, stock, kind, price_tiers, created_at) values
      ($1, $4, $5, 'Simple', 1000, 'https://bot.example/api/images/${IMAGE}', 7, 'sale', $6, now() - interval '3 days'),
@@ -141,7 +144,11 @@ async function seedBot(client: pg.ClientBase) {
      ($1, $3, '["Rojo"]', null, 3, 0), ($2, $3, '["Azul"]', 2500, -1, 1)`,
     [RED, BLUE, WITH_VARIANTS],
   );
-  await client.query(`insert into images (id, shop_id, mime, data) values ($1, $2, 'image/png', $3)`, [IMAGE, SHOP, PNG]);
+  await client.query(`insert into images (id, shop_id, mime, data) values ($1, $2, 'image/png', $3)`, [
+    IMAGE,
+    SHOP,
+    PNG,
+  ]);
   await client.query(
     `insert into orders (id, shop_id, user_id, status, total, fee, shipping, testing, currency, amount_paid, payment_log,
        payment_tx_hash, payment_method_id, amount_submitted, carrier, tracking_number, created_at) values
@@ -154,7 +161,13 @@ async function seedBot(client: pg.ClientBase) {
       CANCELLED,
       SHOP,
       JSON.stringify([
-        { type: 'payment', amount: 3800, network: 'USDC · Base', txHash: PAID_HASH, at: '2026-11-01T10:00:00Z' },
+        {
+          type: 'payment',
+          amount: 3800,
+          network: 'USDC · Base',
+          txHash: PAID_HASH,
+          at: '2026-11-01T10:00:00Z',
+        },
         { type: 'refund', amount: 100, network: null, txHash: null, at: '2026-11-02T10:00:00Z' },
       ]),
       REVIEW_HASH,
@@ -186,7 +199,9 @@ async function seedBot(client: pg.ClientBase) {
     `insert into testing_reports (id, testing_id, shop_id, mime, data) values ($1, $2, $3, 'application/pdf', $4)`,
     [REPORT, TESTING, SHOP, PDF],
   );
-  await client.query(`insert into disclaimer_acceptances (shop_id, user_id, version) values ($1, 100, 2)`, [SHOP]);
+  await client.query(`insert into disclaimer_acceptances (shop_id, user_id, version) values ($1, 100, 2)`, [
+    SHOP,
+  ]);
   await client.query(
     `insert into platform_settings values (1, 45, '{"userIds":[100]}', '{}', '{}', '[]', 'Usad la web', false)`,
   );
@@ -218,6 +233,8 @@ describe.skipIf(!url)('copy from the bot', () => {
     try {
       await seedBot(client);
     } finally {
+      // The connection goes back to the pool: veweb's tables again.
+      await client.query('reset search_path');
       client.release();
     }
   });
@@ -245,7 +262,13 @@ describe.skipIf(!url)('copy from the bot', () => {
   it('makes claimable accounts, superadmins and GB teams', async () => {
     await migrate();
     const all = await db.select().from(accounts);
-    expect(all.map((a) => a.legacyUsername).sort()).toEqual(['@organizer', '@vipper', 'ana', 'root', 'tg:200']);
+    expect(all.map((a) => a.legacyUsername).sort()).toEqual([
+      '@organizer',
+      '@vipper',
+      'ana',
+      'root',
+      'tg:200',
+    ]);
     expect(all.every((a) => a.status === 'claimable' && a.email === null)).toBe(true);
     expect(all.find((a) => a.legacyUsername === 'root')?.isSuperadmin).toBe(true);
     expect(all.find((a) => a.legacyUsername === 'ana')?.passwordHash).toBe('c2FsdDI=:aGFzaDI=');
@@ -259,7 +282,11 @@ describe.skipIf(!url)('copy from the bot', () => {
     const team = await db.select().from(gbAdmins).where(eq(gbAdmins.gbId, gb!.id));
     expect(team).toHaveLength(1);
     const lists = await db.select().from(accessEntries);
-    expect(lists.map((l) => `${l.kind}:${l.gbId ? 'gb' : 'all'}`).sort()).toEqual(['blocked:gb', 'vip:all', 'vip:gb']);
+    expect(lists.map((l) => `${l.kind}:${l.gbId ? 'gb' : 'all'}`).sort()).toEqual([
+      'blocked:gb',
+      'vip:all',
+      'vip:gb',
+    ]);
   });
 
   it('copies the catalogue, its image, shipping and payment methods', async () => {
@@ -289,7 +316,13 @@ describe.skipIf(!url)('copy from the bot', () => {
     const all = await db.select().from(orders).orderBy(asc(orders.number));
     expect(all.map((o) => o.status)).toEqual(['shipped', 'payment_review', 'cancelled']);
     expect(all.every((o) => o.legacy && o.addressData === null)).toBe(true);
-    expect(all[0]).toMatchObject({ itemsCents: 3300, shippingCents: 500, totalCents: 3800, paidCents: 3800, tracking: 'GLS · X1' });
+    expect(all[0]).toMatchObject({
+      itemsCents: 3300,
+      shippingCents: 500,
+      totalCents: 3800,
+      paidCents: 3800,
+      tracking: 'GLS · X1',
+    });
 
     const lines = await db.select().from(orderItems).where(eq(orderItems.orderId, all[0]!.id));
     expect(lines.map((l) => [l.productName, l.lineCents])).toEqual([
@@ -318,7 +351,12 @@ describe.skipIf(!url)('copy from the bot', () => {
   it('copies testings, entries and the kept report', async () => {
     await migrate();
     const [testing] = await db.select().from(testings);
-    expect(testing).toMatchObject({ title: 'Simple · Janoshik', status: 'reported', feeMode: 'optional', feeCents: 500 });
+    expect(testing).toMatchObject({
+      title: 'Simple · Janoshik',
+      status: 'reported',
+      feeMode: 'optional',
+      feeCents: 500,
+    });
     expect(testing?.tiers).toEqual([{ name: 'Pureza', costCents: 15000 }]);
     expect(testing?.description).toContain('00000abc');
     expect(await db.select().from(testingEntries)).toHaveLength(1);

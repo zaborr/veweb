@@ -66,11 +66,17 @@ const IMAGE_ID = /images\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a
 
 /** The real type of a file, from its first bytes. */
 export function fileType(bytes: Buffer): { mime: string; ext: string; image: boolean } | null {
-  if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return { mime: 'image/jpeg', ext: 'jpg', image: true };
-  if (bytes.subarray(0, 4).toString('latin1') === '\x89PNG') return { mime: 'image/png', ext: 'png', image: true };
-  if (bytes.subarray(0, 4).toString('latin1') === 'RIFF' && bytes.subarray(8, 12).toString('latin1') === 'WEBP')
+  if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff)
+    return { mime: 'image/jpeg', ext: 'jpg', image: true };
+  if (bytes.subarray(0, 4).toString('latin1') === '\x89PNG')
+    return { mime: 'image/png', ext: 'png', image: true };
+  if (
+    bytes.subarray(0, 4).toString('latin1') === 'RIFF' &&
+    bytes.subarray(8, 12).toString('latin1') === 'WEBP'
+  )
     return { mime: 'image/webp', ext: 'webp', image: true };
-  if (bytes.subarray(0, 5).toString('latin1') === '%PDF-') return { mime: 'application/pdf', ext: 'pdf', image: false };
+  if (bytes.subarray(0, 5).toString('latin1') === '%PDF-')
+    return { mime: 'application/pdf', ext: 'pdf', image: false };
   return null;
 }
 
@@ -105,7 +111,9 @@ export function hashKeys(chain: Chain | null, raw: string): { chain: Chain; hash
   return solana.ok ? [{ chain: 'solana', hash: solana.hash }] : [];
 }
 
-export function orderStatus(order: BotOrder): 'awaiting_payment' | 'payment_review' | 'paid' | 'shipped' | 'cancelled' {
+export function orderStatus(
+  order: BotOrder,
+): 'awaiting_payment' | 'payment_review' | 'paid' | 'shipped' | 'cancelled' {
   switch (order.status) {
     case 'paid':
       return 'paid';
@@ -186,7 +194,12 @@ export function planMigration(bot: BotData, now: Date): Plan {
 
   // --- Lists: VIP, members, blocked.
   const accessKeys = new Set<string>();
-  const addAccess = (kind: 'vip' | 'member' | 'blocked', gbId: string | null, list: VipList | undefined, what: string) => {
+  const addAccess = (
+    kind: 'vip' | 'member' | 'blocked',
+    gbId: string | null,
+    list: VipList | undefined,
+    what: string,
+  ) => {
     for (const telegramId of list?.userIds ?? []) {
       const accountId = account(telegramId);
       if (!accountId) {
@@ -292,7 +305,15 @@ export function planMigration(bot: BotData, now: Date): Plan {
       const address = chain === 'solana' ? setup?.solanaAddress : setup?.evmAddress;
       if (!chain || !address || (pair.token !== 'USDC' && pair.token !== 'EURC')) continue;
       const id = randomUUID();
-      plan.paymentMethods.push({ id, gbId, kind: 'crypto', chain, token: pair.token, address, position: position++ });
+      plan.paymentMethods.push({
+        id,
+        gbId,
+        kind: 'crypto',
+        chain,
+        token: pair.token,
+        address,
+        position: position++,
+      });
       methodOf.set(`${shop.id}|${pair.token.toLowerCase()}-${chain}`, id);
     }
     for (const manual of setup?.manual ?? []) {
@@ -337,7 +358,8 @@ export function planMigration(bot: BotData, now: Date): Plan {
     const imageId = product.imageUrl?.match(IMAGE_ID)?.[1];
     const image = imageId ? images.get(imageId) : undefined;
     const imageFileId = image ? addFile(image, gbId, 'image') : null;
-    if (product.imageUrl && !imageFileId) skip('product images not kept in the bot (outside links or unreadable)');
+    if (product.imageUrl && !imageFileId)
+      skip('product images not kept in the bot (outside links or unreadable)');
     const position = positionIn.get(gbId) ?? 0;
     positionIn.set(gbId, position + 1);
     if (product.vipOnly) skip('VIP-only products: copied hidden (no such option on the web)');
@@ -517,7 +539,9 @@ export function planMigration(bot: BotData, now: Date): Plan {
       const paymentId = randomUUID();
       const chain = chainOf(order.paymentMethodId, order.paymentNetwork);
       const hash = hashKeys(chain, order.paymentTxHash)[0];
-      const methodId = order.paymentMethodId ? (methodOf.get(`${order.shopId}|${order.paymentMethodId}`) ?? null) : null;
+      const methodId = order.paymentMethodId
+        ? (methodOf.get(`${order.shopId}|${order.paymentMethodId}`) ?? null)
+        : null;
       plan.payments.push({
         id: paymentId,
         orderId: id,
@@ -525,7 +549,8 @@ export function planMigration(bot: BotData, now: Date): Plan {
         kind: 'crypto',
         chain: hash?.chain ?? chain,
         txHash: hash?.hash ?? order.paymentTxHash,
-        expectedCents: order.amountSubmitted > 0 ? order.amountSubmitted : Math.max(0, order.total - order.amountPaid),
+        expectedCents:
+          order.amountSubmitted > 0 ? order.amountSubmitted : Math.max(0, order.total - order.amountPaid),
         check: hash ? 'pending' : 'failed',
         nextCheckAt: now,
         note: 'Enviado en el bot, pendiente de revisar.',
