@@ -1,0 +1,36 @@
+# Development services. The apps run on the host with `npm run dev:*`.
+#
+#   cp .env.example .env
+#   docker compose up -d
+#   npm run db:migrate
+#
+# Production lives in deploy/ (added in phase 6).
+
+services:
+  postgres:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: veweb
+      POSTGRES_PASSWORD: veweb
+      POSTGRES_DB: veweb
+    ports:
+      - '127.0.0.1:5432:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U veweb -d veweb']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Catches every email sent in development: http://localhost:8025
+  mailpit:
+    image: axllent/mailpit:latest
+    restart: unless-stopped
+    ports:
+      - '127.0.0.1:1025:1025'
+      - '127.0.0.1:8025:8025'
+
+volumes:
+  pgdata:
