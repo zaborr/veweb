@@ -1,12 +1,55 @@
-// Jobs are added phase by phase (payment checks, email outbox, clean-up).
+import { loadConfig } from '@veweb/config';
+import { createDb, createPool } from '@veweb/db';
+import { brevoTransport, smtpTransport } from '@veweb/mail';
+import { cleanUp } from './cleanup';
+import { sendDueEmails } from './outbox';
+
+const config = loadConfig();
+const pool = createPool(config.DATABASE_URL, 4);
+const db = createDb(pool);
+const transport =
+  config.MAIL_PROVIDER === 'brevo' && config.BREVO_API_KEY
+    ? brevoTransport(config.BREVO_API_KEY, config.MAIL_FROM)
+    : smtpTransport(config.SMTP_URL, config.MAIL_FROM);
+
+let stopping = false;
+const timers: NodeJS.Timeout[] = [];
+
+/** Runs a job every `ms`, never two of the same at once, logging failures. */
+function every(name: string, ms: number, job: () => Promise<unknown>) {
+  let running = false;
+  const tick = async () => {
+    if (running || stopping) return;
+    running = true;
+    try {
+      await job();
+    } catch (error) {
+      console.error(`Job ${name} failed:`, error);
+    } finally {
+      running = false;
+    }
+  };
+  void tick();
+  timers.push(setInterval(() => void tick(), ms));
+}
+
+every('email', 15_000, () =>
+  sendDueEmails({
+    db,
+    transport,
+    site: { name: config.SITE_NAME, url: config.PUBLIC_URL },
+    dailyLimit: config.MAIL_DAILY_LIMIT,
+    now: () => new Date(),
+  }),
+);
+every('cleanup', 60 * 60 * 1000, () => cleanUp(db, new Date()));
+
 console.info('veweb worker started');
 
 const stop = () => {
-  console.info('veweb worker stopping');
-  process.exit(0);
+  stopping = true;
+  for (const timer of timers) clearInterval(timer);
+  void pool.end().then(() => process.exit(0));
 };
 process.on('SIGTERM', stop);
 process.on('SIGINT', stop);
-
-// Keep the process alive until jobs register their own handles.
-setInterval(() => undefined, 60_000);

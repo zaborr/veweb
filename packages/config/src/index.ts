@@ -17,6 +17,8 @@ const schema = z
     NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
     PORT: z.coerce.number().int().positive().default(3000),
     PUBLIC_URL: z.url().default('http://localhost:5173'),
+    /** Name shown in emails and page titles. */
+    SITE_NAME: z.string().min(1).max(40).default('veweb'),
     REGISTRATION_MODE: z.enum(['open', 'invite']).default('invite'),
 
     DATABASE_URL: z.url().default('postgres://veweb:veweb@localhost:5432/veweb'),
