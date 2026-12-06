@@ -21,16 +21,17 @@ import {
 import { errorMessage } from '../lib/api';
 import { SummaryTiles } from './staffOrders';
 import { day, money } from '../lib/format';
+import { t } from '../i18n';
 
 export function StaffHomePage() {
   const gbs = useQuery(staffGbsQuery);
   return (
     <>
-      <h1 className="m-0 text-[28px] tracking-tight">Mis GB</h1>
+      <h1 className="m-0 text-[28px] tracking-tight">{t('Mis GB')}</h1>
       {gbs.isError && <Notice tone="danger">{errorMessage(gbs.error)}</Notice>}
       {gbs.data?.length === 0 && (
         <Card>
-          <p className="m-0">Todavía no administras ningún GB. Un superadmin te lo asignará.</p>
+          <p className="m-0">{t('Todavía no administras ningún GB. Un superadmin te lo asignará.')}</p>
         </Card>
       )}
       <div className="grid gap-3 md:grid-cols-2">
@@ -88,7 +89,7 @@ export function StaffGbPage() {
   });
 
   if (gb.isError) return <Notice tone="danger">{errorMessage(gb.error)}</Notice>;
-  if (!gb.data) return <p className="m-0 text-ink-muted">Cargando…</p>;
+  if (!gb.data) return <p className="m-0 text-ink-muted">{t('Cargando…')}</p>;
   const data = gb.data;
 
   return (
@@ -100,7 +101,7 @@ export function StaffGbPage() {
       <GbTabs id={id} />
       <SummaryTiles gbId={id} currency={data.currency} />
       <Card>
-        <h2 className="m-0 text-lg">Estado</h2>
+        <h2 className="m-0 text-lg">{t('Estado')}</h2>
         {status.isError && <Notice tone="danger">{errorMessage(status.error)}</Notice>}
         <div className="flex flex-wrap gap-3">
           {STATUS_ACTIONS[data.status].map((a) => (
@@ -119,7 +120,7 @@ export function StaffGbPage() {
               <span className="text-sm text-ink-muted">{a.help}</span>
             </div>
           ))}
-          {data.status === 'finished' && <p className="m-0 text-ink-muted">Este GB está terminado.</p>}
+          {data.status === 'finished' && <p className="m-0 text-ink-muted">{t('Este GB está terminado.')}</p>}
         </div>
       </Card>
       <SettingsForm gb={data} />
@@ -165,26 +166,26 @@ function SettingsForm({ gb }: { gb: StaffGb }) {
 
   return (
     <Card>
-      <h2 className="m-0 text-lg">Ajustes</h2>
+      <h2 className="m-0 text-lg">{t('Ajustes')}</h2>
       <form className="flex flex-col gap-4" onSubmit={submit} noValidate>
         {errors.message && <Notice tone="danger">{errors.message}</Notice>}
-        {saved && <Notice tone="ok">Cambios guardados.</Notice>}
+        {saved && <Notice tone="ok">{t('Cambios guardados.')}</Notice>}
         <Field
-          label="Nombre"
+          label={t('Nombre')}
           value={form.name}
           onChange={(e) => set('name', e.target.value)}
           error={errors.fields.name}
         />
         <Field
-          label="Descripción (opcional)"
-          help="Una o dos frases que verán los clientes."
+          label={t('Descripción (opcional)')}
+          help={t('Una o dos frases que verán los clientes.')}
           value={form.description}
           onChange={(e) => set('description', e.target.value)}
           error={errors.fields.description}
         />
         <div className="flex flex-col gap-1.5">
           <label htmlFor="visibility" className="text-[15px] font-semibold">
-            Quién lo ve
+            {t('Quién lo ve')}
           </label>
           <select
             id="visibility"
@@ -192,9 +193,9 @@ function SettingsForm({ gb }: { gb: StaffGb }) {
             onChange={(e) => set('visibility', e.target.value as StaffGb['visibility'])}
             className="min-h-12 rounded-[var(--radius-control)] border border-[#9ca3af] bg-surface px-3 text-base"
           >
-            <option value="visible">Todos los clientes con cuenta</option>
-            <option value="vip">Solo el club VIP</option>
-            <option value="hidden">Nadie (oculto)</option>
+            <option value="visible">{t('Todos los clientes con cuenta')}</option>
+            <option value="vip">{t('Solo el club VIP')}</option>
+            <option value="hidden">{t('Nadie (oculto)')}</option>
           </select>
         </div>
         <label className="flex items-center gap-3 text-base font-semibold">
@@ -204,25 +205,25 @@ function SettingsForm({ gb }: { gb: StaffGb }) {
             checked={form.privateMode}
             onChange={(e) => set('privateMode', e.target.checked)}
           />
-          Modo privado: solo los de la lista de miembros
+          {t('Modo privado: solo los de la lista de miembros')}
         </label>
         <div className="grid gap-4 md:grid-cols-3">
           <Field
-            label="Cierra el (opcional)"
+            label={t('Cierra el (opcional)')}
             type="date"
             value={form.closesAt}
             onChange={(e) => set('closesAt', e.target.value)}
             error={errors.fields.closesAt}
           />
           <Field
-            label="Mínimo de unidades (opcional)"
+            label={t('Mínimo de unidades (opcional)')}
             inputMode="numeric"
             value={form.minUnits}
             onChange={(e) => set('minUnits', e.target.value.replace(/\D/g, ''))}
             error={errors.fields.minUnits}
           />
           <Field
-            label="Cancelar impagados tras (horas)"
+            label={t('Cancelar impagados tras (horas)')}
             inputMode="numeric"
             value={form.autoCancelHours}
             onChange={(e) => set('autoCancelHours', e.target.value.replace(/\D/g, ''))}
@@ -231,10 +232,10 @@ function SettingsForm({ gb }: { gb: StaffGb }) {
         </div>
         <div className="flex flex-col gap-1.5">
           <label htmlFor="terms" className="text-[15px] font-semibold">
-            Condiciones del GB
+            {t('Condiciones del GB')}
           </label>
           <p className="m-0 text-sm text-ink-muted">
-            El cliente las acepta antes de su primer pedido. Si las cambias, las tendrá que aceptar de nuevo.
+            {t('El cliente las acepta antes de su primer pedido. Si las cambias, las tendrá que aceptar de nuevo.')}
           </p>
           <textarea
             id="terms"
@@ -245,7 +246,7 @@ function SettingsForm({ gb }: { gb: StaffGb }) {
           />
         </div>
         <Button type="submit" busy={busy} className="self-start">
-          Guardar cambios
+          {t('Guardar cambios')}
         </Button>
       </form>
     </Card>
@@ -276,20 +277,20 @@ export function StaffProductsPage() {
       <h1 className="m-0 text-[28px] tracking-tight">{gb.data?.name ?? 'GB'}</h1>
       <GbTabs id={id} />
       <div className="flex flex-wrap items-start gap-5">
-        <section className="flex min-w-0 flex-[999_1_480px] flex-col gap-3" aria-label="Productos">
+        <section className="flex min-w-0 flex-[999_1_480px] flex-col gap-3" aria-label={t('Productos')}>
           <div className="flex items-center justify-between gap-3">
-            <h2 className="m-0 text-lg">Productos</h2>
+            <h2 className="m-0 text-lg">{t('Productos')}</h2>
             <Link
               to="/staff/gb/$id/producto/$productId"
               params={{ id, productId: 'nuevo' }}
               className={buttonClass('primary')}
             >
-              + Nuevo producto
+              {t('+ Nuevo producto')}
             </Link>
           </div>
           {catalog.data?.products.length === 0 && (
             <Card>
-              <p className="m-0">Aún no hay productos. Crea el primero.</p>
+              <p className="m-0">{t('Aún no hay productos. Crea el primero.')}</p>
             </Card>
           )}
           {catalog.data?.products.map((p) => (
@@ -308,12 +309,12 @@ export function StaffProductsPage() {
                     .join('  ·  ')}
                 </span>
               </span>
-              {!p.visible && <Badge>Oculto</Badge>}
+              {!p.visible && <Badge>{t('Oculto')}</Badge>}
             </Link>
           ))}
         </section>
         <Card className="flex-[1_1_280px]">
-          <h2 className="m-0 text-lg">Categorías</h2>
+          <h2 className="m-0 text-lg">{t('Categorías')}</h2>
           <ul className="m-0 flex list-none flex-col gap-2 p-0">
             {catalog.data?.categories.map((c) => (
               <li key={c.id} className="flex items-center justify-between gap-2">
@@ -330,7 +331,7 @@ export function StaffProductsPage() {
                       removeCategory.mutate(c.id);
                   }}
                 >
-                  Quitar
+                  {t('Quitar')}
                 </button>
               </li>
             ))}
@@ -342,10 +343,10 @@ export function StaffProductsPage() {
               if (category.trim()) addCategory.mutate();
             }}
           >
-            <Field label="Nueva categoría" value={category} onChange={(e) => setCategory(e.target.value)} />
+            <Field label={t('Nueva categoría')} value={category} onChange={(e) => setCategory(e.target.value)} />
             {addCategory.isError && <Notice tone="danger">{errorMessage(addCategory.error)}</Notice>}
             <Button type="submit" tone="secondary" busy={addCategory.isPending}>
-              Añadir categoría
+              {t('Añadir categoría')}
             </Button>
           </form>
         </Card>
@@ -393,8 +394,8 @@ export function ProductEditorPage() {
   const isNew = productId === 'nuevo';
   const catalog = useQuery(staffCatalogQuery(id));
   const product = catalog.data?.products.find((p) => p.id === productId);
-  if (!catalog.data) return <p className="m-0 text-ink-muted">Cargando…</p>;
-  if (!isNew && !product) return <Notice tone="danger">Este producto no existe.</Notice>;
+  if (!catalog.data) return <p className="m-0 text-ink-muted">{t('Cargando…')}</p>;
+  if (!isNew && !product) return <Notice tone="danger">{t('Este producto no existe.')}</Notice>;
   return <ProductEditor key={productId} gbId={id} product={product} categories={catalog.data.categories} />;
 }
 
@@ -474,13 +475,13 @@ function ProductEditor({
         params={{ id: gbId }}
         className="text-[15px] font-semibold text-action"
       >
-        ← Volver a productos
+        {t('← Volver a productos')}
       </Link>
       <h1 className="m-0 text-[28px] tracking-tight">{product ? 'Editar producto' : 'Nuevo producto'}</h1>
       {errors.message && <Notice tone="danger">{errors.message}</Notice>}
 
       <Card>
-        <h2 className="m-0 text-lg">Lo básico</h2>
+        <h2 className="m-0 text-lg">{t('Lo básico')}</h2>
         <div className="flex flex-wrap gap-4">
           <label className="flex size-40 flex-none cursor-pointer flex-col items-center justify-center gap-1.5 overflow-hidden rounded-[14px] border-2 border-dashed border-[#9ca3af] text-center text-sm text-ink-soft">
             {imageUrl ? <img src={imageUrl} alt="" className="size-full object-cover" /> : 'Subir foto'}
@@ -494,14 +495,14 @@ function ProductEditor({
           <div className="flex flex-[1_1_320px] flex-col gap-3.5">
             {uploadError && <Notice tone="danger">{uploadError}</Notice>}
             <Field
-              label="Nombre"
+              label={t('Nombre')}
               value={base.name}
               onChange={(e) => setBase({ ...base, name: e.target.value })}
               error={errors.fields.name}
             />
             <div className="flex flex-col gap-1.5">
               <label htmlFor="category" className="text-[15px] font-semibold">
-                Categoría
+                {t('Categoría')}
               </label>
               <select
                 id="category"
@@ -509,7 +510,7 @@ function ProductEditor({
                 value={base.categoryId ?? ''}
                 onChange={(e) => setBase({ ...base, categoryId: e.target.value || null })}
               >
-                <option value="">Sin categoría</option>
+                <option value="">{t('Sin categoría')}</option>
                 {categories.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.name}
@@ -518,7 +519,7 @@ function ProductEditor({
               </select>
             </div>
             <Field
-              label="Descripción corta (opcional)"
+              label={t('Descripción corta (opcional)')}
               value={base.description}
               onChange={(e) => setBase({ ...base, description: e.target.value })}
             />
@@ -527,9 +528,9 @@ function ProductEditor({
       </Card>
 
       <Card>
-        <h2 className="m-0 text-lg">Versiones y precios</h2>
+        <h2 className="m-0 text-lg">{t('Versiones y precios')}</h2>
         <p className="m-0 text-sm text-ink-muted">
-          Si el producto solo tiene una versión, deja una fila. El stock vacío significa «sin límite».
+          {t('Si el producto solo tiene una versión, deja una fila. El stock vacío significa «sin límite».')}
         </p>
         {errors.fields.variants && <Notice tone="danger">{errors.fields.variants}</Notice>}
         {variants.map((v, i) => (
@@ -537,14 +538,14 @@ function ProductEditor({
             <legend className="px-1 text-sm font-semibold text-ink-muted">Versión {i + 1}</legend>
             <div className="grid grid-cols-1 gap-3 md:grid-cols-[2fr_1fr_1fr_auto] md:items-end">
               <Field
-                label="Versión"
-                placeholder="Ej.: 10 mg · vial"
+                label={t('Versión')}
+                placeholder={t('Ej.: 10 mg · vial')}
                 value={v.name}
                 onChange={(e) => editVariant(i, { name: e.target.value })}
                 error={errors.fields[`variants.${i}.name`]}
               />
               <Field
-                label="Precio"
+                label={t('Precio')}
                 inputMode="decimal"
                 placeholder="45,00"
                 value={v.price}
@@ -552,9 +553,9 @@ function ProductEditor({
                 error={errors.fields[`variants.${i}.priceCents`]}
               />
               <Field
-                label="Stock"
+                label={t('Stock')}
                 inputMode="numeric"
-                placeholder="Sin límite"
+                placeholder={t('Sin límite')}
                 value={v.stock}
                 onChange={(e) => editVariant(i, { stock: e.target.value.replace(/\D/g, '') })}
               />
@@ -568,12 +569,12 @@ function ProductEditor({
               </Button>
             </div>
             <div className="flex flex-col gap-2">
-              <span className="text-sm font-semibold">Descuento por cantidad (opcional)</span>
+              <span className="text-sm font-semibold">{t('Descuento por cantidad (opcional)')}</span>
               {v.tiers.map((t, k) => (
                 <div key={k} className="flex flex-wrap items-center gap-2 text-base">
-                  <span>Desde</span>
+                  <span>{t('Desde')}</span>
                   <input
-                    aria-label="Unidades mínimas"
+                    aria-label={t('Unidades mínimas')}
                     inputMode="numeric"
                     className={`${input} !w-20`}
                     value={t.min}
@@ -585,9 +586,9 @@ function ProductEditor({
                       })
                     }
                   />
-                  <span>unidades, cada una a</span>
+                  <span>{t('unidades, cada una a')}</span>
                   <input
-                    aria-label="Precio por unidad"
+                    aria-label={t('Precio por unidad')}
                     inputMode="decimal"
                     className={`${input} !w-28`}
                     value={t.price}
@@ -602,7 +603,7 @@ function ProductEditor({
                     className="min-h-11 px-2 text-sm font-semibold text-danger"
                     onClick={() => editVariant(i, { tiers: v.tiers.filter((_, n) => n !== k) })}
                   >
-                    Quitar
+                    {t('Quitar')}
                   </button>
                 </div>
               ))}
@@ -616,7 +617,7 @@ function ProductEditor({
                 className="min-h-11 self-start rounded-[10px] border border-dashed border-action px-3.5 text-[15px] font-semibold text-action"
                 onClick={() => editVariant(i, { tiers: [...v.tiers, { min: '', price: '' }] })}
               >
-                + Añadir tramo
+                {t('+ Añadir tramo')}
               </button>
             </div>
           </fieldset>
@@ -626,7 +627,7 @@ function ProductEditor({
           className="min-h-11 self-start rounded-[10px] border border-dashed border-action px-3.5 text-[15px] font-semibold text-action"
           onClick={() => setVariants((vs) => [...vs, { name: '', price: '', stock: '', tiers: [] }])}
         >
-          + Añadir versión
+          {t('+ Añadir versión')}
         </button>
       </Card>
 
@@ -638,21 +639,21 @@ function ProductEditor({
             checked={base.visible}
             onChange={(e) => setBase({ ...base, visible: e.target.checked })}
           />
-          Visible para los clientes
+          {t('Visible para los clientes')}
         </label>
-        <p className="m-0 text-sm text-ink-muted">Desmárcalo para esconderlo sin borrarlo.</p>
+        <p className="m-0 text-sm text-ink-muted">{t('Desmárcalo para esconderlo sin borrarlo.')}</p>
       </Card>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         {product ? (
           <Button tone="danger" onClick={() => void remove()}>
-            Borrar producto…
+            {t('Borrar producto…')}
           </Button>
         ) : (
           <span />
         )}
         <Button type="submit" busy={busy}>
-          Guardar
+          {t('Guardar')}
         </Button>
       </div>
     </form>
@@ -698,11 +699,11 @@ export function AccessListCard({
               className="min-h-11 px-2 text-sm font-semibold text-danger"
               onClick={() => remove.mutate(e.id)}
             >
-              Quitar
+              {t('Quitar')}
             </button>
           </li>
         ))}
-        {list.data?.length === 0 && <li className="text-ink-muted">Nadie todavía.</li>}
+        {list.data?.length === 0 && <li className="text-ink-muted">{t('Nadie todavía.')}</li>}
       </ul>
       <form
         className="flex flex-col gap-2"
@@ -712,14 +713,14 @@ export function AccessListCard({
         }}
       >
         <Field
-          label="Añadir por correo"
+          label={t('Añadir por correo')}
           type="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
         />
         {add.isError && <Notice tone="danger">{errorMessage(add.error)}</Notice>}
         <Button type="submit" tone="secondary" busy={add.isPending}>
-          Añadir
+          {t('Añadir')}
         </Button>
       </form>
     </Card>
@@ -734,9 +735,9 @@ export function StaffListsPage() {
       <h1 className="m-0 text-[28px] tracking-tight">{gb.data?.name ?? 'GB'}</h1>
       <GbTabs id={id} />
       <div className="grid gap-4 lg:grid-cols-3">
-        <AccessListCard gbId={id} kind="vip" help="Ven el GB cuando está marcado «Solo el club VIP»." />
-        <AccessListCard gbId={id} kind="member" help="Los únicos que lo ven con el modo privado activado." />
-        <AccessListCard gbId={id} kind="blocked" help="No ven este GB aunque cumplan lo demás." />
+        <AccessListCard gbId={id} kind="vip" help={t('Ven el GB cuando está marcado «Solo el club VIP».')} />
+        <AccessListCard gbId={id} kind="member" help={t('Los únicos que lo ven con el modo privado activado.')} />
+        <AccessListCard gbId={id} kind="blocked" help={t('No ven este GB aunque cumplan lo demás.')} />
       </div>
       {gb.data?.closesAt && <p className="m-0 text-sm text-ink-muted">Cierra el {day(gb.data.closesAt)}.</p>}
     </>

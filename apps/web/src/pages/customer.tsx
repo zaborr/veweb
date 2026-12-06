@@ -12,6 +12,7 @@ import {
 import { cartQuery, ordersApi } from '../features/orders/api';
 import { errorMessage } from '../lib/api';
 import { day, money, tierText } from '../lib/format';
+import { t } from '../i18n';
 
 function GbCard({ gb }: { gb: PublicGb }) {
   const open = gb.status === 'open';
@@ -31,7 +32,7 @@ function GbCard({ gb }: { gb: PublicGb }) {
       {gb.description && <span className="line-clamp-2 text-[15px] text-ink-muted">{gb.description}</span>}
       {open && (
         <span className="self-start rounded-[var(--radius-control)] bg-action px-4 py-3 font-semibold text-white">
-          Ver productos
+          {t('Ver productos')}
         </span>
       )}
     </Link>
@@ -44,17 +45,17 @@ export function HomePage() {
   const other = gbs.data?.filter((g) => g.status !== 'open') ?? [];
   return (
     <>
-      <h1 className="m-0 text-[26px] tracking-tight">Tus GB</h1>
-      {gbs.isPending && <p className="m-0 text-ink-muted">Cargando…</p>}
+      <h1 className="m-0 text-[26px] tracking-tight">{t('Tus GB')}</h1>
+      {gbs.isPending && <p className="m-0 text-ink-muted">{t('Cargando…')}</p>}
       {gbs.isError && <Notice tone="danger">{errorMessage(gbs.error)}</Notice>}
       {gbs.data && gbs.data.length === 0 && (
         <Card>
-          <p className="m-0">Todavía no tienes ningún GB. Cuando alguien te dé acceso, aparecerá aquí.</p>
+          <p className="m-0">{t('Todavía no tienes ningún GB. Cuando alguien te dé acceso, aparecerá aquí.')}</p>
         </Card>
       )}
       {open.length > 0 && (
-        <section className="flex flex-col gap-3" aria-label="Abiertos ahora">
-          <h2 className="m-0 text-[17px]">Abiertos ahora</h2>
+        <section className="flex flex-col gap-3" aria-label={t('Abiertos ahora')}>
+          <h2 className="m-0 text-[17px]">{t('Abiertos ahora')}</h2>
           <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
             {open.map((gb) => (
               <GbCard key={gb.id} gb={gb} />
@@ -63,8 +64,8 @@ export function HomePage() {
         </section>
       )}
       {other.length > 0 && (
-        <section className="flex flex-col gap-3" aria-label="Otros">
-          <h2 className="m-0 text-[17px]">Cerrados</h2>
+        <section className="flex flex-col gap-3" aria-label={t('Otros')}>
+          <h2 className="m-0 text-[17px]">{t('Cerrados')}</h2>
           <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
             {other.map((gb) => (
               <GbCard key={gb.id} gb={gb} />
@@ -115,7 +116,7 @@ export function CatalogPage() {
     cart.data?.items.find((i) => i.variantId === variantId)?.quantity ?? 0;
 
   if (gb.isError) return <Notice tone="danger">{errorMessage(gb.error)}</Notice>;
-  if (!gb.data) return <p className="m-0 text-ink-muted">Cargando…</p>;
+  if (!gb.data) return <p className="m-0 text-ink-muted">{t('Cargando…')}</p>;
   const currency = gb.data.currency;
   const products = (catalog.data?.products ?? []).filter((p) => !category || p.categoryId === category);
 
@@ -123,7 +124,7 @@ export function CatalogPage() {
     <>
       <div className="flex flex-col gap-1">
         <Link to="/" className="text-[15px] font-semibold text-action">
-          ← Tus GB
+          {t('← Tus GB')}
         </Link>
         <h1 className="m-0 text-[26px] tracking-tight">{gb.data.name}</h1>
         <span className="text-[15px] font-semibold text-ok">
@@ -132,12 +133,12 @@ export function CatalogPage() {
         </span>
         {gb.data.description && <p className="m-0 text-ink-muted">{gb.data.description}</p>}
         <Link to="/gb/$slug/testings" params={{ slug }} className="text-[15px] font-semibold text-action">
-          Testings de laboratorio →
+          {t('Testings de laboratorio →')}
         </Link>
       </div>
 
       {(catalog.data?.categories.length ?? 0) > 0 && (
-        <div className="flex gap-2 overflow-x-auto" role="group" aria-label="Categorías">
+        <div className="flex gap-2 overflow-x-auto" role="group" aria-label={t('Categorías')}>
           {[{ id: null, name: 'Todo' }, ...(catalog.data?.categories ?? [])].map((c) => (
             <button
               key={c.id ?? 'all'}
@@ -156,10 +157,10 @@ export function CatalogPage() {
         </div>
       )}
 
-      {catalog.isPending && <p className="m-0 text-ink-muted">Cargando productos…</p>}
+      {catalog.isPending && <p className="m-0 text-ink-muted">{t('Cargando productos…')}</p>}
       {catalog.data && products.length === 0 && (
         <Card>
-          <p className="m-0">Aún no hay productos aquí.</p>
+          <p className="m-0">{t('Aún no hay productos aquí.')}</p>
         </Card>
       )}
       <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
@@ -187,7 +188,7 @@ export function CatalogPage() {
                       </span>
                     ))}
                     {v.stock === 0 ? (
-                      <span className="text-[13px] font-semibold text-danger">Agotado</span>
+                      <span className="text-[13px] font-semibold text-danger">{t('Agotado')}</span>
                     ) : (
                       gb.data?.status === 'open' && (
                         <div className="mt-1">

@@ -1,6 +1,7 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { ApiError, errorMessage } from '../../lib/api';
 import { Button, Field, Notice } from '../../components/ui';
+import { t } from '../../i18n';
 
 /** Field errors from the API, plus a general message. */
 export interface FormErrors {
@@ -74,7 +75,7 @@ export function SignInForm({
     <form className="flex flex-col gap-4" onSubmit={submit} noValidate>
       {errors.message && <Notice tone="danger">{errors.message}</Notice>}
       <Field
-        label="Correo electrónico"
+        label={t('Correo electrónico')}
         type="text"
         inputMode="email"
         autoComplete="username"
@@ -84,7 +85,7 @@ export function SignInForm({
         required
       />
       <Field
-        label="Contraseña"
+        label={t('Contraseña')}
         type="password"
         autoComplete="current-password"
         value={password}
@@ -93,7 +94,7 @@ export function SignInForm({
         required
       />
       <Button type="submit" big busy={busy}>
-        Entrar
+        {t('Entrar')}
       </Button>
     </form>
   );
@@ -118,7 +119,7 @@ export function SignUpForm({
     <form className="flex flex-col gap-4" onSubmit={submit} noValidate>
       {errors.message && <Notice tone="danger">{errors.message}</Notice>}
       <Field
-        label="Correo electrónico"
+        label={t('Correo electrónico')}
         type="email"
         autoComplete="email"
         value={email}
@@ -128,8 +129,8 @@ export function SignUpForm({
         required
       />
       <Field
-        label="Contraseña"
-        help="Mínimo 10 caracteres. Mejor una frase que solo tú recuerdes."
+        label={t('Contraseña')}
+        help={t('Mínimo 10 caracteres. Mejor una frase que solo tú recuerdes.')}
         type="password"
         autoComplete="new-password"
         value={password}
@@ -138,7 +139,7 @@ export function SignUpForm({
         required
       />
       <Button type="submit" big busy={busy}>
-        Crear cuenta
+        {t('Crear cuenta')}
       </Button>
       <p className="m-0 text-sm text-ink-muted">
         Te enviaremos un correo para confirmar que es tuyo. Ábrelo y pulsa el botón; después ya puedes

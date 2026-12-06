@@ -3,18 +3,16 @@ import { Link } from '@tanstack/react-router';
 import { meQuery } from '../features/auth/session';
 import { inboxQuery, siteQuery } from '../features/testings/api';
 import type { ReactNode } from 'react';
+import { t } from '../i18n';
 
 const icon = {
-  home: <path d="M3 11l9-8 9 8M5 10v10h14V10" />,
-  cart: (
+  home: <path d="M3 11l9-8 9 8M5 10v10h14V10" />, cart: (
     <>
       <circle cx="9" cy="20" r="1.5" />
       <circle cx="18" cy="20" r="1.5" />
       <path d="M2 3h3l2.6 12.4a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 2-1.6L21 7H6" />
     </>
-  ),
-  orders: <path d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8" />,
-  account: (
+  ), orders: <path d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8" />, account: (
     <>
       <circle cx="12" cy="8" r="4" />
       <path d="M4 21c0-4 4-6 8-6s8 2 8 6" />
@@ -64,7 +62,7 @@ export function CustomerShell({ children }: { children: ReactNode }) {
           <Link to="/" className="text-[22px] font-bold tracking-tight text-ink no-underline">
             veweb
           </Link>
-          <nav aria-label="Principal" className="flex gap-2">
+          <nav aria-label={t('Principal')} className="flex gap-2">
             {tabs.map((tab) => (
               <Link
                 key={tab.to}
@@ -88,7 +86,7 @@ export function CustomerShell({ children }: { children: ReactNode }) {
                 to="/staff"
                 className="rounded-[10px] px-3.5 py-2.5 font-medium text-ink-soft no-underline hover:bg-page"
               >
-                Administración
+                {t('Administración')}
               </Link>
             )}
           </nav>
@@ -103,8 +101,7 @@ export function CustomerShell({ children }: { children: ReactNode }) {
       <main className="mx-auto flex w-full max-w-[1200px] flex-1 flex-col gap-4 px-4 py-4 pb-24 md:px-6 md:py-7 md:pb-12">
         {phrase && (
           <p className="m-0 text-sm text-ink-muted">
-            Tu frase de seguridad: <strong className="text-ink">{phrase}</strong>. Si no la ves, no estás en
-            la web buena.
+            {t('Tu frase de seguridad:')} <strong className="text-ink">{phrase}</strong>{t('. Si no la ves, no estás en la web buena.')}
           </p>
         )}
         {unread > 0 && (
@@ -120,7 +117,7 @@ export function CustomerShell({ children }: { children: ReactNode }) {
       </main>
 
       <nav
-        aria-label="Principal"
+        aria-label={t('Principal')}
         className="fixed inset-x-0 bottom-0 flex border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:hidden"
       >
         {tabs.map((tab) => (

@@ -1,4 +1,5 @@
 import { useId, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode } from 'react';
+import { t } from '../i18n';
 
 const cx = (...classes: (string | false | null | undefined)[]) => classes.filter(Boolean).join(' ');
 
@@ -169,7 +170,7 @@ export function QuantityStepper({
       <button
         type="button"
         className={cx(step, 'border-line-strong bg-surface text-ink')}
-        aria-label="Quitar uno"
+        aria-label={t('Quitar uno')}
         disabled={!canLess}
         onClick={() => onChange(value - 1)}
       >
@@ -181,7 +182,7 @@ export function QuantityStepper({
       <button
         type="button"
         className={cx(step, 'border-action bg-action text-white')}
-        aria-label="Añadir uno"
+        aria-label={t('Añadir uno')}
         disabled={!canMore}
         onClick={() => onChange(value + 1)}
       >

@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
+import { t } from '../i18n';
 
 const item =
   'flex min-h-11 items-center rounded-[10px] px-3 text-[15px] font-medium text-ink-soft no-underline hover:bg-page';
@@ -14,25 +15,25 @@ export function StaffShell({ children, isSuperadmin }: { children: ReactNode; is
     <div className="flex min-h-dvh flex-wrap bg-page">
       <aside className="box-border flex max-w-full flex-[1_1_220px] flex-col gap-1 border-r border-line bg-surface px-3 py-5">
         <span className="px-3 pb-3 text-xl font-bold">veweb · admin</span>
-        <nav aria-label="Administración" className="flex flex-col gap-1">
+        <nav aria-label={t('Administración')} className="flex flex-col gap-1">
           <Link to="/staff" className={item} activeProps={active} activeOptions={{ exact: true }}>
-            Mis GB
+            {t('Mis GB')}
           </Link>
           <Link to="/staff/invitaciones" className={item} activeProps={active}>
-            Invitaciones
+            {t('Invitaciones')}
           </Link>
           {isSuperadmin && (
             <Link to="/staff/servidor" className={item} activeProps={active}>
-              Servidor
+              {t('Servidor')}
             </Link>
           )}
           {isSuperadmin && (
             <Link to="/admin" className={item} activeProps={active}>
-              Plataforma
+              {t('Plataforma')}
             </Link>
           )}
           <Link to="/" className={item}>
-            Volver a la web
+            {t('Volver a la web')}
           </Link>
         </nav>
       </aside>
@@ -46,7 +47,7 @@ export function GbTabs({ id }: { id: string }) {
   const tab =
     'rounded-[10px] px-3.5 py-2.5 text-[15px] font-medium text-ink-soft no-underline hover:bg-surface';
   return (
-    <nav aria-label="Secciones del GB" className="flex flex-wrap gap-2">
+    <nav aria-label={t('Secciones del GB')} className="flex flex-wrap gap-2">
       <Link
         to="/staff/gb/$id"
         params={{ id }}
@@ -54,28 +55,28 @@ export function GbTabs({ id }: { id: string }) {
         activeProps={active}
         activeOptions={{ exact: true }}
       >
-        Resumen y ajustes
+        {t('Resumen y ajustes')}
       </Link>
       <Link to="/staff/gb/$id/pedidos" params={{ id }} className={tab} activeProps={active}>
-        Pedidos
+        {t('Pedidos')}
       </Link>
       <Link to="/staff/gb/$id/pagos" params={{ id }} className={tab} activeProps={active}>
-        Pagos
+        {t('Pagos')}
       </Link>
       <Link to="/staff/gb/$id/productos" params={{ id }} className={tab} activeProps={active}>
-        Productos
+        {t('Productos')}
       </Link>
       <Link to="/staff/gb/$id/envio-y-pagos" params={{ id }} className={tab} activeProps={active}>
-        Envío y formas de pago
+        {t('Envío y formas de pago')}
       </Link>
       <Link to="/staff/gb/$id/testings" params={{ id }} className={tab} activeProps={active}>
-        Testings
+        {t('Testings')}
       </Link>
       <Link to="/staff/gb/$id/mensajes" params={{ id }} className={tab} activeProps={active}>
-        Mensajes
+        {t('Mensajes')}
       </Link>
       <Link to="/staff/gb/$id/listas" params={{ id }} className={tab} activeProps={active}>
-        Listas de acceso
+        {t('Listas de acceso')}
       </Link>
     </nav>
   );
