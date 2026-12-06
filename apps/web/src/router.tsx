@@ -93,6 +93,9 @@ const resetRoute = createRoute({
     text(search.codigo) ? { codigo: text(search.codigo) } : {},
   component: ResetPasswordPage,
 });
+// The guards ask with fetchQuery, not ensureQueryData: after signing in, the
+// code or signing out, "me" is invalidated, and a stale answer from before
+// (no account) must not send someone back to /entrar.
 const secondStepRoute = createRoute({
   getParentRoute: () => publicLayout,
   path: '/codigo',
@@ -108,7 +111,7 @@ const claimRoute = createRoute({
   getParentRoute: () => publicLayout,
   path: '/completar-cuenta',
   beforeLoad: async () => {
-    const me = await queryClient.ensureQueryData(meQuery);
+    const me = await queryClient.fetchQuery(meQuery);
     if (!me.account) throw redirect({ to: '/entrar' });
     if (!me.account.needsEmail) throw redirect({ to: '/' });
   },
@@ -120,7 +123,7 @@ const appLayout = createRoute({
   getParentRoute: () => rootRoute,
   id: 'app',
   beforeLoad: async () => {
-    const me = await queryClient.ensureQueryData(meQuery);
+    const me = await queryClient.fetchQuery(meQuery);
     if (!me.account) throw redirect({ to: '/entrar' });
     if (me.account.needsEmail) throw redirect({ to: '/completar-cuenta' });
   },
@@ -172,7 +175,7 @@ const staffLayout = createRoute({
   getParentRoute: () => rootRoute,
   id: 'staff',
   beforeLoad: async () => {
-    const me = await queryClient.ensureQueryData(meQuery);
+    const me = await queryClient.fetchQuery(meQuery);
     if (!me.account) throw redirect({ to: '/entrar' });
     if (me.account.needsEmail) throw redirect({ to: '/completar-cuenta' });
     if (!me.isAdmin) throw redirect({ to: '/' });

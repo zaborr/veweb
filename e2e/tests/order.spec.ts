@@ -111,7 +111,11 @@ test('a customer buys and pays; the administrator confirms and ships', async ({ 
   await expect(admin).toHaveURL(/\/codigo/);
   await admin.getByLabel('Código').fill(await freshTotp());
   await admin.getByRole('button', { name: 'Continuar' }).click();
-  await expect(admin).not.toHaveURL(/\/codigo/);
+  // Straight in, without reloading: the session holds after the code.
+  await expect(admin.getByRole('heading', { name: 'Tus GB' })).toBeVisible();
+  await admin.getByRole('link', { name: 'Cuenta' }).first().click();
+  await admin.getByRole('link', { name: 'Ir a la administración' }).click();
+  await expect(admin.getByRole('heading', { name: 'Mis GB' })).toBeVisible();
 
   await admin.goto(`/staff/gb/${await gbId()}/pedido/${orderId}`);
   await admin.getByRole('button', { name: 'Confirmar pago' }).click();
