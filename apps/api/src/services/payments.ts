@@ -1,11 +1,11 @@
-import { accounts, orders, payments, usedTxHashes } from '@veweb/db';
+import { orders, payments, usedTxHashes } from '@veweb/db';
 import { normalizeTxHash } from '@veweb/domain';
 import { and, asc, desc, eq, inArray } from 'drizzle-orm';
 import type { Account, Deps } from '../context';
 import { ApiError } from '../lib/errors';
 import { audit } from './audit';
 import { managedGb } from './gbs';
-import { queueEmail } from './outbox';
+import { notify } from './notify';
 import { EXPLORER_TX, methodOfGb } from './setup';
 
 type Order = typeof orders.$inferSelect;
@@ -13,12 +13,6 @@ type Payment = typeof payments.$inferSelect;
 
 const PAYABLE = ['awaiting_payment', 'payment_review'];
 
-/** Tells the customer there is news about their order (no details in the email). */
-async function notifyCustomer(deps: Deps, accountId: string | null) {
-  if (!accountId) return;
-  const [account] = await deps.db.select().from(accounts).where(eq(accounts.id, accountId));
-  if (account?.email && account.emailNotifications) await queueEmail(deps, account.email, 'news');
-}
 
 /**
  * A customer says they paid. Crypto: the hash is stored in its canonical
@@ -138,7 +132,12 @@ export async function acceptPayment(deps: Deps, actor: Account, paymentId: strin
     id: payment.id,
     details: { orderNumber: order.number, amountCents: amount },
   });
-  await notifyCustomer(deps, order.accountId);
+  const covered = order.paidCents + amount >= order.totalCents;
+  await notify(deps, [order.accountId], {
+    title: covered ? `Pago confirmado del pedido #${order.number}` : `Hemos recibido parte del pago del pedido #${order.number}`,
+    body: covered ? 'Lo enviaremos cuando llegue el material.' : 'Entra en el pedido para ver lo que falta.',
+    link: `/pedidos/${order.id}`,
+  });
 }
 
 /** An admin rejects a payment; its hash is freed so a corrected one can be sent. */
@@ -166,7 +165,11 @@ export async function rejectPayment(deps: Deps, actor: Account, paymentId: strin
     id: payment.id,
     details: { note },
   });
-  await notifyCustomer(deps, order.accountId);
+  await notify(deps, [order.accountId], {
+    title: `Hay un problema con el pago del pedido #${order.number}`,
+    body: note,
+    link: `/pedidos/${order.id}`,
+  });
 }
 
 /** Payments of some orders, newest first, as admins see them. */

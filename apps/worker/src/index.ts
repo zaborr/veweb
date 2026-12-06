@@ -5,6 +5,7 @@ import { botHashChecker } from './botHashes';
 import { cleanUp } from './cleanup';
 import { cancelUnpaidOrders, remindAdmins, remindUnpaidOrders } from './orders';
 import { sendDueEmails } from './outbox';
+import { eraseOldAddresses } from './retention';
 import { checkDuePayments } from './payments';
 
 const config = loadConfig();
@@ -45,7 +46,10 @@ every('email', 15_000, () =>
     now: () => new Date(),
   }),
 );
-every('cleanup', 60 * 60 * 1000, () => cleanUp(db, new Date()));
+every('cleanup', 60 * 60 * 1000, async () => {
+  await cleanUp(db, new Date());
+  await eraseOldAddresses(db, new Date());
+});
 
 every('orders', 5 * 60_000, async () => {
   const now = new Date();
