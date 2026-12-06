@@ -45,6 +45,7 @@ export const authApi = {
     api<{ mode: 'open' | 'invite'; invitation: { valid: boolean; email: string | null } | null }>(
       `/auth/registration${invitation ? `?invitacion=${encodeURIComponent(invitation)}` : ''}`,
     ),
+  claim: (email: string) => api<{ account: Me }>('/auth/claim', { body: { email } }),
   verifyEmail: (token: string) => api<void>('/auth/verify-email', { body: { token } }),
   resendVerification: () => api<void>('/auth/resend-verification', { method: 'POST' }),
   forgotPassword: (email: string) => api<void>('/auth/forgot-password', { body: { email } }),

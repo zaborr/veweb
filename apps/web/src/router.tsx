@@ -7,6 +7,7 @@ import { meQuery } from './features/auth/session';
 import { AdminPage } from './pages/admin';
 import { CatalogPage, HomePage } from './pages/customer';
 import { CartsPage, CheckoutPage, OrderPage, OrdersPage, PayPage } from './pages/orders';
+import { InvitationsPage } from './pages/invitations';
 import { InboxPage, StaffBroadcastPage, StaffTestingsPage, TestingsPage } from './pages/phase5';
 import { StaffOrderPage, StaffOrdersPage, StaffPaymentsPage, StaffSetupPage } from './pages/staffOrders';
 import {
@@ -18,6 +19,7 @@ import {
 } from './pages/staff';
 import {
   AccountPage,
+  ClaimPage,
   EmailBanner,
   ForgotPasswordPage,
   ResetPasswordPage,
@@ -101,6 +103,17 @@ const totpSetupRoute = createRoute({
   component: TotpSetupPage,
 });
 
+const claimRoute = createRoute({
+  getParentRoute: () => publicLayout,
+  path: '/completar-cuenta',
+  beforeLoad: async () => {
+    const me = await queryClient.ensureQueryData(meQuery);
+    if (!me.account) throw redirect({ to: '/entrar' });
+    if (!me.account.needsEmail) throw redirect({ to: '/' });
+  },
+  component: ClaimPage,
+});
+
 /** Everything else needs an account: without one, go to /entrar. */
 const appLayout = createRoute({
   getParentRoute: () => rootRoute,
@@ -108,6 +121,7 @@ const appLayout = createRoute({
   beforeLoad: async () => {
     const me = await queryClient.ensureQueryData(meQuery);
     if (!me.account) throw redirect({ to: '/entrar' });
+    if (me.account.needsEmail) throw redirect({ to: '/completar-cuenta' });
   },
   component: () => (
     <CustomerShell>
@@ -159,6 +173,7 @@ const staffLayout = createRoute({
   beforeLoad: async () => {
     const me = await queryClient.ensureQueryData(meQuery);
     if (!me.account) throw redirect({ to: '/entrar' });
+    if (me.account.needsEmail) throw redirect({ to: '/completar-cuenta' });
     if (!me.isAdmin) throw redirect({ to: '/' });
     if (!me.elevated) throw redirect({ to: me.secondStep === 'setup' ? '/configurar-codigo' : '/codigo' });
     return { isSuperadmin: me.account.isSuperadmin };
@@ -229,6 +244,11 @@ const staffBroadcastRoute = createRoute({
   path: '/staff/gb/$id/mensajes',
   component: StaffBroadcastPage,
 });
+const invitationsRoute = createRoute({
+  getParentRoute: () => staffLayout,
+  path: '/staff/invitaciones',
+  component: InvitationsPage,
+});
 const adminRoute = createRoute({
   getParentRoute: () => staffLayout,
   path: '/admin',
@@ -247,6 +267,7 @@ const routeTree = rootRoute.addChildren([
     resetRoute,
     secondStepRoute,
     totpSetupRoute,
+    claimRoute,
   ]),
   appLayout.addChildren([
     homeRoute,
@@ -272,6 +293,7 @@ const routeTree = rootRoute.addChildren([
     staffSetupRoute,
     staffTestingsRoute,
     staffBroadcastRoute,
+    invitationsRoute,
     adminRoute,
   ]),
 ]);

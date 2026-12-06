@@ -12,6 +12,7 @@ import type { AppEnv } from '../context';
 import { limitPerIp } from '../lib/rateLimit';
 import { readBody } from '../lib/validate';
 import {
+  claimWithEmail,
   forgotPassword,
   publicAccount,
   registrationMode,
@@ -118,6 +119,14 @@ export function authRoutes() {
       elevated: c.get('elevated'),
       secondStep: c.get('elevated') ? 'none' : await secondStepFor(c.get('deps'), account),
     });
+  });
+
+  /** A bot account signed in with its old username gives its email. */
+  app.post('/claim', async (c) => {
+    const deps = c.get('deps');
+    const body = await readBody(c, z.object({ email }));
+    const account = await claimWithEmail(deps, requireAccount(c), body.email);
+    return c.json({ account: publicAccount(account) });
   });
 
   app.post('/verify-email', async (c) => {

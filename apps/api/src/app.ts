@@ -8,6 +8,7 @@ import { authRoutes } from './routes/auth';
 import { fileRoutes, staffCatalogRoutes } from './routes/catalog';
 import { gbRoutes } from './routes/gbs';
 import { inboxRoutes, staffBroadcastRoutes } from './routes/inbox';
+import { invitationRoutes } from './routes/invitations';
 import { customerOrderRoutes, staffSetupRoutes } from './routes/orders';
 import { customerPaymentRoutes, staffOrderRoutes } from './routes/payments';
 import { customerTestingRoutes, staffTestingRoutes } from './routes/testings';
@@ -50,6 +51,7 @@ export function createApp(deps: Deps) {
   app.get('/health', (c) => c.json({ ok: true }));
   app.route('/auth', authRoutes());
   app.route('/admin', adminRoutes());
+  app.route('/invitations', invitationRoutes());
   app.route('/staff', staffRoutes());
   app.route('/staff', staffCatalogRoutes());
   app.route('/staff', staffSetupRoutes());
