@@ -50,6 +50,13 @@ git fetch --quiet origin main 2>/dev/null
     kv backup_size "$(stat -c %s "$last")"
   fi
 
+  if [ -f deploy/offsite/config ]; then kv offsite on; else kv offsite off; fi
+  [ -f "$DIR/offsite-ok" ] && kv offsite_ok "$(stat -c %Y "$DIR/offsite-ok")"
+  if [ -f "$DIR/offsite-failed" ]; then
+    kv offsite_failed "$(stat -c %Y "$DIR/offsite-failed")"
+    kv offsite_error "$(head -n 1 "$DIR/offsite-failed" | cut -c 1-80)"
+  fi
+
   # What "Actualizar sistema" would install (lists refreshed by the system's apt timer).
   if command -v apt-get >/dev/null; then
     plan=$(apt-get -s -o Debug::NoLocking=1 upgrade 2>/dev/null | grep '^Inst ')

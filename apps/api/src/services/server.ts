@@ -63,6 +63,8 @@ export interface ServerState {
     updates: number;
     updatesLatest: string | null;
     backup: { at: string; bytes: number } | null;
+    /** The encrypted copy in Backblaze B2. */
+    offsite: { enabled: boolean; okAt: string | null; failedAt: string | null; error: string | null };
     system: { pending: number; security: number; automatic: boolean } | null;
     rebootRequired: boolean;
   } | null;
@@ -114,6 +116,12 @@ export async function serverState(dir: string | undefined): Promise<ServerState>
       updates: num(s.updates) ?? 0,
       updatesLatest: s.updates_latest || null,
       backup: backupAt ? { at: backupAt, bytes: num(s.backup_size) ?? 0 } : null,
+      offsite: {
+        enabled: s.offsite === 'on',
+        okAt: seconds(s.offsite_ok),
+        failedAt: seconds(s.offsite_failed),
+        error: s.offsite_error || null,
+      },
       system:
         s.apt_pending !== undefined
           ? {

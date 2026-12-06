@@ -11,3 +11,6 @@ coverage/
 /backups/
 /deploy/compose.override.yml
 /deploy/runtime/
+/deploy/offsite/config
+/deploy/offsite/rclone.conf
+/deploy/tor/

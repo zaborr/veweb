@@ -89,6 +89,9 @@ case "$ACTION" in
       ok=1
       last=$(ls -t backups/veweb-*.sql.gz 2>/dev/null | head -n 1)
       DETAIL="$(du -h "$last" | cut -f1)"
+      if [ -f deploy/offsite/config ]; then
+        if grep -q '^Encrypted copy uploaded' "$LOG"; then DETAIL="$DETAIL · B2 ✓"; else DETAIL="$DETAIL · B2 ✗"; fi
+      fi
     fi
     ;;
   restart)
