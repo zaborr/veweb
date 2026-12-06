@@ -49,7 +49,8 @@ describe('API', () => {
       body: JSON.stringify({ identifier: 'x'.repeat(JSON_LIMIT_BYTES), password: 'x' }),
     });
     expect(res.status).toBe(413);
-    expect((await res.json()).error.code).toBe('too_big');
+    const body = (await res.json()) as { error: { code: string } };
+    expect(body.error.code).toBe('too_big');
   });
 
   it('sends security headers', async () => {
