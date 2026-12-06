@@ -585,7 +585,7 @@ export const payments = pgTable(
      * short / over: a different amount; failed: no valid transfer to the
      * wallet; used: the hash already paid something else; manual: an admin checks.
      */
-    check: text({ enum: ['pending', 'ok', 'short', 'over', 'failed', 'used', 'manual'] })
+    check: text({ enum: ['pending', 'ok', 'short', 'over', 'failed', 'used', 'manual', 'old'] })
       .notNull()
       .default('pending'),
     /** Token units received (6 decimals), as text. */

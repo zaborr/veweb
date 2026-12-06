@@ -1,6 +1,6 @@
 import { orders, payments, usedTxHashes } from '@veweb/db';
 import { normalizeTxHash } from '@veweb/domain';
-import { and, asc, desc, eq, inArray } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, isNull, sql } from 'drizzle-orm';
 import type { Account, Deps } from '../context';
 import { ApiError } from '../lib/errors';
 import { audit } from './audit';
@@ -11,7 +11,7 @@ import { EXPLORER_TX, methodOfGb } from './setup';
 type Order = typeof orders.$inferSelect;
 type Payment = typeof payments.$inferSelect;
 
-const PAYABLE = ['awaiting_payment', 'payment_review'];
+const PAYABLE: Order['status'][] = ['awaiting_payment', 'payment_review'];
 
 /**
  * A customer says they paid. Crypto: the hash is stored in its canonical
@@ -102,10 +102,15 @@ async function managedPayment(deps: Deps, actor: Account, paymentId: string) {
 export async function acceptPayment(deps: Deps, actor: Account, paymentId: string, acceptedCents?: number) {
   const { payment, order } = await managedPayment(deps, actor, paymentId);
   if (payment.decision) throw ApiError.conflict('decided', 'Este pago ya está revisado.');
+  if (!PAYABLE.includes(order.status)) {
+    throw ApiError.conflict('not_payable', 'Este pedido ya no está pendiente de pago.');
+  }
   const amount = acceptedCents ?? payment.expectedCents;
   const now = deps.now();
-  await deps.db.transaction(async (tx) => {
-    await tx
+  // All in one transaction, with the decision taken only once and the paid
+  // amount added in the database: two clicks or two admins never count it twice.
+  const updated = await deps.db.transaction(async (tx) => {
+    const decided = await tx
       .update(payments)
       .set({
         decision: 'accepted',
@@ -113,17 +118,16 @@ export async function acceptPayment(deps: Deps, actor: Account, paymentId: strin
         decidedBy: actor.isRoot ? null : actor.id,
         decidedAt: now,
       })
-      .where(eq(payments.id, payment.id));
-    const paid = order.paidCents + amount;
-    const covered = paid >= order.totalCents;
-    await tx
+      .where(and(eq(payments.id, payment.id), isNull(payments.decision)))
+      .returning({ id: payments.id });
+    if (decided.length === 0) throw ApiError.conflict('decided', 'Este pago ya está revisado.');
+    const [row] = await tx
       .update(orders)
-      .set({
-        paidCents: paid,
-        status: covered ? 'paid' : 'awaiting_payment',
-        paidAt: covered ? now : null,
-      })
-      .where(eq(orders.id, order.id));
+      .set({ paidCents: sql`${orders.paidCents} + ${amount}` })
+      .where(and(eq(orders.id, order.id), inArray(orders.status, PAYABLE)))
+      .returning();
+    if (!row) throw ApiError.conflict('not_payable', 'Este pedido ya no está pendiente de pago.');
+    return settleStatus(tx, row, now);
   });
   await audit(deps, actor, 'payment.accept', {
     gbId: order.gbId,
@@ -131,7 +135,7 @@ export async function acceptPayment(deps: Deps, actor: Account, paymentId: strin
     id: payment.id,
     details: { orderNumber: order.number, amountCents: amount },
   });
-  const covered = order.paidCents + amount >= order.totalCents;
+  const covered = updated.status === 'paid';
   await notify(deps, [order.accountId], {
     title: covered
       ? `Pago confirmado del pedido #${order.number}`
@@ -141,24 +145,52 @@ export async function acceptPayment(deps: Deps, actor: Account, paymentId: strin
   });
 }
 
+type Tx = Parameters<Parameters<Deps['db']['transaction']>[0]>[0];
+
+/**
+ * Where an order stands after a payment decision: paid once covered; under
+ * review while some payment still waits for a decision; otherwise waiting for
+ * the rest.
+ */
+async function settleStatus(tx: Tx, order: Order, now: Date): Promise<Order> {
+  let status: Order['status'];
+  if (order.paidCents >= order.totalCents) status = 'paid';
+  else {
+    const [waiting] = await tx
+      .select({ id: payments.id })
+      .from(payments)
+      .where(and(eq(payments.orderId, order.id), isNull(payments.decision)))
+      .limit(1);
+    status = waiting ? 'payment_review' : 'awaiting_payment';
+  }
+  const [row] = await tx
+    .update(orders)
+    .set({ status, paidAt: status === 'paid' ? (order.paidAt ?? now) : null })
+    .where(eq(orders.id, order.id))
+    .returning();
+  return row ?? order;
+}
+
 /** An admin rejects a payment; its hash is freed so a corrected one can be sent. */
 export async function rejectPayment(deps: Deps, actor: Account, paymentId: string, note: string) {
   const { payment, order } = await managedPayment(deps, actor, paymentId);
   if (payment.decision) throw ApiError.conflict('decided', 'Este pago ya está revisado.');
   await deps.db.transaction(async (tx) => {
-    await tx
+    const decided = await tx
       .update(payments)
       .set({ decision: 'rejected', note, decidedBy: actor.isRoot ? null : actor.id, decidedAt: deps.now() })
-      .where(eq(payments.id, payment.id));
-    // A hash that really paid something else stays reserved.
-    if (payment.txHash && payment.chain && payment.check !== 'used') {
+      .where(and(eq(payments.id, payment.id), isNull(payments.decision)))
+      .returning({ id: payments.id });
+    if (decided.length === 0) throw ApiError.conflict('decided', 'Este pago ya está revisado.');
+    // A hash that really paid something else, or that is older than the
+    // order, stays reserved.
+    if (payment.txHash && payment.chain && payment.check !== 'used' && payment.check !== 'old') {
       await tx
         .delete(usedTxHashes)
         .where(and(eq(usedTxHashes.chain, payment.chain), eq(usedTxHashes.paymentId, payment.id)));
     }
-    if (order.status === 'payment_review') {
-      await tx.update(orders).set({ status: 'awaiting_payment' }).where(eq(orders.id, order.id));
-    }
+    const [current] = await tx.select().from(orders).where(eq(orders.id, order.id));
+    if (current && current.status === 'payment_review') await settleStatus(tx, current, deps.now());
   });
   await audit(deps, actor, 'payment.reject', {
     gbId: order.gbId,

@@ -88,6 +88,23 @@ describe.skipIf(!url)('order jobs', () => {
     expect((await db.select().from(emailOutbox)).map((e) => e.template)).toEqual(['news']);
   });
 
+  it('counts the limit from a rejected payment, and from the copy for bot orders', async () => {
+    const { order } = await setup();
+    const rejected = await order(hoursAgo(100));
+    await db.insert(payments).values({
+      orderId: rejected.id,
+      kind: 'manual',
+      expectedCents: 2000,
+      check: 'manual',
+      decision: 'rejected',
+      createdAt: hoursAgo(90),
+      decidedAt: hoursAgo(5),
+    });
+    const legacy = await order(hoursAgo(500));
+    await db.update(orders).set({ legacy: true, reminderSentAt: hoursAgo(1) }).where(eq(orders.id, legacy.id));
+    expect(await cancelUnpaidOrders(db, now)).toBe(0);
+  });
+
   it('reminds once, after a day', async () => {
     const { order } = await setup();
     await order(hoursAgo(25));

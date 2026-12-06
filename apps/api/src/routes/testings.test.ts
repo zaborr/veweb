@@ -120,6 +120,28 @@ describe.skipIf(!TEST_DATABASE_URL)('testings', () => {
     expect((await ana.call('POST', '/gbs/diciembre/orders', {})).body?.order.totalCents).toBe(4500);
   });
 
+  it('charges a mandatory fee again when the order that had it was cancelled', async () => {
+    const ctx = await setup('mandatory');
+    await createAccount(t, 'ana@example.com');
+    const ana = await signedIn(t, 'ana@example.com');
+    await ana.call('PUT', `/gbs/diciembre/cart/${ctx.variantId}`, { quantity: 1 });
+    const first = (await ana.call('POST', '/gbs/diciembre/orders', {})).body?.order.id;
+    await ana.call('POST', `/orders/${first}/cancel`, {});
+    await ana.call('PUT', `/gbs/diciembre/cart/${ctx.variantId}`, { quantity: 1 });
+    expect((await ana.call('POST', '/gbs/diciembre/orders', {})).body?.order.totalCents).toBe(5500);
+  });
+
+  it('lets someone join again after their part was cancelled unpaid', async () => {
+    const ctx = await setup();
+    await createAccount(t, 'luis@example.com');
+    const luis = await signedIn(t, 'luis@example.com');
+    const join = () => luis.call('POST', `/gbs/diciembre/testings/${ctx.testing.id}/join`, { extraCents: 0, volunteer: false });
+    const first = await join();
+    expect((await join()).body?.error.code).toBe('already_in');
+    await luis.call('POST', `/orders/${first.body?.order.id}/cancel`, {});
+    expect((await join()).status).toBe(201);
+  });
+
   it('draws the donor with the block hash, once, among paid volunteers', async () => {
     const ctx = await setup();
     await participant('uno@example.com', ctx, true);

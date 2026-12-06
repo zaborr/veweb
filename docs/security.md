@@ -75,3 +75,32 @@ Accepted, on purpose:
 - Backups are not encrypted at rest; they hold encrypted addresses and live
   on the same server with root-only access. Copy them off the server
   encrypted if they leave it.
+
+## Code audit (December 2026, second pass)
+
+Looked for logic bugs that cost money or can be abused, beyond access rules.
+Fixed:
+
+- **A payment counted twice.** Two clicks on "Confirmar pago", or two admins
+  at once, could both add it to the order. The decision is now taken once in
+  the database and the amount added there; a payment of an order no longer
+  pending (cancelled meanwhile) is refused.
+- **A pending payment hidden.** Rejecting one of two payments sent back the
+  order to "awaiting payment" and the other disappeared from "Pagos por
+  revisar". The order now stays under review while any payment waits.
+- **Two orders from one cart.** A double click on "Confirmar pedido" could
+  make two orders and take the stock twice. The cart is emptied first, in the
+  same transaction.
+- **An old transfer passed off as a payment.** A customer could report the
+  hash of an earlier transfer to the GB's wallet that nobody had claimed. The
+  worker now flags transfers made before the order (one hour of margin) as
+  "anterior al pedido", and that hash stays blocked.
+- **The mandatory testing fee skipped.** After a cancelled order, the next
+  order of the product no longer carried the fee, and the person could not
+  join an optional testing again. Entries of cancelled orders no longer count.
+- **Unfair automatic cancellation.** The time limit counted from the order,
+  so an order whose payment was just rejected could be cancelled at once, and
+  every unpaid order copied from the bot right after the copy. It now counts
+  from the last payment sent or decided, and from the copy for bot orders.
+- **Donor drawn twice.** A double click could save the draw twice; it is now
+  saved only once.

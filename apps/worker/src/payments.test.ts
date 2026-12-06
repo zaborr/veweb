@@ -11,7 +11,7 @@ const TRANSFER = '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523
 const HASH = `0x${'ab'.repeat(32)}`;
 
 /** A fake Base node that saw `units` of USDC go to the wallet. */
-function node(units: bigint | null): Fetch {
+function node(units: bigint | null, blockTime = 1796119200): Fetch {
   return (async (_url: string, init?: RequestInit) => {
     const { method } = JSON.parse(String(init?.body)) as { method: string };
     const topic = `0x${'0'.repeat(24)}${WALLET.slice(2)}`;
@@ -27,7 +27,7 @@ function node(units: bigint | null): Fetch {
               ],
             },
       eth_blockNumber: '0x40',
-      eth_getBlockByNumber: { timestamp: '0x6750a000' },
+      eth_getBlockByNumber: { timestamp: `0x${blockTime.toString(16)}` },
     };
     return new Response(JSON.stringify({ jsonrpc: '2.0', id: 1, result: answers[method] ?? null }));
   }) as Fetch;
@@ -61,6 +61,7 @@ describe.skipIf(!url)('payment checks', () => {
         itemsCents: expectedCents,
         totalCents: expectedCents,
         status: 'payment_review',
+        createdAt: new Date(now.getTime() - 3600_000),
       })
       .returning();
     const [payment] = await db
@@ -117,5 +118,12 @@ describe.skipIf(!url)('payment checks', () => {
       usedByBot: async (_chain, hash) => hash === HASH,
     });
     expect((await result(p.id))?.check).toBe('used');
+  });
+
+  it('flags a transfer made before the order existed', async () => {
+    const p = await pendingPayment();
+    const twoDaysBefore = Math.floor(now.getTime() / 1000) - 2 * 86_400;
+    await checkDuePayments({ db, rpc, now: () => now, fetchImpl: node(45_000_000n, twoDaysBefore) });
+    expect((await result(p.id))?.check).toBe('old');
   });
 });
