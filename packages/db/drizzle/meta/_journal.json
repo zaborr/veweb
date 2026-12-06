@@ -15,6 +15,13 @@
       "when": 1796518662287,
       "tag": "0001_optimal_riptide",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796519622910,
+      "tag": "0002_overjoyed_gideon",
+      "breakpoints": true
     }
   ]
 }
