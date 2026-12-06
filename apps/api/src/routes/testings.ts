@@ -40,7 +40,12 @@ export function customerTestingRoutes() {
     const body = await readBody(
       c,
       z.object({
-        extraCents: z.number().int().min(0, 'La aportación no puede ser negativa.').max(10_000_000).default(0),
+        extraCents: z
+          .number()
+          .int()
+          .min(0, 'La aportación no puede ser negativa.')
+          .max(10_000_000)
+          .default(0),
         volunteer: z.boolean().default(false),
       }),
     );
@@ -90,7 +95,11 @@ export function staffTestingRoutes() {
   app.get('/gbs/:id/testings', async (c) => {
     const deps = c.get('deps');
     const gb = await managedGb(deps, requireElevated(c), idParam(c.req.param('id')));
-    const list = await deps.db.select().from(testings).where(eq(testings.gbId, gb.id)).orderBy(desc(testings.createdAt));
+    const list = await deps.db
+      .select()
+      .from(testings)
+      .where(eq(testings.gbId, gb.id))
+      .orderBy(desc(testings.createdAt));
     return c.json({ testings: await Promise.all(list.map((t) => testingForStaff(deps, t))) });
   });
 
@@ -115,7 +124,10 @@ export function staffTestingRoutes() {
   app.patch('/gbs/:id/testings/:testingId', async (c) => {
     const deps = c.get('deps');
     const { gb, testing } = await testingOf(c);
-    const body = await readBody(c, testingBody.partial().extend({ status: z.enum(['open', 'closed', 'reported']).optional() }));
+    const body = await readBody(
+      c,
+      testingBody.partial().extend({ status: z.enum(['open', 'closed', 'reported']).optional() }),
+    );
     const [updated] = await deps.db.update(testings).set(body).where(eq(testings.id, testing.id)).returning();
     await audit(deps, requireElevated(c), 'testing.update', { gbId: gb.id, type: 'testing', id: testing.id });
     return c.json({ testing: updated });
@@ -126,7 +138,12 @@ export function staffTestingRoutes() {
     const { gb, testing } = await testingOf(c);
     const body = await readBody(c, z.object({ blockHash: z.string().max(80) }));
     const draw = await drawDonor(deps, testing, body.blockHash);
-    await audit(deps, requireElevated(c), 'testing.draw', { gbId: gb.id, type: 'testing', id: testing.id, details: draw });
+    await audit(deps, requireElevated(c), 'testing.draw', {
+      gbId: gb.id,
+      type: 'testing',
+      id: testing.id,
+      details: draw,
+    });
     return c.json({ draw });
   });
 

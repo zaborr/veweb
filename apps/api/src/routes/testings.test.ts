@@ -23,9 +23,14 @@ describe.skipIf(!TEST_DATABASE_URL)('testings', () => {
         variants: [{ name: '10 mg', priceCents: 4500 }],
       })
     ).body?.id as string;
-    const variantId = (await admin.call('GET', `/staff/gbs/${gb.id}/catalog`)).body?.products[0].variants[0].id;
+    const variantId = (await admin.call('GET', `/staff/gbs/${gb.id}/catalog`)).body?.products[0].variants[0]
+      .id;
     const method = (
-      await admin.call('POST', `/staff/gbs/${gb.id}/methods`, { kind: 'manual', name: 'Transferencia', instructions: 'Paga así.' })
+      await admin.call('POST', `/staff/gbs/${gb.id}/methods`, {
+        kind: 'manual',
+        name: 'Transferencia',
+        instructions: 'Paga así.',
+      })
     ).body?.method.id as string;
     const testing = (
       await admin.call('POST', `/staff/gbs/${gb.id}/testings`, {
@@ -44,10 +49,18 @@ describe.skipIf(!TEST_DATABASE_URL)('testings', () => {
     return { admin, gb, testing, method, variantId };
   }
 
-  async function participant(email: string, ctx: Awaited<ReturnType<typeof setup>>, volunteer = false, extraCents = 0) {
+  async function participant(
+    email: string,
+    ctx: Awaited<ReturnType<typeof setup>>,
+    volunteer = false,
+    extraCents = 0,
+  ) {
     await createAccount(t, email);
     const browser = await signedIn(t, email);
-    const joined = await browser.call('POST', `/gbs/diciembre/testings/${ctx.testing.id}/join`, { extraCents, volunteer });
+    const joined = await browser.call('POST', `/gbs/diciembre/testings/${ctx.testing.id}/join`, {
+      extraCents,
+      volunteer,
+    });
     expect(joined.status).toBe(201);
     const orderId = joined.body?.order.id as string;
     const payment = await browser.call('POST', `/orders/${orderId}/payments`, { methodId: ctx.method });
@@ -59,16 +72,33 @@ describe.skipIf(!TEST_DATABASE_URL)('testings', () => {
     const ctx = await setup();
     await createAccount(t, 'ana@example.com');
     const ana = await signedIn(t, 'ana@example.com');
-    const joined = await ana.call('POST', `/gbs/diciembre/testings/${ctx.testing.id}/join`, { extraCents: 1500, volunteer: true });
-    expect(joined.body?.order).toMatchObject({ totalCents: 2500, items: [{ productName: 'Testing de laboratorio' }] });
+    const joined = await ana.call('POST', `/gbs/diciembre/testings/${ctx.testing.id}/join`, {
+      extraCents: 1500,
+      volunteer: true,
+    });
+    expect(joined.body?.order).toMatchObject({
+      totalCents: 2500,
+      items: [{ productName: 'Testing de laboratorio' }],
+    });
     let list = await ana.call('GET', '/gbs/diciembre/testings');
-    expect(list.body?.testings[0]).toMatchObject({ potCents: 0, covered: 0, mine: { paid: false, volunteer: true } });
+    expect(list.body?.testings[0]).toMatchObject({
+      potCents: 0,
+      covered: 0,
+      mine: { paid: false, volunteer: true },
+    });
     expect((await ana.call('POST', `/gbs/diciembre/testings/${ctx.testing.id}/join`, {})).status).toBe(409);
 
-    const payment = await ana.call('POST', `/orders/${joined.body?.order.id}/payments`, { methodId: ctx.method });
+    const payment = await ana.call('POST', `/orders/${joined.body?.order.id}/payments`, {
+      methodId: ctx.method,
+    });
     await ctx.admin.call('POST', `/staff/payments/${payment.body?.payment.id}/accept`, {});
     list = await ana.call('GET', '/gbs/diciembre/testings');
-    expect(list.body?.testings[0]).toMatchObject({ potCents: 2500, covered: 1, missingCents: 2500, mine: { paid: true } });
+    expect(list.body?.testings[0]).toMatchObject({
+      potCents: 2500,
+      covered: 1,
+      missingCents: 2500,
+      mine: { paid: true },
+    });
   });
 
   it('adds a mandatory testing fee to the first order of its product', async () => {
@@ -77,7 +107,9 @@ describe.skipIf(!TEST_DATABASE_URL)('testings', () => {
     const ana = await signedIn(t, 'ana@example.com');
     await ana.call('PUT', `/gbs/diciembre/cart/${ctx.variantId}`, { quantity: 1 });
     const cart = await ana.call('GET', '/gbs/diciembre/cart');
-    expect(cart.body?.cart.testingFees).toEqual([{ id: ctx.testing.id, title: 'Testing de Producto A', feeCents: 1000 }]);
+    expect(cart.body?.cart.testingFees).toEqual([
+      { id: ctx.testing.id, title: 'Testing de Producto A', feeCents: 1000 },
+    ]);
     const first = await ana.call('POST', '/gbs/diciembre/orders', {});
     expect(first.body?.order).toMatchObject({ itemsCents: 5500, totalCents: 5500 });
     expect(first.body?.order.items.map((i: { productName: string }) => i.productName)).toEqual([
@@ -93,12 +125,20 @@ describe.skipIf(!TEST_DATABASE_URL)('testings', () => {
     await participant('uno@example.com', ctx, true);
     await participant('dos@example.com', ctx, true);
     await participant('tres@example.com', ctx, false);
-    const res = await ctx.admin.call('POST', `/staff/gbs/${ctx.gb.id}/testings/${ctx.testing.id}/draw`, { blockHash: BLOCK });
+    const res = await ctx.admin.call('POST', `/staff/gbs/${ctx.gb.id}/testings/${ctx.testing.id}/draw`, {
+      blockHash: BLOCK,
+    });
     expect(res.status).toBe(200);
     const draw = res.body?.draw as { candidates: string[]; winner: string };
     expect(draw.candidates).toHaveLength(2);
     expect(draw.winner).toBe(drawWinner(BLOCK, draw.candidates));
-    expect((await ctx.admin.call('POST', `/staff/gbs/${ctx.gb.id}/testings/${ctx.testing.id}/draw`, { blockHash: BLOCK })).status).toBe(409);
+    expect(
+      (
+        await ctx.admin.call('POST', `/staff/gbs/${ctx.gb.id}/testings/${ctx.testing.id}/draw`, {
+          blockHash: BLOCK,
+        })
+      ).status,
+    ).toBe(409);
     const staff = await ctx.admin.call('GET', `/staff/gbs/${ctx.gb.id}/testings/${ctx.testing.id}`);
     expect(staff.body?.testing.entries.filter((e: { winner: boolean }) => e.winner)).toHaveLength(1);
   });
@@ -125,7 +165,9 @@ describe.skipIf(!TEST_DATABASE_URL)('testings', () => {
     const download = await t.app.request(`/reports/${fileId}`, { headers: { cookie: ana.cookie } });
     expect(download.status).toBe(200);
     expect(download.headers.get('content-type')).toBe('application/pdf');
-    expect((await t.app.request(`/reports/${fileId}`, { headers: { cookie: luis.cookie } })).status).toBe(404);
+    expect((await t.app.request(`/reports/${fileId}`, { headers: { cookie: luis.cookie } })).status).toBe(
+      404,
+    );
     expect((await luis.call('GET', '/gbs/diciembre/testings')).body?.testings[0].reports).toEqual([]);
     expect((await t.deps.db.select().from(emailOutbox)).map((e) => [e.toEmail, e.template])).toEqual([
       ['ana@example.com', 'news'],

@@ -101,12 +101,9 @@ export async function cartOf(deps: Deps, account: Account, gb: Gb) {
         ),
       ),
   ]);
-  const testingFees = await mandatoryTestingsFor(
-    deps,
-    account,
-    gb.id,
-    [...new Set(usable.map((r) => r.product.id))],
-  );
+  const testingFees = await mandatoryTestingsFor(deps, account, gb.id, [
+    ...new Set(usable.map((r) => r.product.id)),
+  ]);
   return {
     items: usable.map((r, i) => ({
       variantId: r.variant.id,

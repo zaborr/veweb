@@ -21,7 +21,9 @@ export function imageType(bytes: Uint8Array): { mime: string; ext: string } | nu
 
 /** A PDF, from its first bytes. */
 export function pdfType(bytes: Uint8Array): { mime: string; ext: string } | null {
-  return String.fromCharCode(...bytes.slice(0, 5)) === '%PDF-' ? { mime: 'application/pdf', ext: 'pdf' } : null;
+  return String.fromCharCode(...bytes.slice(0, 5)) === '%PDF-'
+    ? { mime: 'application/pdf', ext: 'pdf' }
+    : null;
 }
 
 export const MAX_REPORT_BYTES = 20 * 1024 * 1024;
@@ -32,7 +34,8 @@ export function saveImage(deps: Deps, actor: Account, gbId: string, bytes: Uint8
     throw ApiError.badRequest('file_too_big', 'La imagen pesa demasiado: el máximo son 5 MB.');
   }
   const type = imageType(bytes);
-  if (bytes.length > 0 && !type) throw ApiError.badRequest('bad_image', 'Solo se pueden subir fotos JPG, PNG o WEBP.');
+  if (bytes.length > 0 && !type)
+    throw ApiError.badRequest('bad_image', 'Solo se pueden subir fotos JPG, PNG o WEBP.');
   return saveFile(deps, actor, gbId, 'image', bytes, type);
 }
 
