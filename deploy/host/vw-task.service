@@ -1,0 +1,8 @@
+[Unit]
+Description=veweb: run the action asked for on the Servidor page
+After=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=@DIR@/deploy/host/task.sh
+TimeoutStartSec=1h

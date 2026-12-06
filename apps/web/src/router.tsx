@@ -8,6 +8,7 @@ import { AdminPage } from './pages/admin';
 import { CatalogPage, HomePage } from './pages/customer';
 import { CartsPage, CheckoutPage, OrderPage, OrdersPage, PayPage } from './pages/orders';
 import { InvitationsPage } from './pages/invitations';
+import { ServerPage } from './pages/server';
 import { InboxPage, StaffBroadcastPage, StaffTestingsPage, TestingsPage } from './pages/phase5';
 import { StaffOrderPage, StaffOrdersPage, StaffPaymentsPage, StaffSetupPage } from './pages/staffOrders';
 import {
@@ -249,6 +250,11 @@ const invitationsRoute = createRoute({
   path: '/staff/invitaciones',
   component: InvitationsPage,
 });
+const serverRoute = createRoute({
+  getParentRoute: () => staffLayout,
+  path: '/staff/servidor',
+  component: ServerPage,
+});
 const adminRoute = createRoute({
   getParentRoute: () => staffLayout,
   path: '/admin',
@@ -294,6 +300,7 @@ const routeTree = rootRoute.addChildren([
     staffTestingsRoute,
     staffBroadcastRoute,
     invitationsRoute,
+    serverRoute,
     adminRoute,
   ]),
 ]);
