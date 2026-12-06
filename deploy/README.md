@@ -143,8 +143,8 @@ the Servidor page shows the failure in red.
    Keep the file in two safe places (a password manager and a USB stick).
    **Without it no copy can be opened.**
 2. **B2**: create a private bucket, with a lifecycle rule that deletes files
-   after 30 days, and an application key for that bucket only (*Read and
-   Write*).
+   after 30 days, and an application key for that bucket only (_Read and
+   Write_).
 3. **On the server**:
    ```sh
    apt install rclone age
