@@ -1,0 +1,84 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: veweb
+          POSTGRES_PASSWORD: veweb
+          POSTGRES_DB: veweb_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U veweb"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      TEST_DATABASE_URL: postgres://veweb:veweb@localhost:5432/veweb_test
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install --no-audit --no-fund
+          fi
+
+      # Without a lock file in the repo, print the one this run resolved
+      # (gzip + base64 between markers) so it can be committed.
+      - name: Print the resolved lock file
+        if: github.event_name == 'pull_request'
+        run: |
+          if ! git ls-files --error-unmatch package-lock.json > /dev/null 2>&1; then
+            echo "LOCKFILE-BEGIN"
+            gzip -9c package-lock.json | base64 -w0
+            echo
+            echo "LOCKFILE-END"
+          fi
+
+      - name: Lint
+        run: npm run lint
+
+      # On failure, the fix is printed as a patch (gzip + base64) to apply.
+      - name: Check formatting
+        run: |
+          if ! npm run format; then
+            npx prettier --write . > /dev/null
+            echo "FORMAT-PATCH-BEGIN"
+            git diff | gzip -9c | base64 -w0
+            echo
+            echo "FORMAT-PATCH-END"
+            exit 1
+          fi
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Test
+        run: npm test
+
+      - name: Build
+        run: npm run build
