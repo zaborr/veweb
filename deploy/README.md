@@ -64,8 +64,30 @@ grant usage on schema public to veweb_ro;
 grant select on orders to veweb_ro;
 ```
 
-and put the bot's Postgres on the `edge` network, then set
-`BOT_DATABASE_URL=postgres://veweb_ro:…@<bot postgres on edge>:5432/gb`.
+The bot's Postgres answers on `edge` as `gbbot-postgres`, so:
+`BOT_DATABASE_URL=postgres://veweb_ro:…@gbbot-postgres:5432/gb`.
+
+## Copying the bot's data (once)
+
+Into an empty veweb, before anyone uses it. The bot's database is only read.
+First see what would be copied, then copy:
+
+```sh
+docker compose -f deploy/compose.yml run --rm api node_modules/.bin/tsx tools/migrate-bot/src/index.ts
+docker compose -f deploy/compose.yml run --rm api node_modules/.bin/tsx tools/migrate-bot/src/index.ts --write
+```
+
+It needs `BOT_DATABASE_URL` with read access to every table of the bot (for
+the copy, grant `select on all tables in schema public` to the read-only user,
+and take it back afterwards to leave only `orders`).
+
+What is copied: every bot user as an account waiting to be claimed (web
+accounts keep their username and password; platform web accounts become
+superadmins), GBs with their teams, VIP and blocked lists, catalogue with
+images, shipping zones, payment methods, orders (without addresses) with
+their payments, every transaction id already used, testings with their
+entries and kept reports, accepted terms, the banner and the retention days.
+It prints what it could not copy.
 
 ## Backups and updates
 

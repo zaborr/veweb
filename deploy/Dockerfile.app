@@ -14,12 +14,14 @@ COPY packages/config/package.json packages/config/
 COPY packages/db/package.json packages/db/
 COPY packages/domain/package.json packages/domain/
 COPY packages/mail/package.json packages/mail/
+COPY tools/migrate-bot/package.json tools/migrate-bot/
 RUN npm ci --omit=dev --no-audit --no-fund && npm cache clean --force
 
 COPY tsconfig.base.json ./
 COPY packages packages
 COPY apps/api apps/api
 COPY apps/worker apps/worker
+COPY tools tools
 
 # Uploaded images and reports live in a volume mounted here.
 RUN mkdir -p /data/uploads && chown node:node /data/uploads
