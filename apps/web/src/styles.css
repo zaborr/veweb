@@ -1,0 +1,56 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+
+/* Tokens from the design canvas: one action colour, plain greys, large targets. */
+@theme {
+  --font-sans: 'Inter Variable', system-ui, sans-serif;
+
+  --color-page: #f4f6f8;
+  --color-surface: #ffffff;
+  --color-line: #e5e7eb;
+  --color-line-strong: #d1d5db;
+  --color-ink: #111827;
+  --color-ink-soft: #374151;
+  --color-ink-muted: #4b5563;
+
+  --color-action: #1d4ed8;
+  --color-action-hover: #1e40af;
+  --color-action-soft: #eff6ff;
+  --color-action-ink: #1e3a8a;
+
+  --color-ok: #15803d;
+  --color-ok-soft: #f0fdf4;
+  --color-ok-line: #86efac;
+  --color-ok-ink: #14532d;
+
+  --color-warn: #b45309;
+  --color-warn-soft: #fffbeb;
+  --color-warn-line: #f59e0b;
+  --color-warn-ink: #78350f;
+
+  --color-danger: #b91c1c;
+  --color-danger-soft: #fef2f2;
+  --color-danger-line: #fca5a5;
+  --color-danger-ink: #7f1d1d;
+
+  --radius-card: 16px;
+  --radius-control: 12px;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-page);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-action);
+  outline-offset: 2px;
+}

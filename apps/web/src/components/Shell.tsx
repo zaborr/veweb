@@ -1,0 +1,98 @@
+import { Link } from '@tanstack/react-router';
+import type { ReactNode } from 'react';
+
+const icon = {
+  home: <path d="M3 11l9-8 9 8M5 10v10h14V10" />,
+  cart: (
+    <>
+      <circle cx="9" cy="20" r="1.5" />
+      <circle cx="18" cy="20" r="1.5" />
+      <path d="M2 3h3l2.6 12.4a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 2-1.6L21 7H6" />
+    </>
+  ),
+  orders: <path d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8" />,
+  account: (
+    <>
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4 21c0-4 4-6 8-6s8 2 8 6" />
+    </>
+  ),
+};
+
+function Icon({ name }: { name: keyof typeof icon }) {
+  return (
+    <svg
+      width="24"
+      height="24"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {icon[name]}
+    </svg>
+  );
+}
+
+const tabs = [
+  { to: '/', label: 'Inicio', icon: 'home' },
+  { to: '/carrito', label: 'Carrito', icon: 'cart' },
+  { to: '/pedidos', label: 'Pedidos', icon: 'orders' },
+  { to: '/cuenta', label: 'Cuenta', icon: 'account' },
+] as const;
+
+/**
+ * The customer layout: a top bar on desktop, a bottom tab bar on phones, the
+ * page in between. Every tab has an icon and a word.
+ */
+export function CustomerShell({ children }: { children: ReactNode }) {
+  return (
+    <div className="flex min-h-dvh flex-col">
+      <header className="hidden border-b border-line bg-surface md:block">
+        <div className="mx-auto flex max-w-[1200px] items-center gap-4 px-6 py-3.5">
+          <Link to="/" className="text-[22px] font-bold tracking-tight text-ink no-underline">
+            veweb
+          </Link>
+          <nav aria-label="Principal" className="flex gap-2">
+            {tabs.map((tab) => (
+              <Link
+                key={tab.to}
+                to={tab.to}
+                className="rounded-[10px] px-3.5 py-2.5 font-medium text-ink-soft no-underline hover:bg-page"
+                activeProps={{ className: 'bg-action-soft text-action font-bold' }}
+                activeOptions={{ exact: tab.to === '/' }}
+              >
+                {tab.label}
+              </Link>
+            ))}
+          </nav>
+        </div>
+      </header>
+
+      <main className="mx-auto flex w-full max-w-[1200px] flex-1 flex-col gap-4 px-4 py-4 pb-24 md:px-6 md:py-7 md:pb-12">
+        {children}
+      </main>
+
+      <nav
+        aria-label="Principal"
+        className="fixed inset-x-0 bottom-0 flex border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:hidden"
+      >
+        {tabs.map((tab) => (
+          <Link
+            key={tab.to}
+            to={tab.to}
+            className="flex min-h-15 flex-1 flex-col items-center justify-center gap-1 text-xs font-medium text-ink-muted no-underline"
+            activeProps={{ className: 'text-action font-bold' }}
+            activeOptions={{ exact: tab.to === '/' }}
+          >
+            <Icon name={tab.icon} />
+            {tab.label}
+          </Link>
+        ))}
+      </nav>
+    </div>
+  );
+}
