@@ -1,6 +1,6 @@
 import {
   accounts,
-  emailOutbox,
+  gbs,
   orderItems,
   orders,
   testingEntries,
