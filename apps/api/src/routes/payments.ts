@@ -10,7 +10,7 @@ import { idParam, readBody } from '../lib/validate';
 import { audit } from '../services/audit';
 import { managedGb } from '../services/gbs';
 import { cancelOrder, orderView, ownOrder } from '../services/orders';
-import { queueEmail } from '../services/outbox';
+import { notify } from '../services/notify';
 import {
   acceptPayment,
   paymentsOf,
@@ -202,10 +202,11 @@ export function staffOrderRoutes() {
       .returning();
     if (!order) throw ApiError.conflict('not_paid', 'Solo se envían pedidos pagados.');
     await audit(deps, actor, 'order.ship', { gbId: gb.id, type: 'order', id: order.id });
-    if (order.accountId) {
-      const [account] = await deps.db.select().from(accounts).where(eq(accounts.id, order.accountId));
-      if (account?.email && account.emailNotifications) await queueEmail(deps, account.email, 'news');
-    }
+    await notify(deps, [order.accountId], {
+      title: `Tu pedido #${order.number} está enviado`,
+      body: order.tracking ? `Número de seguimiento: ${order.tracking}` : '',
+      link: `/pedidos/${order.id}`,
+    });
     return c.body(null, 204);
   });
 
@@ -224,6 +225,11 @@ export function staffOrderRoutes() {
     if (!order) throw ApiError.notFound('Este pedido no existe.');
     await cancelOrder(deps, order, body.reason);
     await audit(deps, actor, 'order.cancel', { gbId: gb.id, type: 'order', id: order.id, details: body });
+    await notify(deps, [order.accountId], {
+      title: `El pedido #${order.number} se ha cancelado`,
+      body: body.reason,
+      link: `/pedidos/${order.id}`,
+    });
     return c.body(null, 204);
   });
 

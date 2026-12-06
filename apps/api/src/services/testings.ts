@@ -1,18 +1,11 @@
-import {
-  accounts,
-  emailOutbox,
-  orderItems,
-  orders,
-  testingEntries,
-  testingReports,
-  testings,
-} from '@veweb/db';
+import { accounts, gbs, orderItems, orders, testingEntries, testingReports, testings } from '@veweb/db';
 import { coveredTiers, drawWinner, missingForNextTier, BLOCK_HASH } from '@veweb/domain';
 import { and, asc, desc, eq, inArray, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import type { Account, Deps } from '../context';
 import { ApiError } from '../lib/errors';
 import type { Gb } from './gbs';
+import { notify } from './notify';
 
 type Testing = typeof testings.$inferSelect;
 const PAID = ['paid', 'shipped'] as const;
@@ -305,18 +298,24 @@ export async function canReadReport(deps: Deps, account: Account, fileId: string
   return Boolean(row);
 }
 
-/** Tells paid participants there is news (a report): the email says nothing more. */
+/** Tells paid participants the report is ready (inbox with details, neutral email). */
 export async function notifyParticipants(deps: Deps, testingId: string): Promise<void> {
   const rows = await deps.db
-    .selectDistinct({ email: accounts.email, wants: accounts.emailNotifications })
+    .selectDistinct({ accountId: testingEntries.accountId })
     .from(testingEntries)
     .innerJoin(orders, eq(orders.id, testingEntries.orderId))
-    .innerJoin(accounts, eq(accounts.id, testingEntries.accountId))
     .where(and(eq(testingEntries.testingId, testingId), inArray(orders.status, [...PAID])));
-  const to = rows.filter((r) => r.email && r.wants).map((r) => r.email as string);
-  if (to.length > 0) {
-    await deps.db
-      .insert(emailOutbox)
-      .values(to.map((toEmail) => ({ toEmail, template: 'news', priority: 1 })));
-  }
+  const [testing] = await deps.db
+    .select({ title: testings.title, slug: gbs.slug })
+    .from(testings)
+    .innerJoin(gbs, eq(gbs.id, testings.gbId))
+    .where(eq(testings.id, testingId));
+  await notify(
+    deps,
+    rows.map((r) => r.accountId),
+    {
+      title: `Ya está el informe de «${testing?.title ?? 'tu testing'}»`,
+      link: testing ? `/gb/${testing.slug}/testings` : undefined,
+    },
+  );
 }

@@ -690,3 +690,38 @@ export const testingReports = pgTable(
   },
   (t) => [index('testing_reports_testing_idx').on(t.testingId)],
 );
+
+/**
+ * The inbox on the site. Unlike emails, a notification can say what happened
+ * ("Tu pago del pedido #1042 está confirmado"): it is read after signing in.
+ */
+export const notifications = pgTable(
+  'notifications',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    accountId: uuid()
+      .notNull()
+      .references(() => accounts.id, { onDelete: 'cascade' }),
+    title: text().notNull(),
+    body: text().notNull().default(''),
+    /** Page of the site it is about, e.g. /pedidos/<id>. */
+    link: text(),
+    readAt: timestamp({ withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (t) => [index('notifications_account_idx').on(t.accountId, t.createdAt)],
+);
+
+/** Messages GB admins sent to their buyers. */
+export const broadcasts = pgTable('broadcasts', {
+  id: uuid().primaryKey().defaultRandom(),
+  gbId: uuid()
+    .notNull()
+    .references(() => gbs.id, { onDelete: 'cascade' }),
+  title: text().notNull(),
+  body: text().notNull(),
+  audience: text({ enum: ['buyers', 'paid'] }).notNull(),
+  recipients: integer().notNull(),
+  sentBy: uuid().references(() => accounts.id, { onDelete: 'set null' }),
+  createdAt: createdAt(),
+});

@@ -7,6 +7,7 @@ import { adminRoutes } from './routes/admin';
 import { authRoutes } from './routes/auth';
 import { fileRoutes, staffCatalogRoutes } from './routes/catalog';
 import { gbRoutes } from './routes/gbs';
+import { inboxRoutes, staffBroadcastRoutes } from './routes/inbox';
 import { customerOrderRoutes, staffSetupRoutes } from './routes/orders';
 import { customerPaymentRoutes, staffOrderRoutes } from './routes/payments';
 import { customerTestingRoutes, staffTestingRoutes } from './routes/testings';
@@ -54,11 +55,13 @@ export function createApp(deps: Deps) {
   app.route('/staff', staffSetupRoutes());
   app.route('/staff', staffOrderRoutes());
   app.route('/staff', staffTestingRoutes());
+  app.route('/staff', staffBroadcastRoutes());
   app.route('/files', fileRoutes());
   app.route('/gbs', gbRoutes());
   app.route('/', customerOrderRoutes());
   app.route('/', customerPaymentRoutes());
   app.route('/', customerTestingRoutes());
+  app.route('/', inboxRoutes());
 
   app.notFound((c) => c.json({ error: { code: 'not_found', message: 'No existe.' } }, 404));
 

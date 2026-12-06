@@ -3,6 +3,7 @@ import {
   emailOutbox,
   gbAdmins,
   gbs,
+  notifications,
   orderItems,
   orders,
   payments,
@@ -13,6 +14,11 @@ import { and, eq, inArray, isNull, lt, or, sql } from 'drizzle-orm';
 
 const HOUR = 60 * 60 * 1000;
 const DAY = 24 * HOUR;
+
+/** An inbox message with the details for one account. */
+async function inbox(db: Database, accountId: string | null, title: string, link: string) {
+  if (accountId) await db.insert(notifications).values({ accountId, title, link });
+}
 
 async function newsTo(db: Database, accountIds: (string | null)[], template: 'news' | 'admin_tasks') {
   const ids = accountIds.filter((id): id is string => id !== null);
@@ -31,7 +37,7 @@ async function newsTo(db: Database, accountIds: (string | null)[], template: 'ne
  */
 export async function cancelUnpaidOrders(db: Database, now: Date): Promise<number> {
   const stale = await db
-    .select({ id: orders.id, accountId: orders.accountId })
+    .select({ id: orders.id, accountId: orders.accountId, number: orders.number })
     .from(orders)
     .innerJoin(gbs, eq(gbs.id, orders.gbId))
     .where(
@@ -62,6 +68,12 @@ export async function cancelUnpaidOrders(db: Database, now: Date): Promise<numbe
     });
     if (done) {
       cancelled += 1;
+      await inbox(
+        db,
+        order.accountId,
+        `El pedido #${order.number} se ha cancelado por falta de pago`,
+        `/pedidos/${order.id}`,
+      );
       await newsTo(db, [order.accountId], 'news');
     }
   }
@@ -80,7 +92,9 @@ export async function remindUnpaidOrders(db: Database, now: Date): Promise<numbe
         lt(orders.createdAt, new Date(now.getTime() - DAY)),
       ),
     )
-    .returning({ accountId: orders.accountId });
+    .returning({ id: orders.id, accountId: orders.accountId, number: orders.number });
+  for (const o of due)
+    await inbox(db, o.accountId, `Recuerda pagar el pedido #${o.number}`, `/pedidos/${o.id}`);
   await newsTo(db, [...new Set(due.map((o) => o.accountId))], 'news');
   return due.length;
 }
