@@ -1,8 +1,10 @@
 import { loadConfig } from '@veweb/config';
 import { createDb, createPool } from '@veweb/db';
 import { brevoTransport, smtpTransport } from '@veweb/mail';
+import { botHashChecker } from './botHashes';
 import { cleanUp } from './cleanup';
 import { sendDueEmails } from './outbox';
+import { checkDuePayments } from './payments';
 
 const config = loadConfig();
 const pool = createPool(config.DATABASE_URL, 4);
@@ -44,12 +46,22 @@ every('email', 15_000, () =>
 );
 every('cleanup', 60 * 60 * 1000, () => cleanUp(db, new Date()));
 
+const bot = config.BOT_DATABASE_URL ? botHashChecker(config.BOT_DATABASE_URL) : null;
+every('payments', 60_000, () =>
+  checkDuePayments({
+    db,
+    rpc: { base: config.RPC_BASE_URL, ethereum: config.RPC_ETHEREUM_URL, solana: config.RPC_SOLANA_URL },
+    now: () => new Date(),
+    ...(bot ? { usedByBot: bot.usedByBot } : {}),
+  }),
+);
+
 console.info('veweb worker started');
 
 const stop = () => {
   stopping = true;
   for (const timer of timers) clearInterval(timer);
-  void pool.end().then(() => process.exit(0));
+  void Promise.all([pool.end(), bot?.end()]).then(() => process.exit(0));
 };
 process.on('SIGTERM', stop);
 process.on('SIGINT', stop);

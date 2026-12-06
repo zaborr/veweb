@@ -11,11 +11,16 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@veweb/chain": "*",
     "@veweb/config": "*",
     "@veweb/db": "*",
     "@veweb/domain": "*",
     "@veweb/mail": "*",
     "drizzle-orm": "^0.45.2",
+    "pg": "^8.22.0",
     "tsx": "^4.22.4"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.20.0"
   }
 }

@@ -1,0 +1,199 @@
+import { accounts, orders } from '@veweb/db';
+import { and, count, desc, eq, inArray, lt, sql, sum } from 'drizzle-orm';
+import { Hono } from 'hono';
+import { z } from 'zod';
+import { requireElevated } from '../auth/guards';
+import { requireAccount } from '../auth/session';
+import type { AppEnv } from '../context';
+import { ApiError } from '../lib/errors';
+import { idParam, readBody } from '../lib/validate';
+import { audit } from '../services/audit';
+import { managedGb } from '../services/gbs';
+import { cancelOrder, orderView, ownOrder } from '../services/orders';
+import { queueEmail } from '../services/outbox';
+import { acceptPayment, paymentsOf, paymentsToReview, rejectPayment, reportPayment } from '../services/payments';
+
+const STATUSES = ['awaiting_payment', 'payment_review', 'paid', 'shipped', 'cancelled'] as const;
+
+/** A customer reports how they paid. */
+export function customerPaymentRoutes() {
+  const app = new Hono<AppEnv>();
+  app.post('/orders/:id/payments', async (c) => {
+    const deps = c.get('deps');
+    const account = requireAccount(c);
+    const order = await ownOrder(deps, account, idParam(c.req.param('id')));
+    const body = await readBody(
+      c,
+      z.object({
+        methodId: z.uuid({ error: 'Elige cómo has pagado.' }),
+        txHash: z.string().max(200).optional(),
+        reference: z.string().max(300).optional(),
+      }),
+    );
+    const payment = await reportPayment(deps, account, order, body);
+    return c.json({ payment: { id: payment.id, check: payment.check } }, 201);
+  });
+  return app;
+}
+
+/** Orders and payments of a GB, for its admins (app code required). */
+export function staffOrderRoutes() {
+  const app = new Hono<AppEnv>();
+
+  app.use('/*', async (c, next) => {
+    requireElevated(c);
+    await next();
+  });
+
+  /** The numbers on top of the GB panel. */
+  app.get('/gbs/:id/summary', async (c) => {
+    const deps = c.get('deps');
+    const gb = await managedGb(deps, requireElevated(c), idParam(c.req.param('id')));
+    const rows = await deps.db
+      .select({ status: orders.status, n: count(), total: sum(orders.totalCents), paid: sum(orders.paidCents) })
+      .from(orders)
+      .where(eq(orders.gbId, gb.id))
+      .groupBy(orders.status);
+    const by = (status: string) => rows.find((r) => r.status === status);
+    const live = rows.filter((r) => r.status !== 'cancelled');
+    const [old] = await deps.db
+      .select({ n: count() })
+      .from(orders)
+      .where(
+        and(
+          eq(orders.gbId, gb.id),
+          eq(orders.status, 'awaiting_payment'),
+          lt(orders.createdAt, new Date(deps.now().getTime() - 48 * 3600 * 1000)),
+        ),
+      );
+    return c.json({
+      paymentsToReview: (await paymentsToReview(deps, gb.id)).length,
+      toShip: by('paid')?.n ?? 0,
+      orderedCents: live.reduce((s, r) => s + Number(r.total ?? 0), 0),
+      paidCents: live.reduce((s, r) => s + Number(r.paid ?? 0), 0),
+      unpaidOver48h: old?.n ?? 0,
+    });
+  });
+
+  app.get('/gbs/:id/orders', async (c) => {
+    const deps = c.get('deps');
+    const gb = await managedGb(deps, requireElevated(c), idParam(c.req.param('id')));
+    const status = c.req.query('estado');
+    const filter = STATUSES.find((s) => s === status);
+    const q = c.req.query('buscar')?.trim().toLowerCase();
+    const rows = await deps.db
+      .select({ order: orders, email: accounts.email })
+      .from(orders)
+      .leftJoin(accounts, eq(accounts.id, orders.accountId))
+      .where(
+        and(
+          eq(orders.gbId, gb.id),
+          filter ? eq(orders.status, filter) : undefined,
+          q
+            ? sql`(${orders.number}::text = ${q.replace(/^#/, '')} or ${accounts.email} like ${`%${q}%`})`
+            : undefined,
+        ),
+      )
+      .orderBy(desc(orders.createdAt))
+      .limit(200);
+    return c.json({
+      orders: rows.map(({ order, email }) => ({
+        id: order.id,
+        number: order.number,
+        email: email ?? null,
+        status: order.status,
+        totalCents: order.totalCents,
+        paidCents: order.paidCents,
+        currency: order.currency,
+        createdAt: order.createdAt,
+      })),
+    });
+  });
+
+  app.get('/gbs/:id/orders/:orderId', async (c) => {
+    const deps = c.get('deps');
+    const gb = await managedGb(deps, requireElevated(c), idParam(c.req.param('id')));
+    const [row] = await deps.db
+      .select({ order: orders, email: accounts.email })
+      .from(orders)
+      .leftJoin(accounts, eq(accounts.id, orders.accountId))
+      .where(and(eq(orders.id, idParam(c.req.param('orderId'))), eq(orders.gbId, gb.id)));
+    if (!row) throw ApiError.notFound('Este pedido no existe.');
+    return c.json({
+      order: { ...(await orderView(deps, row.order, false)), email: row.email },
+      payments: await paymentsOf(deps, [row.order.id]),
+    });
+  });
+
+  app.get('/gbs/:id/payments', async (c) => {
+    const deps = c.get('deps');
+    const gb = await managedGb(deps, requireElevated(c), idParam(c.req.param('id')));
+    const list = await paymentsToReview(deps, gb.id);
+    const ids = [...new Set(list.map((p) => p.orderId))];
+    const info =
+      ids.length === 0
+        ? []
+        : await deps.db
+            .select({ id: orders.id, number: orders.number, email: accounts.email, currency: orders.currency })
+            .from(orders)
+            .leftJoin(accounts, eq(accounts.id, orders.accountId))
+            .where(inArray(orders.id, ids));
+    return c.json({
+      payments: list.map((p) => ({ ...p, order: info.find((o) => o.id === p.orderId) ?? null })),
+    });
+  });
+
+  app.post('/payments/:paymentId/accept', async (c) => {
+    const body = await readBody(
+      c,
+      z.object({ amountCents: z.number().int().positive('El importe tiene que ser mayor que cero.').optional() }),
+    );
+    await acceptPayment(c.get('deps'), requireElevated(c), idParam(c.req.param('paymentId')), body.amountCents);
+    return c.body(null, 204);
+  });
+
+  app.post('/payments/:paymentId/reject', async (c) => {
+    const body = await readBody(
+      c,
+      z.object({ note: z.string().trim().min(3, 'Explica en pocas palabras qué falla.').max(500) }),
+    );
+    await rejectPayment(c.get('deps'), requireElevated(c), idParam(c.req.param('paymentId')), body.note);
+    return c.body(null, 204);
+  });
+
+  app.post('/gbs/:id/orders/:orderId/ship', async (c) => {
+    const deps = c.get('deps');
+    const actor = requireElevated(c);
+    const gb = await managedGb(deps, actor, idParam(c.req.param('id')));
+    const body = await readBody(c, z.object({ tracking: z.string().trim().max(100).optional() }));
+    const [order] = await deps.db
+      .update(orders)
+      .set({ status: 'shipped', shippedAt: deps.now(), tracking: body.tracking || null })
+      .where(and(eq(orders.id, idParam(c.req.param('orderId'))), eq(orders.gbId, gb.id), eq(orders.status, 'paid')))
+      .returning();
+    if (!order) throw ApiError.conflict('not_paid', 'Solo se envían pedidos pagados.');
+    await audit(deps, actor, 'order.ship', { gbId: gb.id, type: 'order', id: order.id });
+    if (order.accountId) {
+      const [account] = await deps.db.select().from(accounts).where(eq(accounts.id, order.accountId));
+      if (account?.email && account.emailNotifications) await queueEmail(deps, account.email, 'news');
+    }
+    return c.body(null, 204);
+  });
+
+  app.post('/gbs/:id/orders/:orderId/cancel', async (c) => {
+    const deps = c.get('deps');
+    const actor = requireElevated(c);
+    const gb = await managedGb(deps, actor, idParam(c.req.param('id')));
+    const body = await readBody(c, z.object({ reason: z.string().trim().min(3, 'Explica el motivo.').max(300) }));
+    const [order] = await deps.db
+      .select()
+      .from(orders)
+      .where(and(eq(orders.id, idParam(c.req.param('orderId'))), eq(orders.gbId, gb.id)));
+    if (!order) throw ApiError.notFound('Este pedido no existe.');
+    await cancelOrder(deps, order, body.reason);
+    await audit(deps, actor, 'order.cancel', { gbId: gb.id, type: 'order', id: order.id, details: body });
+    return c.body(null, 204);
+  });
+
+  return app;
+}

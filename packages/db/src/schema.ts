@@ -554,3 +554,62 @@ export const termsAcceptances = pgTable(
   },
   (t) => [primaryKey({ columns: [t.gbId, t.accountId, t.termsVersion] })],
 );
+
+/**
+ * A payment a customer reports for an order. Crypto payments are checked
+ * on-chain by the worker (`check`); every payment is accepted or rejected by
+ * an admin, who has the last word.
+ */
+export const payments = pgTable(
+  'payments',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    orderId: uuid()
+      .notNull()
+      .references(() => orders.id, { onDelete: 'cascade' }),
+    methodId: uuid().references(() => paymentMethods.id, { onDelete: 'set null' }),
+    kind: text({ enum: ['crypto', 'manual'] }).notNull(),
+    chain: text({ enum: ['base', 'ethereum', 'solana'] }),
+    /** Canonical spelling (see normalizeTxHash). Null when the customer could not find it. */
+    txHash: text(),
+    /** Manual payments: what the customer wrote (reference, sender…). */
+    reference: text(),
+    /** What the order asked for when the payment was reported. */
+    expectedCents: integer().notNull(),
+    /**
+     * pending: not checked yet; ok: the right amount reached the wallet;
+     * short / over: a different amount; failed: no valid transfer to the
+     * wallet; used: the hash already paid something else; manual: an admin checks.
+     */
+    check: text({ enum: ['pending', 'ok', 'short', 'over', 'failed', 'used', 'manual'] })
+      .notNull()
+      .default('pending'),
+    /** Token units received (6 decimals), as text. */
+    receivedUnits: text(),
+    checkAttempts: integer().notNull().default(0),
+    nextCheckAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    decision: text({ enum: ['accepted', 'rejected'] }),
+    /** What the admin counted as paid when accepting. */
+    acceptedCents: integer(),
+    decidedBy: uuid().references(() => accounts.id, { onDelete: 'set null' }),
+    decidedAt: timestamp({ withTimezone: true }),
+    note: text(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index('payments_order_idx').on(t.orderId),
+    index('payments_check_idx').on(t.check, t.nextCheckAt),
+  ],
+);
+
+/** Every transaction ever used to pay: one hash pays one order, once. */
+export const usedTxHashes = pgTable(
+  'used_tx_hashes',
+  {
+    chain: text().notNull(),
+    hash: text().notNull(),
+    paymentId: uuid().references(() => payments.id, { onDelete: 'set null' }),
+    createdAt: createdAt(),
+  },
+  (t) => [primaryKey({ columns: [t.chain, t.hash] })],
+);

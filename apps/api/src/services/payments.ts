@@ -1,0 +1,198 @@
+import { accounts, orders, payments, usedTxHashes } from '@veweb/db';
+import { normalizeTxHash } from '@veweb/domain';
+import { and, asc, desc, eq, inArray } from 'drizzle-orm';
+import type { Account, Deps } from '../context';
+import { ApiError } from '../lib/errors';
+import { audit } from './audit';
+import { managedGb } from './gbs';
+import { queueEmail } from './outbox';
+import { EXPLORER_TX, methodOfGb } from './setup';
+
+type Order = typeof orders.$inferSelect;
+type Payment = typeof payments.$inferSelect;
+
+const PAYABLE = ['awaiting_payment', 'payment_review'];
+
+/** Tells the customer there is news about their order (no details in the email). */
+async function notifyCustomer(deps: Deps, accountId: string | null) {
+  if (!accountId) return;
+  const [account] = await deps.db.select().from(accounts).where(eq(accounts.id, accountId));
+  if (account?.email && account.emailNotifications) await queueEmail(deps, account.email, 'news');
+}
+
+/**
+ * A customer says they paid. Crypto: the hash is stored in its canonical
+ * spelling and reserved at once, so the same transaction cannot pay two
+ * orders even before it is checked. Without a hash, an admin looks for it.
+ */
+export async function reportPayment(
+  deps: Deps,
+  account: Account,
+  order: Order,
+  input: { methodId: string; txHash?: string | undefined; reference?: string | undefined },
+): Promise<Payment> {
+  if (!PAYABLE.includes(order.status)) {
+    throw ApiError.conflict('not_payable', 'Este pedido ya no está pendiente de pago.');
+  }
+  const method = await methodOfGb(deps, order.gbId, input.methodId);
+  if (!method.active) throw ApiError.badRequest('method_off', 'Esta forma de pago ya no se usa. Elige otra.');
+  const expectedCents = order.totalCents - order.paidCents;
+
+  let hash: string | null = null;
+  if (method.kind === 'crypto' && input.txHash?.trim()) {
+    const family = method.chain === 'solana' ? 'solana' : 'evm';
+    const result = normalizeTxHash(family, input.txHash);
+    if (!result.ok) {
+      const message =
+        family === 'evm'
+          ? 'Ese código no parece un hash: empieza por 0x y tiene 64 letras y números después.'
+          : 'Ese código no parece una firma de Solana. Cópiala otra vez desde la wallet.';
+      throw ApiError.badRequest('bad_hash', message, { txHash: message });
+    }
+    hash = result.hash;
+  }
+
+  return deps.db.transaction(async (tx) => {
+    const [payment] = await tx
+      .insert(payments)
+      .values({
+        orderId: order.id,
+        methodId: method.id,
+        kind: method.kind,
+        chain: method.chain,
+        txHash: hash,
+        reference: input.reference?.trim() || null,
+        expectedCents,
+        check: method.kind === 'crypto' && hash ? 'pending' : 'manual',
+        createdAt: deps.now(),
+        nextCheckAt: deps.now(),
+      })
+      .returning();
+    if (!payment) throw new Error('Payment not stored');
+    if (hash && method.chain) {
+      const reserved = await tx
+        .insert(usedTxHashes)
+        .values({ chain: method.chain, hash, paymentId: payment.id })
+        .onConflictDoNothing()
+        .returning({ hash: usedTxHashes.hash });
+      if (reserved.length === 0) {
+        throw ApiError.conflict(
+          'tx_used',
+          'Ese pago ya se usó para otro pedido. Si crees que es un error, escribe al organizador.',
+        );
+      }
+    }
+    await tx
+      .update(orders)
+      .set({ status: 'payment_review' })
+      .where(and(eq(orders.id, order.id), eq(orders.status, 'awaiting_payment')));
+    return payment;
+  });
+}
+
+/** The payment and its order, when the account administers the order's GB. */
+async function managedPayment(deps: Deps, actor: Account, paymentId: string) {
+  const [row] = await deps.db
+    .select({ payment: payments, order: orders })
+    .from(payments)
+    .innerJoin(orders, eq(orders.id, payments.orderId))
+    .where(eq(payments.id, paymentId));
+  if (!row) throw ApiError.notFound('Este pago no existe.');
+  await managedGb(deps, actor, row.order.gbId);
+  return row;
+}
+
+/**
+ * An admin accepts a payment, counting `acceptedCents` (by default what was
+ * expected). The order is paid once the payments cover its total.
+ */
+export async function acceptPayment(deps: Deps, actor: Account, paymentId: string, acceptedCents?: number) {
+  const { payment, order } = await managedPayment(deps, actor, paymentId);
+  if (payment.decision) throw ApiError.conflict('decided', 'Este pago ya está revisado.');
+  const amount = acceptedCents ?? payment.expectedCents;
+  const now = deps.now();
+  await deps.db.transaction(async (tx) => {
+    await tx
+      .update(payments)
+      .set({ decision: 'accepted', acceptedCents: amount, decidedBy: actor.isRoot ? null : actor.id, decidedAt: now })
+      .where(eq(payments.id, payment.id));
+    const paid = order.paidCents + amount;
+    const covered = paid >= order.totalCents;
+    await tx
+      .update(orders)
+      .set({
+        paidCents: paid,
+        status: covered ? 'paid' : 'awaiting_payment',
+        paidAt: covered ? now : null,
+      })
+      .where(eq(orders.id, order.id));
+  });
+  await audit(deps, actor, 'payment.accept', {
+    gbId: order.gbId,
+    type: 'payment',
+    id: payment.id,
+    details: { orderNumber: order.number, amountCents: amount },
+  });
+  await notifyCustomer(deps, order.accountId);
+}
+
+/** An admin rejects a payment; its hash is freed so a corrected one can be sent. */
+export async function rejectPayment(deps: Deps, actor: Account, paymentId: string, note: string) {
+  const { payment, order } = await managedPayment(deps, actor, paymentId);
+  if (payment.decision) throw ApiError.conflict('decided', 'Este pago ya está revisado.');
+  await deps.db.transaction(async (tx) => {
+    await tx
+      .update(payments)
+      .set({ decision: 'rejected', note, decidedBy: actor.isRoot ? null : actor.id, decidedAt: deps.now() })
+      .where(eq(payments.id, payment.id));
+    // A hash that really paid something else stays reserved.
+    if (payment.txHash && payment.chain && payment.check !== 'used') {
+      await tx
+        .delete(usedTxHashes)
+        .where(and(eq(usedTxHashes.chain, payment.chain), eq(usedTxHashes.paymentId, payment.id)));
+    }
+    if (order.status === 'payment_review') {
+      await tx.update(orders).set({ status: 'awaiting_payment' }).where(eq(orders.id, order.id));
+    }
+  });
+  await audit(deps, actor, 'payment.reject', { gbId: order.gbId, type: 'payment', id: payment.id, details: { note } });
+  await notifyCustomer(deps, order.accountId);
+}
+
+/** Payments of some orders, newest first, as admins see them. */
+export async function paymentsOf(deps: Deps, orderIds: string[]) {
+  if (orderIds.length === 0) return [];
+  const rows = await deps.db
+    .select()
+    .from(payments)
+    .where(inArray(payments.orderId, orderIds))
+    .orderBy(desc(payments.createdAt));
+  return rows.map((p) => ({
+    id: p.id,
+    orderId: p.orderId,
+    kind: p.kind,
+    chain: p.chain,
+    txHash: p.txHash,
+    explorerUrl: p.txHash && p.chain ? `${EXPLORER_TX[p.chain]}${p.txHash}` : null,
+    reference: p.reference,
+    expectedCents: p.expectedCents,
+    check: p.check,
+    receivedUnits: p.receivedUnits,
+    decision: p.decision,
+    acceptedCents: p.acceptedCents,
+    note: p.note,
+    createdAt: p.createdAt,
+  }));
+}
+
+/** Payments waiting for a decision in a GB, oldest first. */
+export async function paymentsToReview(deps: Deps, gbId: string) {
+  const rows = await deps.db
+    .select({ id: payments.id, orderId: payments.orderId })
+    .from(payments)
+    .innerJoin(orders, eq(orders.id, payments.orderId))
+    .where(and(eq(orders.gbId, gbId), eq(orders.status, 'payment_review')))
+    .orderBy(asc(payments.createdAt));
+  const all = await paymentsOf(deps, [...new Set(rows.map((r) => r.orderId))]);
+  return all.filter((p) => p.decision === null);
+}
