@@ -30,7 +30,8 @@ export function SignInPage() {
         onSubmit={async (identifier, password) => {
           const res = await authApi.signIn(identifier, password);
           await queryClient.invalidateQueries({ queryKey: meQuery.queryKey });
-          if (res.secondStep === 'code') await navigate({ to: '/codigo' });
+          if (res.account.needsEmail) await navigate({ to: '/completar-cuenta' });
+          else if (res.secondStep === 'code') await navigate({ to: '/codigo' });
           else if (res.secondStep === 'setup') await navigate({ to: '/configurar-codigo' });
           else await navigate({ to: '/' });
         }}
@@ -177,6 +178,44 @@ export function ForgotPasswordPage() {
           </Button>
         </form>
       )}
+    </FormShell>
+  );
+}
+
+/** A bot account signed in with its old username: it gives its email once. */
+export function ClaimPage() {
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const [email, setEmail] = useState('');
+  const { busy, errors, run } = useSubmit();
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    void run(async () => {
+      await authApi.claim(email);
+      await queryClient.invalidateQueries({ queryKey: meQuery.queryKey });
+      await navigate({ to: '/' });
+    });
+  };
+  return (
+    <FormShell
+      title="Tu cuenta, ahora en la web"
+      lead="Ya tienes tus pedidos aquí. Solo falta tu correo, para entrar con él a partir de ahora y recuperar la contraseña si la olvidas."
+    >
+      <form className="flex flex-col gap-4" onSubmit={submit} noValidate>
+        {errors.message && <Notice tone="danger">{errors.message}</Notice>}
+        <Field
+          label="Correo electrónico"
+          type="email"
+          autoComplete="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          error={errors.fields.email}
+          required
+        />
+        <Button type="submit" big busy={busy}>
+          Guardar mi correo
+        </Button>
+      </form>
     </FormShell>
   );
 }

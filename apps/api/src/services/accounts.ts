@@ -134,6 +134,31 @@ export async function signUp(deps: Deps, input: SignUpInput): Promise<Account> {
   return account;
 }
 
+/**
+ * A bot account signed in with its old username and password gives its email:
+ * from then on it is an ordinary account, and the email must be confirmed.
+ */
+export async function claimWithEmail(deps: Deps, account: Account, rawEmail: string): Promise<Account> {
+  if (account.status !== 'claimable') {
+    throw ApiError.badRequest('not_claimable', 'Tu cuenta ya tiene correo.');
+  }
+  const email = normalizeEmail(rawEmail);
+  const [taken] = await deps.db.select({ id: accounts.id }).from(accounts).where(eq(accounts.email, email));
+  if (taken) {
+    throw ApiError.badRequest('email_taken', 'Ya hay una cuenta con este correo. Usa otro.', {
+      email: 'Ya hay una cuenta con este correo.',
+    });
+  }
+  const [claimed] = await deps.db
+    .update(accounts)
+    .set({ email, status: 'active' })
+    .where(and(eq(accounts.id, account.id), eq(accounts.status, 'claimable')))
+    .returning();
+  if (!claimed) throw ApiError.badRequest('not_claimable', 'Tu cuenta ya tiene correo.');
+  await sendVerification(deps, { id: claimed.id, email });
+  return claimed;
+}
+
 /** Confirms the email of the account behind a one-time link. */
 export async function verifyEmail(deps: Deps, token: string): Promise<void> {
   const now = deps.now();
