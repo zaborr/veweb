@@ -31,7 +31,7 @@ jobs:
       TEST_DATABASE_URL: postgres://veweb:veweb@localhost:5432/veweb_test
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -118,7 +118,7 @@ jobs:
   docker:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Settings for a test run
         working-directory: deploy
@@ -185,7 +185,7 @@ jobs:
       E2E_ROOT_PASSWORD: raiz-de-pruebas-larga
       CI: 'true'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
