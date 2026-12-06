@@ -121,37 +121,48 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Settings for a test run
+        working-directory: deploy
         run: |
-          cp deploy/.env.example deploy/.env
+          cp .env.example .env
           sed -i \
             -e "s|^POSTGRES_PASSWORD=.*|POSTGRES_PASSWORD=$(openssl rand -hex 16)|" \
             -e "s|^DATA_ENCRYPTION_KEY=.*|DATA_ENCRYPTION_KEY=$(openssl rand -base64 32)|" \
             -e "s|^MAIL_PROVIDER=.*|MAIL_PROVIDER=smtp|" \
-            deploy/.env
+            .env
           docker network create edge
 
       - name: Compose files are valid
+        working-directory: deploy
         run: |
-          docker compose -f deploy/compose.yml config --quiet
-          docker compose -f deploy/compose.yml -f deploy/compose.standalone.yml config --quiet
+          docker compose config --quiet
+          GBBOT_DOMAIN=bot.example.org COMPOSE_FILE=compose.yml:compose.gbbot.yml docker compose config --quiet
 
       - name: Build the images
-        run: docker compose -f deploy/compose.yml build
+        working-directory: deploy
+        run: docker compose build
+
+      - name: Caddy accepts its configuration, alone and serving the bot too
+        working-directory: deploy
+        run: |
+          docker compose run --rm --no-deps web caddy validate --config /etc/caddy/Caddyfile
+          GBBOT_DOMAIN=bot.example.org SITE_ADDRESS=shop.example.org COMPOSE_FILE=compose.yml:compose.gbbot.yml \
+            docker compose run --rm --no-deps web caddy validate --config /etc/caddy/Caddyfile
 
       - name: Start the stack
-        run: docker compose -f deploy/compose.yml up -d --wait --wait-timeout 180
+        working-directory: deploy
+        run: docker compose up -d --wait --wait-timeout 180
 
-      - name: The site and the API answer through the edge network
+      - name: The site and the API answer on port 80
         run: |
-          curl_edge() { docker run --rm --network edge curlimages/curl:latest -fsS "$@"; }
-          curl_edge http://veweb-web/api/health | grep -q '"ok":true'
-          curl_edge http://veweb-web/entrar | grep -q '<div id="root">'
-          curl_edge -I http://veweb-web/ | grep -qi '^content-security-policy:'
+          curl -fsS http://localhost/api/health | grep -q '"ok":true'
+          curl -fsS http://localhost/entrar | grep -q '<div id="root">'
+          curl -fsSI http://localhost/ | grep -qi '^content-security-policy:'
           echo "All good."
 
       - name: Logs
         if: always()
-        run: docker compose -f deploy/compose.yml logs --no-color --tail=200
+        working-directory: deploy
+        run: docker compose logs --no-color --tail=200
 
   # The main path in a real browser, on a phone and on a desktop.
   e2e:

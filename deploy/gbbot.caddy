@@ -1,0 +1,90 @@
+# The bot's sites, as its own Caddyfile had them, now served by veweb's Caddy.
+# The bot's containers answer on the shared "edge" network as gbbot-api and
+# gbbot-miniapp (bot-override.yml). Remove with compose.gbbot.yml when the bot
+# is gone.
+
+# Main domain (Mini App, webhook) and extra domains.
+{$GBBOT_DOMAIN} {$GBBOT_EXTRA_DOMAINS} {
+	encode gzip zstd
+	# Only the customer-only domains below may say so.
+	request_header -X-Gb-Site
+
+	# No frame blocking: Telegram Web opens the Mini App in an iframe.
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		X-Robots-Tag "noindex, nofollow"
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+		Content-Security-Policy "frame-ancestors 'self' https://web.telegram.org https://*.telegram.org; script-src 'self'; object-src 'none'; base-uri 'self'"
+		-Server
+	}
+
+	handle /api/* {
+		reverse_proxy gbbot-api:3000
+	}
+	handle /webhook/* {
+		reverse_proxy gbbot-api:3000
+	}
+	handle /health {
+		reverse_proxy gbbot-api:3000
+	}
+	handle {
+		reverse_proxy gbbot-miniapp:80
+	}
+}
+
+# Customer-only domains: no administration and no webhook.
+{$GBBOT_CUSTOMER_DOMAINS} {
+	encode gzip zstd
+	request_header X-Gb-Site customer
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		X-Robots-Tag "noindex, nofollow"
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+		Content-Security-Policy "frame-ancestors 'self'; script-src 'self'; object-src 'none'; base-uri 'self'"
+		-Server
+	}
+
+	@admin path /admin /admin/*
+	redir @admin / 302
+
+	handle /api/* {
+		reverse_proxy gbbot-api:3000
+	}
+	handle /webhook/* {
+		respond 404
+	}
+	handle {
+		reverse_proxy gbbot-miniapp:80
+	}
+}
+
+# The bot's internal site for its onion service (web administration): plain
+# HTTP on a port only this server reaches.
+http://:8080 {
+	encode gzip zstd
+	request_header -X-Gb-Site
+
+	header {
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Content-Security-Policy "frame-ancestors 'none'; script-src 'self'; object-src 'none'; base-uri 'self'"
+		Referrer-Policy "no-referrer"
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+		-Server
+	}
+
+	handle /api/* {
+		reverse_proxy gbbot-api:3000
+	}
+	handle /webhook/* {
+		respond 404
+	}
+	handle {
+		reverse_proxy gbbot-miniapp:80
+	}
+}

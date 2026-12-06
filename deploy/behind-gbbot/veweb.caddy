@@ -1,5 +1,0 @@
-# Appended to a copy of gbbot's deploy/Caddyfile (deploy/Caddyfile.server).
-# Change the domain. veweb's own Caddy sets its security headers.
-veweb.example.org {
-	reverse_proxy veweb-web:80
-}

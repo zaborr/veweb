@@ -18,13 +18,13 @@ if [ "$(git rev-list --count HEAD..origin/main)" -eq 0 ]; then
 fi
 git log --oneline HEAD..origin/main
 
-compose="docker compose -f deploy/compose.yml"
-[ -f deploy/compose.override.yml ] && compose="$compose -f deploy/compose.override.yml"
+# From deploy/: Compose reads compose.yml, .env and compose.override.yml there.
+compose() { (cd deploy && docker compose "$@"); }
 
-if $compose ps --status running --services 2>/dev/null | grep -qx db; then
+if compose ps --status running --services 2>/dev/null | grep -qx db; then
   sh deploy/backup.sh
 fi
 git merge --ff-only --quiet origin/main
-$compose up -d --build --remove-orphans
+compose up -d --build --remove-orphans
 docker image prune -f >/dev/null
 echo "Updated to $(git log -1 --format='%h %s')."

@@ -1,19 +1,16 @@
-# The site and its API on one address.
+# The only Caddy on the server: ports 80 and 443, HTTPS certificates.
 #
-# SITE_ADDRESS
-#   ":80" (default): plain HTTP inside Docker, behind another Caddy that holds
-#   the domain and its certificate (the bot's, through the "edge" network).
-#   A domain, e.g. "shop.example.org": this Caddy answers on 80/443 itself and
-#   gets the certificate (compose.standalone.yml publishes the ports).
+# SITE_ADDRESS: the site's domain, e.g. "shop.example.org". Unset, ":80"
+# serves plain HTTP (tests only).
+#
+# Nothing is in front of it, so it trusts no forwarded addresses: the API sees
+# the real visitor's address and limits sign-in attempts with it.
 {
 	admin off
-	servers {
-		# The Caddy in front (a private address) passes on the visitor's address;
-		# the API limits sign-in attempts per visitor with it. Anyone else is
-		# never trusted, so nobody can pretend to be someone else.
-		trusted_proxies static private_ranges
-	}
 }
+
+# Other sites on this server (the bot while it runs: compose.gbbot.yml).
+import /etc/caddy/sites/*.caddy
 
 {$SITE_ADDRESS::80} {
 	encode zstd gzip
@@ -36,7 +33,7 @@
 
 	# The API, without the /api prefix (as in development).
 	handle_path /api/* {
-		reverse_proxy api:3000
+		reverse_proxy veweb-api:3000
 	}
 
 	handle {
