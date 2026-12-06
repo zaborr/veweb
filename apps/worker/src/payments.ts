@@ -80,7 +80,11 @@ export async function checkDuePayments(deps: PaymentCheckDeps): Promise<number> 
         continue;
       }
       if (result.timestamp * 1000 < order.createdAt.getTime() - BEFORE_ORDER_MARGIN_MS) {
-        await set({ check: 'old', receivedUnits: result.amount.toString(), checkAttempts: payment.checkAttempts + 1 });
+        await set({
+          check: 'old',
+          receivedUnits: result.amount.toString(),
+          checkAttempts: payment.checkAttempts + 1,
+        });
         continue;
       }
       const expected = centsToUnits(payment.expectedCents);

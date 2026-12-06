@@ -238,7 +238,10 @@ export async function placeOrder(deps: Deps, account: Account, gb: Gb, input: Ch
       emptied.some((e) => e.variantId === item.variantId && e.quantity === item.quantity),
     );
     if (!unchanged) {
-      throw ApiError.conflict('cart_changed', 'Tu carrito acaba de cambiar o el pedido ya está hecho. Revísalo.');
+      throw ApiError.conflict(
+        'cart_changed',
+        'Tu carrito acaba de cambiar o el pedido ya está hecho. Revísalo.',
+      );
     }
     for (const item of cart.items) {
       const taken = await tx

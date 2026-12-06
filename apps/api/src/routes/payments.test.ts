@@ -177,12 +177,15 @@ describe.skipIf(!TEST_DATABASE_URL)('payments', () => {
   it('takes no payment for a cancelled order', async () => {
     const { admin, gb, ana, manual, order } = await setup();
     const id = await order();
-    const paymentId = (await ana.call('POST', `/orders/${id}/payments`, { methodId: manual })).body?.payment.id;
+    const paymentId = (await ana.call('POST', `/orders/${id}/payments`, { methodId: manual })).body?.payment
+      .id;
     await admin.call('POST', `/staff/payments/${paymentId}/reject`, { note: 'No llegó nada' });
     await ana.call('POST', `/orders/${id}/cancel`, {});
     const late = (await ana.call('POST', `/orders/${id}/payments`, { methodId: manual })).status;
     expect(late).toBe(409);
-    expect((await admin.call('GET', `/staff/gbs/${gb.id}/orders/${id}`)).body?.order.status).toBe('cancelled');
+    expect((await admin.call('GET', `/staff/gbs/${gb.id}/orders/${id}`)).body?.order.status).toBe(
+      'cancelled',
+    );
   });
 
   it('makes one order from a cart, even when the button is pressed twice', async () => {

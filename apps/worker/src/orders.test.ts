@@ -101,7 +101,10 @@ describe.skipIf(!url)('order jobs', () => {
       decidedAt: hoursAgo(5),
     });
     const legacy = await order(hoursAgo(500));
-    await db.update(orders).set({ legacy: true, reminderSentAt: hoursAgo(1) }).where(eq(orders.id, legacy.id));
+    await db
+      .update(orders)
+      .set({ legacy: true, reminderSentAt: hoursAgo(1) })
+      .where(eq(orders.id, legacy.id));
     expect(await cancelUnpaidOrders(db, now)).toBe(0);
   });
 

@@ -135,7 +135,11 @@ describe.skipIf(!TEST_DATABASE_URL)('testings', () => {
     const ctx = await setup();
     await createAccount(t, 'luis@example.com');
     const luis = await signedIn(t, 'luis@example.com');
-    const join = () => luis.call('POST', `/gbs/diciembre/testings/${ctx.testing.id}/join`, { extraCents: 0, volunteer: false });
+    const join = () =>
+      luis.call('POST', `/gbs/diciembre/testings/${ctx.testing.id}/join`, {
+        extraCents: 0,
+        volunteer: false,
+      });
     const first = await join();
     expect((await join()).body?.error.code).toBe('already_in');
     await luis.call('POST', `/orders/${first.body?.order.id}/cancel`, {});
