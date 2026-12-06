@@ -41,10 +41,10 @@ export function SignInPage() {
   );
 }
 
-const signUpRoute = getRouteApi('/alta');
+const signUpRoute = getRouteApi('/public/alta');
 
 export function SignUpPage() {
-  const { invitacion } = signUpRoute.useSearch();
+  const invitacion = signUpRoute.useSearch().invitacion ?? '';
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const registration = useQuery({
@@ -98,10 +98,10 @@ export function SignUpPage() {
   );
 }
 
-const verifyRoute = getRouteApi('/verificar');
+const verifyRoute = getRouteApi('/public/verificar');
 
 export function VerifyEmailPage() {
-  const { codigo } = verifyRoute.useSearch();
+  const codigo = verifyRoute.useSearch().codigo ?? '';
   const queryClient = useQueryClient();
   const verify = useMutation({
     mutationFn: () => authApi.verifyEmail(codigo),
@@ -156,8 +156,8 @@ export function ForgotPasswordPage() {
     >
       {sent ? (
         <Notice tone="ok" title="Revisa tu correo">
-          Si hay una cuenta con ese correo, te acabamos de enviar el enlace. Caduca en 1 hora. Mira también en la
-          carpeta de spam.
+          Si hay una cuenta con ese correo, te acabamos de enviar el enlace. Caduca en 1 hora. Mira también en
+          la carpeta de spam.
         </Notice>
       ) : (
         <form className="flex flex-col gap-4" onSubmit={submit} noValidate>
@@ -180,10 +180,10 @@ export function ForgotPasswordPage() {
   );
 }
 
-const resetRoute = getRouteApi('/nueva-contrasena');
+const resetRoute = getRouteApi('/public/nueva-contrasena');
 
 export function ResetPasswordPage() {
-  const { codigo } = resetRoute.useSearch();
+  const codigo = resetRoute.useSearch().codigo ?? '';
   const [password, setPassword] = useState('');
   const [done, setDone] = useState(false);
   const { busy, errors, run } = useSubmit();
@@ -253,7 +253,12 @@ export function TotpSetupPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [codes, setCodes] = useState<string[] | null>(null);
-  const setup = useQuery({ queryKey: ['totp-setup'], queryFn: authApi.totpSetup, staleTime: Infinity, retry: false });
+  const setup = useQuery({
+    queryKey: ['totp-setup'],
+    queryFn: authApi.totpSetup,
+    staleTime: Infinity,
+    retry: false,
+  });
   const [qr, setQr] = useState<string | null>(null);
   useEffect(() => {
     if (setup.data) void QRCode.toDataURL(setup.data.otpauthUrl, { margin: 1, width: 220 }).then(setQr);
@@ -263,8 +268,8 @@ export function TotpSetupPage() {
     return (
       <FormShell title="Guarda tus códigos de recuperación">
         <Notice tone="warn" title="Solo se muestran ahora">
-          Si pierdes el móvil, cada uno de estos códigos te deja entrar una vez. Apúntalos y guárdalos en un sitio
-          seguro.
+          Si pierdes el móvil, cada uno de estos códigos te deja entrar una vez. Apúntalos y guárdalos en un
+          sitio seguro.
         </Notice>
         <Card>
           <ul className="m-0 grid list-none grid-cols-2 gap-2 p-0 font-mono text-lg">
@@ -292,7 +297,9 @@ export function TotpSetupPage() {
             <li>Abre la app y pulsa «Añadir» o «+».</li>
             <li>Escanea este código QR.</li>
           </ol>
-          {qr && <img src={qr} alt="Código QR para la app" width={220} height={220} className="self-center" />}
+          {qr && (
+            <img src={qr} alt="Código QR para la app" width={220} height={220} className="self-center" />
+          )}
           <p className="m-0 text-sm text-ink-muted">
             ¿No puedes escanear? Escribe esta clave en la app:{' '}
             <code className="break-all rounded bg-page px-1.5 py-0.5 text-ink">{setup.data.secret}</code>
@@ -331,7 +338,9 @@ export function AccountPage() {
       <Card>
         <h2 className="m-0 text-[17px]">Tu correo</h2>
         <p className="m-0">{account.email ?? 'Todavía no has añadido un correo.'}</p>
-        <p className="m-0 text-sm text-ink-muted">{account.emailVerified ? 'Confirmado.' : 'Sin confirmar.'}</p>
+        <p className="m-0 text-sm text-ink-muted">
+          {account.emailVerified ? 'Confirmado.' : 'Sin confirmar.'}
+        </p>
       </Card>
       {(account.isSuperadmin || account.hasTotp) && (
         <Card>

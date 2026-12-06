@@ -141,14 +141,23 @@ export function SignUpForm({
         Crear cuenta
       </Button>
       <p className="m-0 text-sm text-ink-muted">
-        Te enviaremos un correo para confirmar que es tuyo. Ábrelo y pulsa el botón; después ya puedes comprar.
+        Te enviaremos un correo para confirmar que es tuyo. Ábrelo y pulsa el botón; después ya puedes
+        comprar.
       </p>
     </form>
   );
 }
 
 /** One field for a 6-digit app code or a recovery code. */
-export function CodeForm({ label, button, onSubmit }: { label: string; button: string; onSubmit: (code: string) => Promise<void> }) {
+export function CodeForm({
+  label,
+  button,
+  onSubmit,
+}: {
+  label: string;
+  button: string;
+  onSubmit: (code: string) => Promise<void>;
+}) {
   const [code, setCode] = useState('');
   const { busy, errors, run } = useSubmit();
   const submit = (event: FormEvent) => {

@@ -34,7 +34,9 @@ export const authApi = {
   signIn: (identifier: string, password: string) =>
     api<{ account: Me; secondStep: SecondStep }>('/auth/signin', { body: { identifier, password } }),
   signUp: (email: string, password: string, invitation?: string) =>
-    api<{ account: Me }>('/auth/signup', { body: { email, password, ...(invitation ? { invitation } : {}) } }),
+    api<{ account: Me }>('/auth/signup', {
+      body: { email, password, ...(invitation ? { invitation } : {}) },
+    }),
   signOut: () => api<void>('/auth/signout', { method: 'POST' }),
   registration: (invitation?: string) =>
     api<{ mode: 'open' | 'invite'; invitation: { valid: boolean; email: string | null } | null }>(

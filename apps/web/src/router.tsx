@@ -46,17 +46,23 @@ const publicLayout = createRoute({
   ),
 });
 
-const signInRoute = createRoute({ getParentRoute: () => publicLayout, path: '/entrar', component: SignInPage });
+const signInRoute = createRoute({
+  getParentRoute: () => publicLayout,
+  path: '/entrar',
+  component: SignInPage,
+});
 const signUpRoute = createRoute({
   getParentRoute: () => publicLayout,
   path: '/alta',
-  validateSearch: (search: Record<string, unknown>) => ({ invitacion: text(search.invitacion) }),
+  validateSearch: (search: Record<string, unknown>): { invitacion?: string } =>
+    text(search.invitacion) ? { invitacion: text(search.invitacion) } : {},
   component: SignUpPage,
 });
 const verifyRoute = createRoute({
   getParentRoute: () => publicLayout,
   path: '/verificar',
-  validateSearch: (search: Record<string, unknown>) => ({ codigo: text(search.codigo) }),
+  validateSearch: (search: Record<string, unknown>): { codigo?: string } =>
+    text(search.codigo) ? { codigo: text(search.codigo) } : {},
   component: VerifyEmailPage,
 });
 const forgotRoute = createRoute({
@@ -67,7 +73,8 @@ const forgotRoute = createRoute({
 const resetRoute = createRoute({
   getParentRoute: () => publicLayout,
   path: '/nueva-contrasena',
-  validateSearch: (search: Record<string, unknown>) => ({ codigo: text(search.codigo) }),
+  validateSearch: (search: Record<string, unknown>): { codigo?: string } =>
+    text(search.codigo) ? { codigo: text(search.codigo) } : {},
   component: ResetPasswordPage,
 });
 const secondStepRoute = createRoute({
@@ -107,7 +114,11 @@ function Soon({ title }: { title: string }) {
   );
 }
 
-const homeRoute = createRoute({ getParentRoute: () => appLayout, path: '/', component: () => <Soon title="Tus GB" /> });
+const homeRoute = createRoute({
+  getParentRoute: () => appLayout,
+  path: '/',
+  component: () => <Soon title="Tus GB" />,
+});
 const cartRoute = createRoute({
   getParentRoute: () => appLayout,
   path: '/carrito',
@@ -118,7 +129,11 @@ const ordersRoute = createRoute({
   path: '/pedidos',
   component: () => <Soon title="Tus pedidos" />,
 });
-const accountRoute = createRoute({ getParentRoute: () => appLayout, path: '/cuenta', component: AccountPage });
+const accountRoute = createRoute({
+  getParentRoute: () => appLayout,
+  path: '/cuenta',
+  component: AccountPage,
+});
 
 const routeTree = rootRoute.addChildren([
   publicLayout.addChildren([
