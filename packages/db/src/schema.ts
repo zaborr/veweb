@@ -42,6 +42,8 @@ export const accounts = pgTable(
     isRoot: boolean().notNull().default(false),
     /** Authenticator app secret, encrypted with DATA_ENCRYPTION_KEY. */
     totpSecret: text(),
+    /** Secret being set up, until the first code from the app confirms it. */
+    totpPendingSecret: text(),
     /** Last 30-second step used: a code works only once. */
     totpLastStep: integer().notNull().default(0),
     /** Hashes of the one-time recovery codes. */

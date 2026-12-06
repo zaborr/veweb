@@ -1,6 +1,7 @@
 import { Hono } from 'hono';
 import { z } from 'zod';
-import { endSession, requireAccount, startSession } from '../auth/session';
+import { elevateSession, endSession, requireAccount, startSession } from '../auth/session';
+import { checkSecondStep, confirmTotpSetup, secondStepFor, startTotpSetup } from '../services/secondStep';
 import type { AppEnv } from '../context';
 import { limitPerIp } from '../lib/rateLimit';
 import { readBody } from '../lib/validate';
@@ -59,9 +60,42 @@ export function authRoutes() {
 
   app.post('/signin', async (c) => {
     const body = await readBody(c, signInBody);
-    const account = await signIn(c.get('deps'), body.identifier, body.password);
+    const deps = c.get('deps');
+    const account = await signIn(deps, body.identifier, body.password);
     await startSession(c, account);
-    return c.json({ account: publicAccount(account) });
+    // Admins are signed in, but admin pages wait for the app code.
+    return c.json({ account: publicAccount(account), secondStep: await secondStepFor(deps, account) });
+  });
+
+  /** The code of the authenticator app (or a recovery code) after the password. */
+  app.post('/second-step', async (c) => {
+    const deps = c.get('deps');
+    const account = requireAccount(c);
+    const body = await readBody(
+      c,
+      z.object({ code: z.string().trim().min(1, 'Escribe el código.').max(20) }),
+    );
+    await checkSecondStep(deps, account, body.code);
+    await elevateSession(c, account);
+    return c.json({ account: publicAccount(account), elevated: true });
+  });
+
+  /** Starts linking an authenticator app: the secret and the link for the QR code. */
+  app.post('/totp/setup', async (c) => {
+    return c.json(await startTotpSetup(c.get('deps'), requireAccount(c)));
+  });
+
+  /** Confirms the app with its first code; answers the recovery codes, shown once. */
+  app.post('/totp/confirm', async (c) => {
+    const deps = c.get('deps');
+    const account = requireAccount(c);
+    const body = await readBody(
+      c,
+      z.object({ code: z.string().trim().min(1, 'Escribe el código.').max(20) }),
+    );
+    const recoveryCodes = await confirmTotpSetup(deps, account, body.code);
+    await elevateSession(c, account);
+    return c.json({ recoveryCodes });
   });
 
   app.post('/signout', async (c) => {
@@ -69,9 +103,14 @@ export function authRoutes() {
     return c.body(null, 204);
   });
 
-  app.get('/me', (c) => {
+  app.get('/me', async (c) => {
     const account = c.get('account');
-    return c.json({ account: account ? publicAccount(account) : null });
+    if (!account) return c.json({ account: null });
+    return c.json({
+      account: publicAccount(account),
+      elevated: c.get('elevated'),
+      secondStep: c.get('elevated') ? 'none' : await secondStepFor(c.get('deps'), account),
+    });
   });
 
   app.post('/verify-email', async (c) => {

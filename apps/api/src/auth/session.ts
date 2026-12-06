@@ -53,6 +53,13 @@ export async function endSession(c: Context<AppEnv>): Promise<void> {
   deleteCookie(c, cookieName(deps), { path: '/', secure: deps.config.NODE_ENV === 'production' });
 }
 
+/** Swaps the current session for an admin one, after the app code. */
+export async function elevateSession(c: Context<AppEnv>, account: { id: string; sessionVersion: number }) {
+  const hash = c.get('sessionHash');
+  if (hash) await c.get('deps').db.delete(sessions).where(eq(sessions.tokenHash, hash));
+  await startSession(c, account, true);
+}
+
 /** Closes every session of an account (password changed, account blocked). */
 export async function endAllSessions(deps: Deps, accountId: string): Promise<void> {
   await deps.db.delete(sessions).where(eq(sessions.accountId, accountId));
