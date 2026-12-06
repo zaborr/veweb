@@ -59,6 +59,8 @@ export const accounts = pgTable(
     /** Goes up when the password changes: older sessions stop working. */
     sessionVersion: integer().notNull().default(1),
     lastSignInAt: timestamp({ withTimezone: true }),
+    /** Last "tasks waiting" email to this admin: at most one a day. */
+    lastAdminDigestAt: timestamp({ withTimezone: true }),
     createdAt: createdAt(),
   },
   (t) => [
@@ -512,6 +514,8 @@ export const orders = pgTable(
     cancelledAt: timestamp({ withTimezone: true }),
     /** When the address was erased (retention). */
     anonymizedAt: timestamp({ withTimezone: true }),
+    /** When the customer was reminded to pay (once). */
+    reminderSentAt: timestamp({ withTimezone: true }),
   },
   (t) => [
     uniqueIndex('orders_number_key').on(t.number),
