@@ -9,6 +9,7 @@ import { fileRoutes, staffCatalogRoutes } from './routes/catalog';
 import { gbRoutes } from './routes/gbs';
 import { customerOrderRoutes, staffSetupRoutes } from './routes/orders';
 import { customerPaymentRoutes, staffOrderRoutes } from './routes/payments';
+import { customerTestingRoutes, staffTestingRoutes } from './routes/testings';
 import { staffRoutes } from './routes/staff';
 
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
@@ -52,10 +53,12 @@ export function createApp(deps: Deps) {
   app.route('/staff', staffCatalogRoutes());
   app.route('/staff', staffSetupRoutes());
   app.route('/staff', staffOrderRoutes());
+  app.route('/staff', staffTestingRoutes());
   app.route('/files', fileRoutes());
   app.route('/gbs', gbRoutes());
   app.route('/', customerOrderRoutes());
   app.route('/', customerPaymentRoutes());
+  app.route('/', customerTestingRoutes());
 
   app.notFound((c) => c.json({ error: { code: 'not_found', message: 'No existe.' } }, 404));
 

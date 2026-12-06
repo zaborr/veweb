@@ -3,3 +3,4 @@ export * from './pricing';
 export * from './txHash';
 export * from './access';
 export * from './order';
+export * from './testing';

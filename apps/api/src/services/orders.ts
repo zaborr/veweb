@@ -7,6 +7,7 @@ import {
   products,
   productVariants,
   termsAcceptances,
+  testingEntries,
 } from '@veweb/db';
 import { orderTotals, takesOrders } from '@veweb/domain';
 import { and, asc, desc, eq, inArray, isNull, or, sql } from 'drizzle-orm';
@@ -16,6 +17,7 @@ import { decryptText, encryptText } from '../lib/crypto';
 import { ApiError } from '../lib/errors';
 import type { Gb } from './gbs';
 import { methodsOf, publicMethod, zoneOfGb, zonesOf } from './setup';
+import { mandatoryTestingsFor } from './testings';
 
 export const addressBody = z.object({
   label: z.string().trim().max(40).default('Casa'),
@@ -99,9 +101,16 @@ export async function cartOf(deps: Deps, account: Account, gb: Gb) {
         ),
       ),
   ]);
+  const testingFees = await mandatoryTestingsFor(
+    deps,
+    account,
+    gb.id,
+    [...new Set(usable.map((r) => r.product.id))],
+  );
   return {
     items: usable.map((r, i) => ({
       variantId: r.variant.id,
+      productId: r.product.id,
       productName: r.product.name,
       variantName: r.variant.name,
       quantity: r.item.quantity,
@@ -113,6 +122,8 @@ export async function cartOf(deps: Deps, account: Account, gb: Gb) {
     unavailable: rows.length - usable.length,
     itemsCents: totals.items,
     units: totals.units,
+    /** Mandatory lab testings of these products: their fee is added to the order. */
+    testingFees: testingFees.map((t) => ({ id: t.id, title: t.title, feeCents: t.feeCents })),
     zones: zones.map((z) => ({
       id: z.id,
       name: z.name,
@@ -217,6 +228,7 @@ export async function placeOrder(deps: Deps, account: Account, gb: Gb, input: Ch
 
   const shipping =
     zone && !(zone.freeFromCents !== null && cart.itemsCents >= zone.freeFromCents) ? zone.priceCents : 0;
+  const fees = cart.testingFees.reduce((sum, t) => sum + t.feeCents, 0);
 
   return deps.db.transaction(async (tx) => {
     for (const item of cart.items) {
@@ -249,9 +261,9 @@ export async function placeOrder(deps: Deps, account: Account, gb: Gb, input: Ch
         gbId: gb.id,
         accountId: account.id,
         currency: gb.currency,
-        itemsCents: cart.itemsCents,
+        itemsCents: cart.itemsCents + fees,
         shippingCents: shipping,
-        totalCents: cart.itemsCents + shipping,
+        totalCents: cart.itemsCents + fees + shipping,
         zoneName: zone?.name ?? null,
         addressData,
         termsVersion: cart.terms ? gb.termsVersion : null,
@@ -270,6 +282,20 @@ export async function placeOrder(deps: Deps, account: Account, gb: Gb, input: Ch
         lineCents: i.lineCents,
       })),
     );
+    for (const t of cart.testingFees) {
+      await tx.insert(orderItems).values({
+        orderId: order.id,
+        productName: 'Testing de laboratorio',
+        variantName: t.title,
+        quantity: 1,
+        unitPriceCents: t.feeCents,
+        lineCents: t.feeCents,
+      });
+      await tx
+        .insert(testingEntries)
+        .values({ testingId: t.id, accountId: account.id, orderId: order.id, amountCents: t.feeCents })
+        .onConflictDoNothing();
+    }
     await tx.delete(cartItems).where(and(eq(cartItems.accountId, account.id), eq(cartItems.gbId, gb.id)));
     return order;
   });
