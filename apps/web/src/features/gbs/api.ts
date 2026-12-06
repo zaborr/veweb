@@ -150,6 +150,11 @@ export const staffApi = {
     api<{ gb: StaffGb }>(`/staff/gbs/${id}/status`, { body: { action } }),
   addCategory: (id: string, name: string, nameEn: string) =>
     api(`/staff/gbs/${id}/categories`, { body: { name, nameEn } }),
+  orderCategories: (id: string, ids: string[]) =>
+    api(`/staff/gbs/${id}/categories/order`, { method: 'PUT', body: { ids } }),
+  orderProducts: (id: string, ids: string[]) =>
+    api(`/staff/gbs/${id}/products/order`, { method: 'PUT', body: { ids } }),
+  orderGbs: (ids: string[]) => api('/admin/gbs/order', { method: 'PUT', body: { ids } }),
   deleteCategory: (id: string, categoryId: string) =>
     api(`/staff/gbs/${id}/categories/${categoryId}`, { method: 'DELETE' }),
   createProduct: (id: string, body: ProductInput) =>

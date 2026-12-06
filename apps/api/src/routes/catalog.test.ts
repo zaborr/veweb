@@ -31,6 +31,24 @@ describe.skipIf(!TEST_DATABASE_URL)('catalogue', () => {
     ...overrides,
   });
 
+  it('reorders products and GBs', async () => {
+    const { admin, gb, customer } = await setup();
+    const a = (await admin.call('POST', `/staff/gbs/${gb.id}/products`, product({ name: 'A' }))).body?.id as string;
+    const b = (await admin.call('POST', `/staff/gbs/${gb.id}/products`, product({ name: 'B' }))).body?.id as string;
+    expect((await admin.call('PUT', `/staff/gbs/${gb.id}/products/order`, { ids: [b, a] })).status).toBe(204);
+    const catalog = await admin.call('GET', `/staff/gbs/${gb.id}/catalog`);
+    expect(catalog.body?.products.map((p: { name: string }) => p.name)).toEqual(['B', 'A']);
+
+    // A new GB shows first; the order can be changed, but only by a superadmin.
+    const second = (await admin.call('POST', '/admin/gbs', { name: 'Enero' })).body?.gb as { id: string };
+    const listed = await admin.call('GET', '/staff/gbs');
+    expect(listed.body?.gbs.map((g: { id: string }) => g.id)).toEqual([second.id, gb.id]);
+    expect((await admin.call('PUT', '/admin/gbs/order', { ids: [gb.id, second.id] })).status).toBe(204);
+    const after = await admin.call('GET', '/staff/gbs');
+    expect(after.body?.gbs.map((g: { id: string }) => g.id)).toEqual([gb.id, second.id]);
+    expect((await customer.call('PUT', '/admin/gbs/order', { ids: [second.id, gb.id] })).status).toBe(403);
+  });
+
   it('creates categories and products with versions and quantity discounts', async () => {
     const { admin, gb } = await setup();
     const cat = await admin.call('POST', `/staff/gbs/${gb.id}/categories`, { name: 'Viales' });

@@ -242,6 +242,8 @@ export const gbs = pgTable(
     /** Conditions customers accept before their first order. */
     terms: text().notNull().default(''),
     termsEn: text(),
+    /** Order in the lists, set by dragging (lowest first). */
+    position: integer().notNull().default(0),
     /** Goes up when the conditions change: customers accept them again. */
     termsVersion: integer().notNull().default(1),
     /** Unpaid orders are cancelled after this many hours. */
