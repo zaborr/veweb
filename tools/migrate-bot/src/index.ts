@@ -49,7 +49,7 @@ try {
     files: plan.files.length,
     'accepted terms': plan.termsAcceptances.length,
   };
-  console.table(counts);
+  for (const [what, n] of Object.entries(counts)) console.info(`${String(n).padStart(7)}  ${what}`);
   console.info('Notes:');
   for (const line of plan.notes) console.info(`  - ${line}`);
 

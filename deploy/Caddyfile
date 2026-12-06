@@ -18,6 +18,11 @@
 {$SITE_ADDRESS::80} {
 	encode zstd gzip
 
+	# The largest upload is a 20 MB lab report; anything bigger stops here.
+	request_body {
+		max_size 25MB
+	}
+
 	header {
 		Strict-Transport-Security "max-age=31536000"
 		X-Content-Type-Options "nosniff"
