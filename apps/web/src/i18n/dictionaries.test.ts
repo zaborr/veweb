@@ -43,7 +43,9 @@ describe('translations', () => {
     it(`${lang} has every text, with the same {placeholders}`, () => {
       const missing = [...all].filter((k) => !(k in dict));
       expect(missing).toEqual([]);
-      const wrong = [...all].filter((k) => k in dict && placeholders(k).join() !== placeholders(dict[k]!).join());
+      const wrong = [...all].filter(
+        (k) => k in dict && placeholders(k).join() !== placeholders(dict[k]!).join(),
+      );
       expect(wrong).toEqual([]);
     });
 

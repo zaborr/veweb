@@ -19,7 +19,9 @@ export function AddressesCard() {
     <Card>
       <h2 className="m-0 text-[17px]">{t('Mis direcciones')}</h2>
       <p className="m-0 text-sm text-ink-muted">
-        {t('Se guardan cifradas. Al hacer un pedido eliges una; la del pedido se borra un tiempo después de enviarlo.')}
+        {t(
+          'Se guardan cifradas. Al hacer un pedido eliges una; la del pedido se borra un tiempo después de enviarlo.',
+        )}
       </p>
       {list.data?.length === 0 && !editing && <p className="m-0">{t('Todavía no tienes ninguna.')}</p>}
       {list.data?.map((a) =>
@@ -118,7 +120,9 @@ export function SecurityCard({ isRoot }: { isRoot: boolean }) {
             <Notice tone="danger">{errors.message}</Notice>
           )}
           {done && (
-            <Notice tone="ok">{t('Contraseña cambiada. Se ha cerrado la sesión en los demás aparatos.')}</Notice>
+            <Notice tone="ok">
+              {t('Contraseña cambiada. Se ha cerrado la sesión en los demás aparatos.')}
+            </Notice>
           )}
           <Field
             label={t('Contraseña actual')}
@@ -143,7 +147,9 @@ export function SecurityCard({ isRoot }: { isRoot: boolean }) {
         </form>
       )}
       <p className="m-0 text-sm text-ink-muted">
-        {t('¿Has entrado en un ordenador que no es tuyo, o has perdido el móvil? Cierra la sesión en todas partes.')}
+        {t(
+          '¿Has entrado en un ordenador que no es tuyo, o has perdido el móvil? Cierra la sesión en todas partes.',
+        )}
       </p>
       <Button
         tone="secondary"

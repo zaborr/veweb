@@ -165,7 +165,10 @@ export function GbTabs({ id }: { id: string }) {
           >
             {s.label}
             {'count' in s && (
-              <Count n={counts[s.count]} label={s.count === 'payments' ? t('por revisar') : t('para enviar')} />
+              <Count
+                n={counts[s.count]}
+                label={s.count === 'payments' ? t('por revisar') : t('para enviar')}
+              />
             )}
           </Link>
         ))}

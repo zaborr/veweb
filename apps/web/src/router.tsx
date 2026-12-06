@@ -1,3 +1,4 @@
+import { t } from './i18n';
 import { QueryClient } from '@tanstack/react-query';
 import { createRootRoute, createRoute, createRouter, Outlet, redirect } from '@tanstack/react-router';
 import { CustomerShell } from './components/Shell';
@@ -45,8 +46,8 @@ const rootRoute = createRootRoute({
   notFoundComponent: () => (
     <div className="mx-auto max-w-[600px] p-6">
       <Card>
-        <h1 className="m-0 text-2xl">No encontramos esta página</h1>
-        <p className="m-0 text-ink-muted">Puede que el enlace esté mal o que ya no exista.</p>
+        <h1 className="m-0 text-2xl">{t('No encontramos esta página')} </h1>
+        <p className="m-0 text-ink-muted">{t('Puede que el enlace esté mal o que ya no exista.')} </p>
       </Card>
     </div>
   ),

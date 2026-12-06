@@ -194,9 +194,5 @@ export function QuantityStepper({
 
 /** Numbered step marker of a flow: "Paso 2 de 3". */
 export function StepLabel({ current, total }: { current: number; total: number }) {
-  return (
-    <span className="text-sm text-ink-muted">
-      {t('Paso {current} de {total}', { current, total })}
-    </span>
-  );
+  return <span className="text-sm text-ink-muted">{t('Paso {current} de {total}', { current, total })}</span>;
 }

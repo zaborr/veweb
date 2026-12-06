@@ -35,9 +35,7 @@ function TierProgress({
     <div className="flex flex-col gap-2">
       <div className="flex justify-between text-[15px]">
         <span className="text-ink-muted">{t('En el bote')}</span>
-        <strong>
-          {t('{a} de {b}', { a: money(potCents, currency), b: money(total, currency) })}
-        </strong>
+        <strong>{t('{a} de {b}', { a: money(potCents, currency), b: money(total, currency) })}</strong>
       </div>
       <div
         className="h-2.5 rounded-full bg-line"
@@ -81,7 +79,8 @@ function JoinForm({ slug, testing, currency }: { slug: string; testing: Customer
   return (
     <div className="flex flex-col gap-3">
       <p className="m-0 text-[15px]">
-        Tu parte: <strong>{money(testing.feeCents, currency)}</strong>{t('. Si quieres, puedes aportar algo más para que se hagan más análisis.')}
+        {t('Tu parte:')}  <strong>{money(testing.feeCents, currency)}</strong>
+        {t('. Si quieres, puedes aportar algo más para que se hagan más análisis.')}
       </p>
       <Field
         label={t('Aportación extra (opcional)')}
@@ -119,7 +118,9 @@ export function TestingsPage() {
       </Link>
       <h1 className="m-0 text-[26px] tracking-tight">{t('Testings de laboratorio')}</h1>
       <p className="m-0 text-ink-muted">
-        {t('Entre todos pagamos análisis de un laboratorio independiente. Cada análisis se hace cuando el bote llega a su precio.')}
+        {t(
+          'Entre todos pagamos análisis de un laboratorio independiente. Cada análisis se hace cuando el bote llega a su precio.',
+        )}
       </p>
       {testings.data?.length === 0 && (
         <Card>
@@ -130,13 +131,26 @@ export function TestingsPage() {
         <Card key={testing.id}>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="m-0 text-lg">{testing.title}</h2>
-            <Badge tone={testing.status === 'reported' ? 'ok' : testing.status === 'open' ? 'info' : 'neutral'}>
-              {testing.status === 'open' ? t('Abierto') : testing.status === 'closed' ? t('Cerrado') : t('Informe listo')}
+            <Badge
+              tone={testing.status === 'reported' ? 'ok' : testing.status === 'open' ? 'info' : 'neutral'}
+            >
+              {testing.status === 'open'
+                ? t('Abierto')
+                : testing.status === 'closed'
+                  ? t('Cerrado')
+                  : t('Informe listo')}
             </Badge>
           </div>
-          <span className="text-sm text-ink-muted">Laboratorio: {testing.labName}</span>
-          {testing.description && <p className="m-0 whitespace-pre-line text-[15px]">{testing.description}</p>}
-          <TierProgress tiers={testing.tiers} covered={testing.covered} potCents={testing.potCents} currency={currency} />
+          <span className="text-sm text-ink-muted">{t('Laboratorio:')}  {testing.labName}</span>
+          {testing.description && (
+            <p className="m-0 whitespace-pre-line text-[15px]">{testing.description}</p>
+          )}
+          <TierProgress
+            tiers={testing.tiers}
+            covered={testing.covered}
+            potCents={testing.potCents}
+            currency={currency}
+          />
           {testing.missingCents > 0 && (
             <span className="text-sm text-ink-muted">
               {t('Faltan {a} para el siguiente análisis.', { a: money(testing.missingCents, currency) })}
@@ -158,11 +172,16 @@ export function TestingsPage() {
               </Link>
             </Notice>
           )}
-          {testing.mine?.paid && <Notice tone="ok">{t('Estás dentro. Te avisaremos cuando llegue el informe.')}</Notice>}
-          {!testing.mine && testing.status === 'open' && <JoinForm slug={slug} testing={testing} currency={currency} />}
+          {testing.mine?.paid && (
+            <Notice tone="ok">{t('Estás dentro. Te avisaremos cuando llegue el informe.')}</Notice>
+          )}
+          {!testing.mine && testing.status === 'open' && (
+            <JoinForm slug={slug} testing={testing} currency={currency} />
+          )}
           {testing.draw && (
             <span className="text-sm text-ink-muted">
-              {t('Sorteo hecho con el bloque')}{' '}<code className="break-all">{testing.draw.blockHash}</code>{' '}{t('entre {candidates} voluntarios.', { candidates: testing.draw.candidates })}
+              {t('Sorteo hecho con el bloque')} <code className="break-all">{testing.draw.blockHash}</code>{' '}
+              {t('entre {candidates} voluntarios.', { candidates: testing.draw.candidates })}
             </span>
           )}
           {testing.reports.map((r) => (
@@ -291,7 +310,7 @@ function NewTestingForm({ gbId, onDone }: { gbId: string; onDone: () => void }) 
           onChange={(e) => setForm({ ...form, fee: e.target.value })}
         />
         <label className="flex flex-col gap-1.5 text-[15px] font-semibold">
-          ¿Quién paga la cuota?
+          {t('¿Quién paga la cuota?')} 
           <select
             className={select}
             value={form.feeMode}
@@ -341,7 +360,15 @@ function NewTestingForm({ gbId, onDone }: { gbId: string; onDone: () => void }) 
   );
 }
 
-function StaffTestingCard({ gbId, testing, currency }: { gbId: string; testing: StaffTesting; currency: string }) {
+function StaffTestingCard({
+  gbId,
+  testing,
+  currency,
+}: {
+  gbId: string;
+  testing: StaffTesting;
+  currency: string;
+}) {
   const queryClient = useQueryClient();
   const refresh = () => queryClient.invalidateQueries({ queryKey: ['staff', 'gb', gbId, 'testings'] });
   const [block, setBlock] = useState('');
@@ -349,7 +376,10 @@ function StaffTestingCard({ gbId, testing, currency }: { gbId: string; testing: 
     mutationFn: (s: 'open' | 'closed') => testingsApi.setStatus(gbId, testing.id, s),
     onSuccess: refresh,
   });
-  const draw = useMutation({ mutationFn: () => testingsApi.draw(gbId, testing.id, block), onSuccess: refresh });
+  const draw = useMutation({
+    mutationFn: () => testingsApi.draw(gbId, testing.id, block),
+    onSuccess: refresh,
+  });
   const upload = useMutation({
     mutationFn: (file: File) => testingsApi.uploadReport(gbId, testing.id, file),
     onSuccess: refresh,
@@ -361,13 +391,26 @@ function StaffTestingCard({ gbId, testing, currency }: { gbId: string; testing: 
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="m-0 text-lg">{testing.title}</h2>
         <Badge>
-          {testing.status === 'open' ? t('Abierto') : testing.status === 'closed' ? t('Cerrado') : t('Informe enviado')}
+          {testing.status === 'open'
+            ? t('Abierto')
+            : testing.status === 'closed'
+              ? t('Cerrado')
+              : t('Informe enviado')}
         </Badge>
       </div>
       <span className="text-sm text-ink-muted">
-        {t('{labName} · cuota {b} · {c}', { labName: testing.labName, b: money(testing.feeCents, currency), c: testing.feeMode === 'mandatory' ? t('obligatoria con el producto') : 'voluntaria' })}
+        {t('{labName} · cuota {b} · {c}', {
+          labName: testing.labName,
+          b: money(testing.feeCents, currency),
+          c: testing.feeMode === 'mandatory' ? t('obligatoria con el producto') : 'voluntaria',
+        })}
       </span>
-      <TierProgress tiers={testing.tiers} covered={testing.covered} potCents={testing.potCents} currency={currency} />
+      <TierProgress
+        tiers={testing.tiers}
+        covered={testing.covered}
+        potCents={testing.potCents}
+        currency={currency}
+      />
       <details>
         <summary className="min-h-11 cursor-pointer font-semibold">
           {t('Participantes: {a} pagados de {b}', { a: paid.length, b: testing.entries.length })}
@@ -410,8 +453,12 @@ function StaffTestingCard({ gbId, testing, currency }: { gbId: string; testing: 
         </div>
       ) : (
         <Notice tone="ok" title={t('Sorteo hecho')}>
-          {t('Le toca donar a {a} (pedido #{orderNumber}). Bloque', { a: winner?.email ?? t('un participante'), orderNumber: winner?.orderNumber })} 
-          <code className="break-all">{testing.draw.blockHash}</code>{t(', {a} voluntarios.', { a: testing.draw.candidates.length })}
+          {t('Le toca donar a {a} (pedido #{orderNumber}). Bloque', {
+            a: winner?.email ?? t('un participante'),
+            orderNumber: winner?.orderNumber,
+          })}
+          <code className="break-all">{testing.draw.blockHash}</code>
+          {t(', {a} voluntarios.', { a: testing.draw.candidates.length })}
         </Notice>
       )}
       <label className={`${buttonClass('secondary')} cursor-pointer self-start`}>
@@ -487,7 +534,9 @@ export function StaffBroadcastPage() {
       <Card>
         <h2 className="m-0 text-lg">{t('Escribir a los compradores')}</h2>
         <p className="m-0 text-sm text-ink-muted">
-          {t('Les llega al buzón de la web. A quien tenga los avisos activados le llega además un correo que solo dice que hay una novedad.')}
+          {t(
+            'Les llega al buzón de la web. A quien tenga los avisos activados le llega además un correo que solo dice que hay una novedad.',
+          )}
         </p>
         <Field
           label={t('Título')}
@@ -507,7 +556,7 @@ export function StaffBroadcastPage() {
           />
         </div>
         <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
-          <legend className="mb-1 text-[15px] font-semibold">¿A quién?</legend>
+          <legend className="mb-1 text-[15px] font-semibold">{t('¿A quién?')} </legend>
           <label className="flex min-h-11 items-center gap-3">
             <input
               type="radio"
@@ -528,7 +577,11 @@ export function StaffBroadcastPage() {
           </label>
         </fieldset>
         {send.isError && <Notice tone="danger">{errorMessage(send.error)}</Notice>}
-        {send.isSuccess && <Notice tone="ok">{t('Enviado a {recipients} personas.', { recipients: send.data.broadcast.recipients })}</Notice>}
+        {send.isSuccess && (
+          <Notice tone="ok">
+            {t('Enviado a {recipients} personas.', { recipients: send.data.broadcast.recipients })}
+          </Notice>
+        )}
         <Button busy={send.isPending} className="self-start" onClick={() => send.mutate()}>
           {t('Enviar')}
         </Button>

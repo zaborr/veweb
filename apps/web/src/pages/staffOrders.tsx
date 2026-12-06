@@ -53,7 +53,9 @@ export function SummaryTiles({ gbId, currency }: { gbId: string; currency: strin
       <div className={`${tile} border border-line bg-surface`}>
         <strong className="text-[34px]">{money(s.paidCents, currency)}</strong>
         <span className="font-semibold text-ink-soft">{t('Cobrado')}</span>
-        <span className="text-sm text-ink-muted">{t('de {a} pedidos', { a: money(s.orderedCents, currency) })}</span>
+        <span className="text-sm text-ink-muted">
+          {t('de {a} pedidos', { a: money(s.orderedCents, currency) })}
+        </span>
       </div>
       <div className={`${tile} border border-line bg-surface`}>
         <strong className="text-[34px]">{s.unpaidOver48h}</strong>
@@ -174,13 +176,13 @@ function PaymentReview({
       >
         <strong>{check.text}</strong>
         <span>
-          Esperado: {money(payment.expectedCents, currency)}
+          {t('Esperado:')}  {money(payment.expectedCents, currency)}
           {payment.receivedUnits
             ? ` ${t('· llegan {a}', { a: (Number(payment.receivedUnits) / 1e6).toFixed(2).replace('.', ',') })}`
             : ''}
           {payment.chain ? ` · ${payment.chain}` : ''}
         </span>
-        {payment.reference && <span>Referencia del cliente: {payment.reference}</span>}
+        {payment.reference && <span>{t('Referencia del cliente:')}  {payment.reference}</span>}
         {payment.explorerUrl && (
           <a href={payment.explorerUrl} target="_blank" rel="noreferrer" className="font-semibold">
             {t('Ver la operación en el explorador')}
@@ -330,7 +332,9 @@ export function StaffOrderPage() {
               </>
             ) : o.status === 'shipped' ? (
               <p className="m-0 font-semibold text-ok-ink">
-                {t('Enviado{a}.', { a: o.tracking ? ` ${t('· seguimiento {tracking}', { tracking: o.tracking })}` : '' })}
+                {t('Enviado{a}.', {
+                  a: o.tracking ? ` ${t('· seguimiento {tracking}', { tracking: o.tracking })}` : '',
+                })}
               </p>
             ) : (
               <p className="m-0 text-ink-muted">
@@ -530,7 +534,8 @@ export function StaffSetupPage() {
             <div key={z.id} className="flex items-center justify-between gap-2 border-b border-line py-2">
               <span>
                 <strong>{z.name}</strong> · {money(z.priceCents, currency)}
-                {z.freeFromCents !== null && ` ${t('· gratis desde {a}', { a: money(z.freeFromCents, currency) })}`}
+                {z.freeFromCents !== null &&
+                  ` ${t('· gratis desde {a}', { a: money(z.freeFromCents, currency) })}`}
               </span>
               <button
                 type="button"
@@ -570,7 +575,9 @@ export function StaffSetupPage() {
         <Card>
           <h2 className="m-0 text-lg">{t('Formas de pago')}</h2>
           <p className="m-0 text-sm text-ink-muted">
-            {t('Para cambiar una wallet, añade la nueva y desactiva la antigua: los pagos anteriores siguen apuntando a ella.')}
+            {t(
+              'Para cambiar una wallet, añade la nueva y desactiva la antigua: los pagos anteriores siguen apuntando a ella.',
+            )}
           </p>
           {methods.data?.methods.map((m) => (
             <div key={m.id} className="flex items-center justify-between gap-2 border-b border-line py-2">

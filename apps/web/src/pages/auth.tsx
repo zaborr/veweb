@@ -22,9 +22,9 @@ export function SignInPage() {
       lead={t('Entra con tu correo y tu contraseña.')}
       footer={
         <>
-          ¿No tienes cuenta?{' '}
+          {t('¿No tienes cuenta?')} {' '}
           <Link to="/alta" className={linkClass}>
-            Crear cuenta
+            {t('Crear cuenta')} 
           </Link>
         </>
       }
@@ -67,9 +67,9 @@ export function SignUpPage() {
       lead={t('Solo necesitas un correo y una contraseña.')}
       footer={
         <>
-          ¿Ya tienes cuenta?{' '}
+          {t('¿Ya tienes cuenta?')} {' '}
           <Link to="/entrar" className={linkClass}>
-            Entrar
+            {t('Entrar')} 
           </Link>
         </>
       }
@@ -155,13 +155,15 @@ export function ForgotPasswordPage() {
       lead={t('Te enviaremos un enlace para elegir una contraseña nueva.')}
       footer={
         <Link to="/entrar" className={linkClass}>
-          Volver a entrar
+          {t('Volver a entrar')} 
         </Link>
       }
     >
       {sent ? (
         <Notice tone="ok" title={t('Revisa tu correo')}>
-          {t('Si hay una cuenta con ese correo, te acabamos de enviar el enlace. Caduca en 1 hora. Mira también en la carpeta de spam.')}
+          {t(
+            'Si hay una cuenta con ese correo, te acabamos de enviar el enlace. Caduca en 1 hora. Mira también en la carpeta de spam.',
+          )}
         </Notice>
       ) : (
         <form className="flex flex-col gap-4" onSubmit={submit} noValidate>
@@ -201,7 +203,9 @@ export function ClaimPage() {
   return (
     <FormShell
       title={t('Tu cuenta, ahora en la web')}
-      lead={t('Ya tienes tus pedidos aquí. Solo falta tu correo, para entrar con él a partir de ahora y recuperar la contraseña si la olvidas.')}
+      lead={t(
+        'Ya tienes tus pedidos aquí. Solo falta tu correo, para entrar con él a partir de ahora y recuperar la contraseña si la olvidas.',
+      )}
     >
       <form className="flex flex-col gap-4" onSubmit={submit} noValidate>
         {errors.message && <Notice tone="danger">{errors.message}</Notice>}
@@ -241,7 +245,9 @@ export function ResetPasswordPage() {
       {done ? (
         <>
           <Notice tone="ok" title={t('Contraseña cambiada')}>
-            {t('Ya puedes entrar con la nueva. Por seguridad hemos cerrado la sesión en los demás dispositivos.')}
+            {t(
+              'Ya puedes entrar con la nueva. Por seguridad hemos cerrado la sesión en los demás dispositivos.',
+            )}
           </Notice>
           <Link to="/entrar" className={buttonClass('primary', true)}>
             {t('Entrar')}
@@ -310,7 +316,9 @@ export function TotpSetupPage() {
     return (
       <FormShell title={t('Guarda tus códigos de recuperación')}>
         <Notice tone="warn" title={t('Solo se muestran ahora')}>
-          {t('Si pierdes el móvil, cada uno de estos códigos te deja entrar una vez. Apúntalos y guárdalos en un sitio seguro.')}
+          {t(
+            'Si pierdes el móvil, cada uno de estos códigos te deja entrar una vez. Apúntalos y guárdalos en un sitio seguro.',
+          )}
         </Notice>
         <Card>
           <ul className="m-0 grid list-none grid-cols-2 gap-2 p-0 font-mono text-lg">
@@ -329,7 +337,9 @@ export function TotpSetupPage() {
   return (
     <FormShell
       title={t('Configura tu app de códigos')}
-      lead={t('Para entrar en la administración necesitas una app de códigos en el móvil, como Google Authenticator o Aegis.')}
+      lead={t(
+        'Para entrar en la administración necesitas una app de códigos en el móvil, como Google Authenticator o Aegis.',
+      )}
     >
       {setup.isError && <Notice tone="danger">{errorMessage(setup.error)}</Notice>}
       {setup.data && (
@@ -342,7 +352,7 @@ export function TotpSetupPage() {
             <img src={qr} alt={t('Código QR para la app')} width={220} height={220} className="self-center" />
           )}
           <p className="m-0 text-sm text-ink-muted">
-            ¿No puedes escanear? Escribe esta clave en la app:{' '}
+            {t('¿No puedes escanear? Escribe esta clave en la app:')} {' '}
             <code className="break-all rounded bg-page px-1.5 py-0.5 text-ink">{setup.data.secret}</code>
           </p>
         </Card>
@@ -474,7 +484,9 @@ function AccountSettings({
       </label>
       <Field
         label={t('Frase de seguridad (opcional)')}
-        help={t('Una frase que solo tú conoces. La verás arriba en cada página: si algún día no aparece, no estás en la web buena.')}
+        help={t(
+          'Una frase que solo tú conoces. La verás arriba en cada página: si algún día no aparece, no estás en la web buena.',
+        )}
         value={phrase}
         onChange={(e) => setPhrase(e.target.value)}
       />

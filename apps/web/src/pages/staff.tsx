@@ -77,7 +77,9 @@ const STATUS_ACTIONS: Record<
   StaffGb['status'],
   { action: 'open' | 'close' | 'finish'; label: string; help: string }[]
 > = {
-  draft: [{ action: 'open', label: t('Abrir el GB'), help: t('Los clientes con acceso podrán verlo y comprar.') }],
+  draft: [
+    { action: 'open', label: t('Abrir el GB'), help: t('Los clientes con acceso podrán verlo y comprar.') },
+  ],
   open: [
     {
       action: 'close',
@@ -122,7 +124,10 @@ export function StaffGbPage() {
                 tone={a.action === 'open' ? 'primary' : 'secondary'}
                 busy={status.isPending}
                 onClick={() => {
-                  if (a.action === 'close' && !window.confirm(t('¿Cerrar el GB? No se aceptarán más pedidos.')))
+                  if (
+                    a.action === 'close' &&
+                    !window.confirm(t('¿Cerrar el GB? No se aceptarán más pedidos.'))
+                  )
                     return;
                   status.mutate(a.action);
                 }}
@@ -247,7 +252,9 @@ function SettingsForm({ gb }: { gb: StaffGb }) {
             {t('Condiciones del GB')}
           </label>
           <p className="m-0 text-sm text-ink-muted">
-            {t('El cliente las acepta antes de su primer pedido. Si las cambias, las tendrá que aceptar de nuevo.')}
+            {t(
+              'El cliente las acepta antes de su primer pedido. Si las cambias, las tendrá que aceptar de nuevo.',
+            )}
           </p>
           <textarea
             id="terms"
@@ -337,7 +344,9 @@ export function StaffProductsPage() {
                   onClick={() => {
                     if (
                       window.confirm(
-                        t('¿Quitar la categoría «{name}»? Sus productos se quedan sin categoría.', { name: c.name }),
+                        t('¿Quitar la categoría «{name}»? Sus productos se quedan sin categoría.', {
+                          name: c.name,
+                        }),
                       )
                     )
                       removeCategory.mutate(c.id);
@@ -355,7 +364,11 @@ export function StaffProductsPage() {
               if (category.trim()) addCategory.mutate();
             }}
           >
-            <Field label={t('Nueva categoría')} value={category} onChange={(e) => setCategory(e.target.value)} />
+            <Field
+              label={t('Nueva categoría')}
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+            />
             {addCategory.isError && <Notice tone="danger">{errorMessage(addCategory.error)}</Notice>}
             <Button type="submit" tone="secondary" busy={addCategory.isPending}>
               {t('Añadir categoría')}
@@ -396,7 +409,10 @@ function toForm(product: Product | undefined): {
         name: v.name,
         price: formatCents(v.priceCents),
         stock: v.stock === null ? '' : String(v.stock),
-        tiers: v.tiers.map((tier) => ({ min: String(tier.minQuantity), price: formatCents(tier.unitPriceCents) })),
+        tiers: v.tiers.map((tier) => ({
+          min: String(tier.minQuantity),
+          price: formatCents(tier.unitPriceCents),
+        })),
       })) ?? [{ name: '', price: '', stock: '', tiers: [] }],
   };
 }
@@ -469,7 +485,9 @@ function ProductEditor({
   const remove = async () => {
     if (
       !product ||
-      !window.confirm(t('¿Borrar «{name}»? Para que no se vea sin borrarlo, desmarca «Visible».', { name: product.name }))
+      !window.confirm(
+        t('¿Borrar «{name}»? Para que no se vea sin borrarlo, desmarca «Visible».', { name: product.name }),
+      )
     )
       return;
     await staffApi.deleteProduct(gbId, product.id);
@@ -489,7 +507,9 @@ function ProductEditor({
       >
         {t('← Volver a productos')}
       </Link>
-      <h1 className="m-0 text-[28px] tracking-tight">{product ? t('Editar producto') : t('Nuevo producto')}</h1>
+      <h1 className="m-0 text-[28px] tracking-tight">
+        {product ? t('Editar producto') : t('Nuevo producto')}
+      </h1>
       {errors.message && <Notice tone="danger">{errors.message}</Notice>}
 
       <Card>
@@ -547,7 +567,9 @@ function ProductEditor({
         {errors.fields.variants && <Notice tone="danger">{errors.fields.variants}</Notice>}
         {variants.map((v, i) => (
           <fieldset key={i} className="m-0 flex flex-col gap-3 rounded-[12px] border border-line p-3">
-            <legend className="px-1 text-sm font-semibold text-ink-muted">{t('Versión {a}', { a: i + 1 })}</legend>
+            <legend className="px-1 text-sm font-semibold text-ink-muted">
+              {t('Versión {a}', { a: i + 1 })}
+            </legend>
             <div className="grid grid-cols-1 gap-3 md:grid-cols-[2fr_1fr_1fr_auto] md:items-end">
               <Field
                 label={t('Versión')}
@@ -748,10 +770,16 @@ export function StaffListsPage() {
       <GbTabs id={id} />
       <div className="grid gap-4 lg:grid-cols-3">
         <AccessListCard gbId={id} kind="vip" help={t('Ven el GB cuando está marcado «Solo el club VIP».')} />
-        <AccessListCard gbId={id} kind="member" help={t('Los únicos que lo ven con el modo privado activado.')} />
+        <AccessListCard
+          gbId={id}
+          kind="member"
+          help={t('Los únicos que lo ven con el modo privado activado.')}
+        />
         <AccessListCard gbId={id} kind="blocked" help={t('No ven este GB aunque cumplan lo demás.')} />
       </div>
-      {gb.data?.closesAt && <p className="m-0 text-sm text-ink-muted">{t('Cierra el {a}.', { a: day(gb.data.closesAt) })}</p>}
+      {gb.data?.closesAt && (
+        <p className="m-0 text-sm text-ink-muted">{t('Cierra el {a}.', { a: day(gb.data.closesAt) })}</p>
+      )}
     </>
   );
 }

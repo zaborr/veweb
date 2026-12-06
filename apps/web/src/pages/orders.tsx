@@ -242,12 +242,14 @@ export function CheckoutPage() {
       <div className="flex flex-col">
         <h1 className="m-0 text-2xl">{t('Revisa tu pedido')}</h1>
         <span className="text-sm text-ink-muted">
-          <StepLabel current={2} total={3} />{' '}{t('· Aún no pagas nada')}
+          <StepLabel current={2} total={3} /> {t('· Aún no pagas nada')}
         </span>
       </div>
       {errors.message && <Notice tone="danger">{errors.message}</Notice>}
       {data.unavailable > 0 && (
-        <Notice tone="warn">{t('Algún producto de tu carrito ya no está disponible y lo hemos quitado.')}</Notice>
+        <Notice tone="warn">
+          {t('Algún producto de tu carrito ya no está disponible y lo hemos quitado.')}
+        </Notice>
       )}
 
       <Card>
@@ -261,7 +263,10 @@ export function CheckoutPage() {
             <div className="flex flex-col">
               <strong>{i.productName}</strong>
               <span className="text-[15px] text-ink-muted">
-                {t('{variantName} · {b} cada una', { variantName: i.variantName, b: money(i.unitPriceCents, currency) })}
+                {t('{variantName} · {b} cada una', {
+                  variantName: i.variantName,
+                  b: money(i.unitPriceCents, currency),
+                })}
               </span>
             </div>
             <div className="flex items-center gap-3">
@@ -280,7 +285,7 @@ export function CheckoutPage() {
 
       {needsShipping && (
         <Card>
-          <h2 className="m-0 text-[17px]">¿Dónde te lo enviamos?</h2>
+          <h2 className="m-0 text-[17px]">{t('¿Dónde te lo enviamos?')} </h2>
           {data.zones.length > 1 && (
             <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
               <legend className="mb-1 text-[15px] font-semibold">{t('Zona')}</legend>
@@ -294,7 +299,8 @@ export function CheckoutPage() {
                     onChange={() => setZoneId(z.id)}
                   />
                   {z.name} · {money(z.priceCents, currency)}
-                  {z.freeFromCents !== null && ` ${t('(gratis desde {a})', { a: money(z.freeFromCents, currency) })}`}
+                  {z.freeFromCents !== null &&
+                    ` ${t('(gratis desde {a})', { a: money(z.freeFromCents, currency) })}`}
                 </label>
               ))}
               {errors.fields.zoneId && (
@@ -459,7 +465,9 @@ function PayForm({ order }: { order: Order }) {
     );
   }
   if (methods.length === 0) {
-    return <Notice tone="warn">{t('Este GB todavía no tiene formas de pago. Escribe al organizador.')}</Notice>;
+    return (
+      <Notice tone="warn">{t('Este GB todavía no tiene formas de pago. Escribe al organizador.')}</Notice>
+    );
   }
 
   const submit = (event: FormEvent) => {
@@ -484,7 +492,7 @@ function PayForm({ order }: { order: Order }) {
       <div className="flex flex-col">
         <h1 className="m-0 text-2xl">{t('Paga tu pedido #{number}', { number: order.number })}</h1>
         <span className="text-sm text-ink-muted">
-          <StepLabel current={3} total={3} />{' '}{t('· Total {a}', { a: money(due, order.currency) })}
+          <StepLabel current={3} total={3} /> {t('· Total {a}', { a: money(due, order.currency) })}
         </span>
       </div>
       {errors.message && <Notice tone="danger">{errors.message}</Notice>}
@@ -492,7 +500,7 @@ function PayForm({ order }: { order: Order }) {
       <Card>
         <div className="flex items-center gap-2.5">
           <span className={num}>1</span>
-          <h2 className="m-0 text-[17px]">¿Cómo vas a pagar?</h2>
+          <h2 className="m-0 text-[17px]">{t('¿Cómo vas a pagar?')} </h2>
         </div>
         {methods.map((m) => (
           <label
@@ -530,7 +538,9 @@ function PayForm({ order }: { order: Order }) {
               </div>
             </div>
             <div className="flex flex-col gap-1">
-              <span className="text-sm text-ink-muted">{t('A esta dirección ({chainName})', { chainName: method.chainName })}</span>
+              <span className="text-sm text-ink-muted">
+                {t('A esta dirección ({chainName})', { chainName: method.chainName })}
+              </span>
               <div className="flex items-center justify-between gap-2.5">
                 <code className="break-all rounded-[8px] bg-page px-2.5 py-2 text-sm">{method.address}</code>
                 <CopyButton value={method.address} label={t('la dirección')} />
@@ -546,7 +556,9 @@ function PayForm({ order }: { order: Order }) {
               />
             )}
             <Notice tone="danger">
-              {t('Usa solo la red')}{' '}<strong>{method.chainName}</strong>{' '}{t('y la moneda')}{' '}<strong>{method.token}</strong>{t('. Si envías por otra red, el dinero se pierde y no se puede recuperar.')}
+              {t('Usa solo la red')} <strong>{method.chainName}</strong> {t('y la moneda')}{' '}
+              <strong>{method.token}</strong>
+              {t('. Si envías por otra red, el dinero se pierde y no se puede recuperar.')}
             </Notice>
           </Card>
           <Card>
@@ -566,7 +578,9 @@ function PayForm({ order }: { order: Order }) {
               {t('Ya he pagado')}
             </Button>
             <span className="text-sm text-ink-muted">
-              {t('Lo comprobamos nosotros y te avisamos por correo. Si no encuentras el código, pulsa igualmente y te ayudamos.')}
+              {t(
+                'Lo comprobamos nosotros y te avisamos por correo. Si no encuentras el código, pulsa igualmente y te ayudamos.',
+              )}
             </span>
           </Card>
         </>
@@ -743,7 +757,7 @@ export function OrderPage() {
           <span>{money(o.totalCents, o.currency)}</span>
         </div>
         {o.paidCents > 0 && o.paidCents < o.totalCents && (
-          <p className="m-0 text-sm text-ink-muted">Pagado hasta ahora: {money(o.paidCents, o.currency)}</p>
+          <p className="m-0 text-sm text-ink-muted">{t('Pagado hasta ahora:')}  {money(o.paidCents, o.currency)}</p>
         )}
       </Card>
       {o.status === 'awaiting_payment' && (

@@ -112,7 +112,7 @@ export function AdminPage() {
       <Card>
         <h2 className="m-0 text-lg">{t('Registro de cuentas')}</h2>
         <p className="m-0 text-[15px]">
-          Ahora mismo:{' '}
+          {t('Ahora mismo:')} {' '}
           <strong>
             {mode === 'open' ? t('abierto, cualquiera puede crear su cuenta') : t('solo con invitación')}
           </strong>
@@ -139,7 +139,9 @@ export function AdminPage() {
         />
         <Field
           label={t('Días que se guardan las direcciones tras cerrar un GB')}
-          help={t('Pasado este tiempo se borran la dirección y el teléfono de los pedidos enviados; los importes se quedan.')}
+          help={t(
+            'Pasado este tiempo se borran la dirección y el teléfono de los pedidos enviados; los importes se quedan.',
+          )}
           inputMode="numeric"
           value={retention ?? String(settings.data?.settings.retentionDays ?? '')}
           onChange={(e) => setRetention(e.target.value.replace(/\D/g, ''))}
@@ -209,7 +211,8 @@ export function AdminPage() {
                   type="button"
                   className="min-h-11 px-2 text-sm font-semibold text-danger"
                   onClick={() => {
-                    if (window.confirm(t('¿Quitar a {email} como superadmin?', { email: s.email }))) removeSuper.mutate(s.id);
+                    if (window.confirm(t('¿Quitar a {email} como superadmin?', { email: s.email })))
+                      removeSuper.mutate(s.id);
                   }}
                 >
                   {t('Quitar')}

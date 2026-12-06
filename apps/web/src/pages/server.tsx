@@ -28,8 +28,9 @@ const DONE: Record<ServerAction, (detail: string) => string> = {
 /** Asked before running: these stop the web for a while. */
 const CONFIRM: Partial<Record<ServerAction, string>> = {
   update: t('La web se reinicia con la versión nueva (antes se hace una copia). ¿Seguimos?'),
-  reboot:
-    t('El servidor se apaga y vuelve a encender: la web y el bot no responden un par de minutos. ¿Seguimos?'),
+  reboot: t(
+    'El servidor se apaga y vuelve a encender: la web y el bot no responden un par de minutos. ¿Seguimos?',
+  ),
   restart: t('La web deja de responder unos segundos. ¿Seguimos?'),
   apt: t('Se instalan las actualizaciones del sistema. Puede tardar unos minutos. ¿Seguimos?'),
 };
@@ -67,7 +68,9 @@ function Meter({
     <div className="flex flex-col gap-1.5">
       <div className="flex justify-between text-[15px]">
         <span className="font-semibold">{label}</span>
-        <span className={share >= warnAt ? 'font-bold text-danger' : 'text-ink-soft'}>{t('{pct} % usado', { pct })}</span>
+        <span className={share >= warnAt ? 'font-bold text-danger' : 'text-ink-soft'}>
+          {t('{pct} % usado', { pct })}
+        </span>
       </div>
       <div
         className="h-2.5 rounded-full bg-line"
@@ -100,7 +103,11 @@ function MailCard({ mail }: { mail: ServerInfo['mail'] }) {
   return (
     <Card>
       <h2 className="m-0 text-lg">{t('Correos de hoy')}</h2>
-      <Meter label={t('{sentToday} de {limit} enviados', { sentToday: mail.sentToday, limit: mail.limit })} used={mail.sentToday} total={mail.limit} />
+      <Meter
+        label={t('{sentToday} de {limit} enviados', { sentToday: mail.sentToday, limit: mail.limit })}
+        used={mail.sentToday}
+        total={mail.limit}
+      />
       <Row label={t('Quedan hoy')}>{left}</Row>
       {mail.brevoRemaining !== null && <Row label={t('Brevo dice que quedan')}>{mail.brevoRemaining}</Row>}
       <Row label={t('Esperando para salir')}>{mail.queued}</Row>
@@ -108,7 +115,10 @@ function MailCard({ mail }: { mail: ServerInfo['mail'] }) {
         {mail.failedLastDay > 0 ? <strong className="text-danger">{mail.failedLastDay}</strong> : 0}
       </Row>
       <p className="m-0 text-sm text-ink-muted">
-        {t('El contador vuelve a cero a las {a}. Si se llega al límite, los correos esperan al día siguiente; los de entrar y recuperar la contraseña salen primero.', { a: new Date(mail.resetsAt).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' }) })}
+        {t(
+          'El contador vuelve a cero a las {a}. Si se llega al límite, los correos esperan al día siguiente; los de entrar y recuperar la contraseña salen primero.',
+          { a: new Date(mail.resetsAt).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' }) },
+        )}
       </p>
     </Card>
   );
@@ -149,7 +159,9 @@ export function ServerPage() {
       {!server.busy && last?.finishedAt && (
         <Notice
           tone={last.ok ? 'ok' : 'danger'}
-          title={last.ok ? DONE[last.action]?.(last.detail) : t('{a}: ha fallado', { a: ACTION_NAME[last.action] })}
+          title={
+            last.ok ? DONE[last.action]?.(last.detail) : t('{a}: ha fallado', { a: ACTION_NAME[last.action] })
+          }
         >
           <span className="text-sm">
             {ago(last.finishedAt)} · {last.by}
@@ -172,7 +184,7 @@ export function ServerPage() {
           <Card>
             <h2 className="m-0 text-lg">{t('El servidor')}</h2>
             <p className="m-0 text-[15px]">
-              Para ver aquí el servidor y manejarlo desde la web, hay que instalar una vez sus scripts en él:
+              {t('Para ver aquí el servidor y manejarlo desde la web, hay que instalar una vez sus scripts en él:')} 
             </p>
             <code className="rounded-[8px] bg-page p-2 text-sm">{t('sudo ./deploy/host/install.sh')}</code>
           </Card>
@@ -192,7 +204,13 @@ export function ServerPage() {
                 {s.versionDate ? ` · ${new Date(s.versionDate).toLocaleDateString(locale())}` : ''}
               </Row>
               {s.updates > 0 && (
-                <Row label={s.updates === 1 ? t('1 cambio nuevo') : t('{updates} cambios nuevos', { updates: s.updates })}>
+                <Row
+                  label={
+                    s.updates === 1
+                      ? t('1 cambio nuevo')
+                      : t('{updates} cambios nuevos', { updates: s.updates })
+                  }
+                >
                   {s.updatesLatest}
                 </Row>
               )}
@@ -253,7 +271,10 @@ export function ServerPage() {
                   <Row label={t('Actualizaciones pendientes')}>
                     {s.system.pending}
                     {s.system.security > 0 && (
-                      <strong className="text-danger">{' '}{t('({security} de seguridad)', { security: s.system.security })}</strong>
+                      <strong className="text-danger">
+                        {' '}
+                        {t('({security} de seguridad)', { security: s.system.security })}
+                      </strong>
                     )}
                   </Row>
                   <Row label={t('Actualizaciones automáticas')}>
@@ -274,7 +295,10 @@ export function ServerPage() {
               <Row label={t('Última copia')}>
                 {s.backup ? (
                   <>
-                    {t('{a} · {b} MB', { a: ago(s.backup.at), b: (s.backup.bytes / 1024 / 1024).toFixed(1).replace('.', ',') })}
+                    {t('{a} · {b} MB', {
+                      a: ago(s.backup.at),
+                      b: (s.backup.bytes / 1024 / 1024).toFixed(1).replace('.', ','),
+                    })}
                   </>
                 ) : (
                   <strong className="text-danger">{t('Ninguna todavía')}</strong>
@@ -285,14 +309,19 @@ export function ServerPage() {
                   t('Sin configurar')
                 ) : s.offsite.failedAt ? (
                   <strong className="text-danger">
-                    {t('Falló {a} {b}', { a: ago(s.offsite.failedAt), b: s.offsite.error ? ` (${s.offsite.error})` : '' })}
+                    {t('Falló {a} {b}', {
+                      a: ago(s.offsite.failedAt),
+                      b: s.offsite.error ? ` (${s.offsite.error})` : '',
+                    })}
                   </strong>
                 ) : (
                   t('Subida {a}', { a: ago(s.offsite.okAt) })
                 )}
               </Row>
               <p className="m-0 text-sm text-ink-muted">
-                {t('Se hace sola cada noche y antes de cada actualización. Se guardan las de los últimos 14 días.')}
+                {t(
+                  'Se hace sola cada noche y antes de cada actualización. Se guardan las de los últimos 14 días.',
+                )}
               </p>
               <div className="flex flex-wrap gap-2">{button('backup')}</div>
             </Card>

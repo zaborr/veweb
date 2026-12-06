@@ -88,10 +88,10 @@ export function setLangForTests(next: Lang) {
   current = next;
 }
 
-export function t(spanish: string, vars?: Record<string, string | number>): string {
+export function t(spanish: string, vars?: Record<string, string | number | null | undefined>): string {
   const text = current === 'es' ? spanish : (DICTIONARIES[current][spanish] ?? spanish);
   if (!vars) return text;
-  return text.replace(/\{(\w+)\}/g, (whole, key: string) => (key in vars ? String(vars[key]) : whole));
+  return text.replace(/\{(\w+)\}/g, (whole, key: string) => (key in vars ? String(vars[key] ?? "") : whole));
 }
 
 /** "1 unidad" / "3 unidades": the Spanish singular and plural, translated. */

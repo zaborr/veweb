@@ -19,7 +19,9 @@ function NewLink({ link, onClose }: { link: string; onClose: () => void }) {
   const [copied, setCopied] = useState(false);
   return (
     <Notice tone="ok" title={t('Enlace listo')}>
-      <span>{t('Cópialo y envíaselo. Por seguridad no se puede volver a ver: si lo pierdes, crea otro.')}</span>
+      <span>
+        {t('Cópialo y envíaselo. Por seguridad no se puede volver a ver: si lo pierdes, crea otro.')}
+      </span>
       <code className="break-all rounded-[8px] bg-surface p-2 text-[14px]">{link}</code>
       <div className="flex flex-wrap gap-2">
         <Button
@@ -65,7 +67,7 @@ function NewInvitation({ onLink }: { onLink: (link: string) => void }) {
     <Card>
       <h2 className="m-0 text-lg">{t('Invitar')}</h2>
       <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
-        <legend className="mb-1 text-[15px] font-semibold">¿Para quién?</legend>
+        <legend className="mb-1 text-[15px] font-semibold">{t('¿Para quién?')} </legend>
         <label className="flex min-h-11 items-center gap-3">
           <input
             type="radio"
@@ -145,9 +147,16 @@ function ClaimBotAccount({ onLink }: { onLink: (link: string) => void }) {
     <Card>
       <h2 className="m-0 text-lg">{t('Cuentas del bot sin reclamar')}</h2>
       <p className="m-0 text-[15px] text-ink-muted">
-        {t('Quien tenía usuario web en el bot puede entrar con él y su contraseña. Para el resto, busca su @usuario de Telegram (o tg: y su número) y envíale su enlace: al abrirlo crea su contraseña y se queda con sus pedidos.')}
+        {t(
+          'Quien tenía usuario web en el bot puede entrar con él y su contraseña. Para el resto, busca su @usuario de Telegram (o tg: y su número) y envíale su enlace: al abrirlo crea su contraseña y se queda con sus pedidos.',
+        )}
       </p>
-      <Field label={t('Buscar')} placeholder={t('@usuario')} value={q} onChange={(e) => setQ(e.target.value)} />
+      <Field
+        label={t('Buscar')}
+        placeholder={t('@usuario')}
+        value={q}
+        onChange={(e) => setQ(e.target.value)}
+      />
       {search.data?.accounts.length === 0 && (
         <span className="text-[15px] text-ink-muted">{t('Nadie con ese nombre.')}</span>
       )}
@@ -223,7 +232,11 @@ export function InvitationsPage() {
                   <Badge tone={STATE[i.state].tone}>{STATE[i.state].text}</Badge>
                 </span>
                 <span className="text-sm text-ink-muted">
-                  {t('Creada el {a} {b} {c}', { a: day(i.createdAt), b: i.expiresAt ? ` ${t('· vale hasta el {a}', { a: day(i.expiresAt) })}` : '', c: i.note ? ` · ${i.note}` : '' })}
+                  {t('Creada el {a} {b} {c}', {
+                    a: day(i.createdAt),
+                    b: i.expiresAt ? ` ${t('· vale hasta el {a}', { a: day(i.expiresAt) })}` : '',
+                    c: i.note ? ` · ${i.note}` : '',
+                  })}
                 </span>
               </span>
               {i.state === 'active' && (

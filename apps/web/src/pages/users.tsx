@@ -84,7 +84,11 @@ export function UsersPage() {
             <span className="flex min-w-0 flex-col">
               <strong className="truncate">{name(u)}</strong>
               <span className="text-sm text-ink-muted">
-                {t('{a} · desde {b} {c}', { a: u.orders === 1 ? t('1 pedido') : t('{orders} pedidos', { orders: u.orders }), b: day(u.createdAt), c: u.lastSignInAt ? ` ${t('· entró {a}', { a: day(u.lastSignInAt) })}` : '' })}
+                {t('{a} · desde {b} {c}', {
+                  a: u.orders === 1 ? t('1 pedido') : t('{orders} pedidos', { orders: u.orders }),
+                  b: day(u.createdAt),
+                  c: u.lastSignInAt ? ` ${t('· entró {a}', { a: day(u.lastSignInAt) })}` : '',
+                })}
               </span>
             </span>
             <span className="flex flex-wrap gap-1.5">
@@ -100,9 +104,7 @@ export function UsersPage() {
           <Button tone="secondary" disabled={pagina <= 1} onClick={() => setPagina(pagina - 1)}>
             {t('← Anterior')}
           </Button>
-          <span className="text-[15px]">
-            {t('Página {pagina} de {pages}', { pagina, pages })}
-          </span>
+          <span className="text-[15px]">{t('Página {pagina} de {pages}', { pagina, pages })}</span>
           <Button tone="secondary" disabled={pagina >= pages} onClick={() => setPagina(pagina + 1)}>
             {t('Siguiente →')}
           </Button>
@@ -129,8 +131,9 @@ const ACTIONS: Record<UserAction, { label: string; confirm?: string; done: strin
   },
   'reset-totp': {
     label: t('Quitar su app de códigos'),
-    confirm:
-      t('Tendrá que volver a configurar la app de códigos la próxima vez que entre a la administración. ¿Seguimos?'),
+    confirm: t(
+      'Tendrá que volver a configurar la app de códigos la próxima vez que entre a la administración. ¿Seguimos?',
+    ),
     done: t('App de códigos quitada.'),
   },
 };
@@ -192,7 +195,8 @@ export function UserPage() {
           <dl className="m-0 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-[15px]">
             <dt className="text-ink-muted">{t('Correo')}</dt>
             <dd className="m-0 break-all">
-              {user.email ?? '—'} {user.email && (user.emailVerified ? t('(confirmado)') : t('(sin confirmar)'))}
+              {user.email ?? '—'}{' '}
+              {user.email && (user.emailVerified ? t('(confirmado)') : t('(sin confirmar)'))}
             </dd>
             <dt className="text-ink-muted">{t('Usuario del bot')}</dt>
             <dd className="m-0">{user.legacyUsername ?? '—'}</dd>
@@ -240,7 +244,7 @@ export function UserPage() {
           </div>
           {user.status === 'claimable' && (
             <p className="m-0 text-sm text-ink-muted">
-              {t('Para entregarle la cuenta, crea su enlace en')} 
+              {t('Para entregarle la cuenta, crea su enlace en')}
               <Link to="/staff/invitaciones" className="font-semibold text-action">
                 {t('Invitaciones')}
               </Link>
@@ -248,7 +252,7 @@ export function UserPage() {
             </p>
           )}
           <p className="m-0 text-sm text-ink-muted">
-            {t('Para hacerle superadmin o admin de un GB, usa')} 
+            {t('Para hacerle superadmin o admin de un GB, usa')}
             <Link to="/admin" className="font-semibold text-action">
               {t('Plataforma')}
             </Link>
@@ -262,7 +266,7 @@ export function UserPage() {
           <h2 className="m-0 text-lg">{t('GB y listas')}</h2>
           {adminOf.map((g) => (
             <span key={g.id} className="text-[15px]">
-              {t('Administra')}{' '}<strong>{g.name}</strong>
+              {t('Administra')} <strong>{g.name}</strong>
             </span>
           ))}
           {lists.map((l) => (

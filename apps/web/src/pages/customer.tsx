@@ -48,7 +48,11 @@ function UnpaidOrders() {
   return (
     <Notice
       tone="warn"
-      title={unpaid.length === 1 ? t('Tienes un pedido sin pagar') : t('Tienes {length} pedidos sin pagar', { length: unpaid.length })}
+      title={
+        unpaid.length === 1
+          ? t('Tienes un pedido sin pagar')
+          : t('Tienes {length} pedidos sin pagar', { length: unpaid.length })
+      }
     >
       <span>{t('Si no se paga a tiempo, se cancela solo.')}</span>
       <Link
@@ -74,7 +78,9 @@ export function HomePage() {
       {gbs.isError && <Notice tone="danger">{errorMessage(gbs.error)}</Notice>}
       {gbs.data && gbs.data.length === 0 && (
         <Card>
-          <p className="m-0">{t('Todavía no tienes ningún GB. Cuando alguien te dé acceso, aparecerá aquí.')}</p>
+          <p className="m-0">
+            {t('Todavía no tienes ningún GB. Cuando alguien te dé acceso, aparecerá aquí.')}
+          </p>
         </Card>
       )}
       {open.length > 0 && (
@@ -153,7 +159,9 @@ export function CatalogPage() {
         <h1 className="m-0 text-[26px] tracking-tight">{gb.data.name}</h1>
         <span className="text-[15px] font-semibold text-ok">
           {STATUS_LABEL[gb.data.status]}
-          {gb.data.closesAt && gb.data.status === 'open' ? ` ${t('· cierra el {a}', { a: day(gb.data.closesAt) })}` : ''}
+          {gb.data.closesAt && gb.data.status === 'open'
+            ? ` ${t('· cierra el {a}', { a: day(gb.data.closesAt) })}`
+            : ''}
         </span>
         {gb.data.description && <p className="m-0 text-ink-muted">{gb.data.description}</p>}
         <Link to="/gb/$slug/testings" params={{ slug }} className="text-[15px] font-semibold text-action">
@@ -240,7 +248,11 @@ export function CatalogPage() {
             params={{ slug }}
             className={`${buttonClass('primary', true)} w-full justify-between shadow-lg`}
           >
-            <span>{t('Ver carrito · {a}', { a: cart.data.units === 1 ? t('1 unidad') : t('{units} unidades', { units: cart.data.units }) })}</span>
+            <span>
+              {t('Ver carrito · {a}', {
+                a: cart.data.units === 1 ? t('1 unidad') : t('{units} unidades', { units: cart.data.units }),
+              })}
+            </span>
             <span>{money(cart.data.itemsCents, currency)}</span>
           </Link>
         </div>

@@ -105,7 +105,8 @@ export function CustomerShell({ children }: { children: ReactNode }) {
       <main className="mx-auto flex w-full max-w-[1200px] flex-1 flex-col gap-4 px-4 py-4 pb-24 md:px-6 md:py-7 md:pb-12">
         {phrase && (
           <p className="m-0 text-sm text-ink-muted">
-            Tu frase de seguridad: <strong className="text-ink">{phrase}</strong>{t('. Si no la ves, no estás en la web buena.')}
+            {t('Tu frase de seguridad:')}  <strong className="text-ink">{phrase}</strong>
+            {t('. Si no la ves, no estás en la web buena.')}
           </p>
         )}
         {unread > 0 && (
@@ -113,7 +114,9 @@ export function CustomerShell({ children }: { children: ReactNode }) {
             to="/buzon"
             className="flex items-center justify-between gap-3 rounded-[var(--radius-control)] border-2 border-action bg-action-soft px-4 py-3 font-semibold text-action-ink no-underline md:hidden"
           >
-            <span>{unread === 1 ? t('Tienes 1 mensaje nuevo') : t('Tienes {unread} mensajes nuevos', { unread })}</span>
+            <span>
+              {unread === 1 ? t('Tienes 1 mensaje nuevo') : t('Tienes {unread} mensajes nuevos', { unread })}
+            </span>
             <span aria-hidden="true">→</span>
           </Link>
         )}
@@ -141,7 +144,9 @@ export function CustomerShell({ children }: { children: ReactNode }) {
               )}
             </span>
             {tab.label}
-            {tab.to === '/buzon' && unread > 0 && <span className="sr-only">{' '}{t('({unread} sin leer)', { unread })}</span>}
+            {tab.to === '/buzon' && unread > 0 && (
+              <span className="sr-only"> {t('({unread} sin leer)', { unread })}</span>
+            )}
           </Link>
         ))}
       </nav>
