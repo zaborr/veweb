@@ -1,0 +1,18 @@
+# Optional: the web is also an onion service, for Tor Browser.
+#   COMPOSE_FILE=compose.yml:compose.tor.yml     (in .env; add :compose.gbbot.yml too if used)
+# The address appears in deploy/tor/veweb/hostname; put it in ONION_URL
+# (http://….onion) so the API accepts requests from it. Its keys are in
+# deploy/tor: they go in the encrypted B2 copy, and with them the address
+# stays the same after rebuilding the server.
+
+services:
+  tor:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.tor
+    image: veweb-tor
+    restart: unless-stopped
+    depends_on:
+      - web
+    volumes:
+      - ./tor:/var/lib/tor

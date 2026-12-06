@@ -6,9 +6,10 @@ import { dataKey } from './lib/crypto';
 import { RateLimiter } from './lib/rateLimit';
 
 // No database: these requests never reach it.
+const ONION = 'http://abcdefghijklmnopqrstuvwxyz234567abcdefghijklmnopqrstuv.onion';
 const app = createApp({
   db: {} as Database,
-  config: loadConfig({ PUBLIC_URL: 'http://veweb.test' }),
+  config: loadConfig({ PUBLIC_URL: 'http://veweb.test', ONION_URL: ONION }),
   dataKey: dataKey(undefined),
   limiter: new RateLimiter(),
   now: () => new Date(),
@@ -40,6 +41,16 @@ describe('API', () => {
       body: '{}',
     });
     expect(res.status).toBe(403);
+  });
+
+  it('accepts writes from its onion address', async () => {
+    const res = await app.request('/auth/signin', {
+      method: 'POST',
+      headers: { 'x-veweb': '1', origin: ONION, 'content-type': 'application/json' },
+      body: '{}',
+    });
+    // Past the CSRF check: refused only for the empty form.
+    expect(res.status).toBe(400);
   });
 
   it('refuses a request body that is too big before reading it', async () => {

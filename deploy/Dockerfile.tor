@@ -1,0 +1,9 @@
+# Tor, for the web as an onion service (compose.tor.yml).
+FROM debian:trixie-slim
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends tor \
+  && rm -rf /var/lib/apt/lists/*
+COPY deploy/torrc /etc/tor/torrc
+# The keys live in a folder of the server (deploy/tor): Tor wants it its own
+# and private, then runs as its own user.
+CMD ["sh", "-c", "mkdir -p /var/lib/tor/veweb /var/lib/tor/data && chown -R debian-tor:debian-tor /var/lib/tor && chmod 700 /var/lib/tor/veweb /var/lib/tor/data && exec setpriv --reuid=debian-tor --regid=debian-tor --init-groups tor -f /etc/tor/torrc"]
