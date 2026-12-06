@@ -49,7 +49,9 @@ describe.skipIf(!TEST_DATABASE_URL)('GBs, admins and access', () => {
         'sara@example.com',
       ]);
       expect((await admin.call('DELETE', `/admin/superadmins/${root.id}`)).status).toBe(404);
-      expect((await admin.call('POST', '/admin/superadmins', { email: 'root@example.com' })).status).toBe(404);
+      expect((await admin.call('POST', '/admin/superadmins', { email: 'root@example.com' })).status).toBe(
+        404,
+      );
       const [still] = await db.select().from(accounts).where(eq(accounts.id, root.id));
       expect(still?.isSuperadmin).toBe(true);
     });
@@ -83,9 +85,9 @@ describe.skipIf(!TEST_DATABASE_URL)('GBs, admins and access', () => {
       const mine = await newGb(admin, 'Mi GB');
       const other = await newGb(admin, 'Otro GB');
       await createAccount(t, 'gestor@example.com', { totp: true });
-      expect((await admin.call('POST', `/admin/gbs/${mine.id}/admins`, { email: 'gestor@example.com' })).status).toBe(
-        201,
-      );
+      expect(
+        (await admin.call('POST', `/admin/gbs/${mine.id}/admins`, { email: 'gestor@example.com' })).status,
+      ).toBe(201);
 
       const signIn = await t
         .browser()
@@ -104,9 +106,9 @@ describe.skipIf(!TEST_DATABASE_URL)('GBs, admins and access', () => {
       });
       expect(patch.body?.gb).toMatchObject({ minUnits: 100, termsVersion: 2 });
 
-      expect((await gestor.call('POST', `/staff/gbs/${mine.id}/status`, { action: 'open' })).body?.gb.status).toBe(
-        'open',
-      );
+      expect(
+        (await gestor.call('POST', `/staff/gbs/${mine.id}/status`, { action: 'open' })).body?.gb.status,
+      ).toBe('open');
       const bad = await gestor.call('POST', `/staff/gbs/${mine.id}/status`, { action: 'finish' });
       expect(bad.status).toBe(409);
     });
@@ -128,13 +130,17 @@ describe.skipIf(!TEST_DATABASE_URL)('GBs, admins and access', () => {
       return { admin, gb, ana, browser: await signedIn(t, 'ana@example.com') };
     }
 
-    const slugs = (res: { body: unknown }) => (res.body as { gbs: { slug: string }[] }).gbs.map((g) => g.slug);
+    const slugs = (res: { body: unknown }) =>
+      (res.body as { gbs: { slug: string }[] }).gbs.map((g) => g.slug);
 
     it('lists open GBs, never drafts', async () => {
       const { browser } = await setup();
       expect(slugs(await browser.call('GET', '/gbs'))).toEqual(['abierto']);
       expect((await browser.call('GET', '/gbs/borrador')).status).toBe(404);
-      expect((await browser.call('GET', '/gbs/abierto')).body?.gb).toMatchObject({ name: 'Abierto', isAdmin: false });
+      expect((await browser.call('GET', '/gbs/abierto')).body?.gb).toMatchObject({
+        name: 'Abierto',
+        isAdmin: false,
+      });
     });
 
     it('hides a VIP or private GB until the account is on its list', async () => {
@@ -158,7 +164,9 @@ describe.skipIf(!TEST_DATABASE_URL)('GBs, admins and access', () => {
       expect(entries.body?.entries).toHaveLength(1);
       await admin.call('DELETE', `/admin/access/blocked/${entries.body?.entries[0].id}`);
       expect(slugs(await browser.call('GET', '/gbs'))).toEqual(['abierto']);
-      expect(await db.select().from(accessEntries).where(eq(accessEntries.accountId, ana.id))).toHaveLength(0);
+      expect(await db.select().from(accessEntries).where(eq(accessEntries.accountId, ana.id))).toHaveLength(
+        0,
+      );
     });
 
     it('answers a clear message for an unknown email', async () => {

@@ -17,7 +17,10 @@ async function entriesOf(deps: Deps, accountId: string) {
 }
 
 async function adminGbIds(deps: Deps, accountId: string): Promise<Set<string>> {
-  const rows = await deps.db.select({ gbId: gbAdmins.gbId }).from(gbAdmins).where(eq(gbAdmins.accountId, accountId));
+  const rows = await deps.db
+    .select({ gbId: gbAdmins.gbId })
+    .from(gbAdmins)
+    .where(eq(gbAdmins.accountId, accountId));
   return new Set(rows.map((r) => r.gbId));
 }
 
@@ -107,7 +110,9 @@ export async function accountByEmail(deps: Deps, rawEmail: string): Promise<Acco
     .from(accounts)
     .where(and(eq(accounts.email, normalizeEmail(rawEmail)), eq(accounts.isRoot, false)));
   if (!account) {
-    throw ApiError.notFound('No hay ninguna cuenta con ese correo. Pide a esa persona que cree su cuenta primero.');
+    throw ApiError.notFound(
+      'No hay ninguna cuenta con ese correo. Pide a esa persona que cree su cuenta primero.',
+    );
   }
   return account;
 }
@@ -115,7 +120,12 @@ export async function accountByEmail(deps: Deps, rawEmail: string): Promise<Acco
 /** The entries of one list (of a GB, or global with gbId null), with emails. */
 export async function listEntries(deps: Deps, gbId: string | null, kind: AccessKind) {
   return deps.db
-    .select({ id: accessEntries.id, email: accounts.email, note: accessEntries.note, createdAt: accessEntries.createdAt })
+    .select({
+      id: accessEntries.id,
+      email: accounts.email,
+      note: accessEntries.note,
+      createdAt: accessEntries.createdAt,
+    })
     .from(accessEntries)
     .innerJoin(accounts, eq(accounts.id, accessEntries.accountId))
     .where(
@@ -139,7 +149,13 @@ export async function addEntry(
   const account = await accountByEmail(deps, email);
   await deps.db
     .insert(accessEntries)
-    .values({ kind, gbId, accountId: account.id, note: note ?? null, addedBy: actor.isRoot ? null : actor.id })
+    .values({
+      kind,
+      gbId,
+      accountId: account.id,
+      note: note ?? null,
+      addedBy: actor.isRoot ? null : actor.id,
+    })
     .onConflictDoNothing();
   return account;
 }
@@ -176,4 +192,3 @@ export function publicGb(gb: Gb, access: 'admin' | 'view') {
 export function staffGb(gb: Gb) {
   return { ...gb };
 }
-

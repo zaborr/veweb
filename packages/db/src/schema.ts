@@ -11,6 +11,7 @@ import {
   smallint,
   text,
   timestamp,
+  unique,
   uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core';
@@ -284,7 +285,7 @@ export const accessEntries = pgTable(
     createdAt: createdAt(),
   },
   (t) => [
-    uniqueIndex('access_entries_key').on(t.kind, t.gbId, t.accountId).nullsNotDistinct(),
+    unique('access_entries_key').on(t.kind, t.gbId, t.accountId).nullsNotDistinct(),
     index('access_entries_account_idx').on(t.accountId),
   ],
 );

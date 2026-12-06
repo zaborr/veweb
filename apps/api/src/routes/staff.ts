@@ -7,7 +7,15 @@ import type { AppEnv } from '../context';
 import { ApiError } from '../lib/errors';
 import { idParam, readBody } from '../lib/validate';
 import { audit } from '../services/audit';
-import { addEntry, listEntries, managedGb, managedGbs, removeEntry, staffGb, type AccessKind } from '../services/gbs';
+import {
+  addEntry,
+  listEntries,
+  managedGb,
+  managedGbs,
+  removeEntry,
+  staffGb,
+  type AccessKind,
+} from '../services/gbs';
 
 const settingsBody = z
   .object({
@@ -19,7 +27,11 @@ const settingsBody = z
     closesAt: z.iso.datetime({ offset: true, error: 'Fecha no válida.' }).nullable(),
     minUnits: z.number().int().positive('El mínimo tiene que ser mayor que cero.').nullable(),
     terms: z.string().trim().max(20_000),
-    autoCancelHours: z.number().int().min(1, 'Mínimo 1 hora.').max(24 * 60),
+    autoCancelHours: z
+      .number()
+      .int()
+      .min(1, 'Mínimo 1 hora.')
+      .max(24 * 60),
   })
   .partial();
 
@@ -71,7 +83,8 @@ export function staffRoutes() {
       .update(gbs)
       .set({
         ...body,
-        closesAt: body.closesAt === undefined ? undefined : body.closesAt === null ? null : new Date(body.closesAt),
+        closesAt:
+          body.closesAt === undefined ? undefined : body.closesAt === null ? null : new Date(body.closesAt),
         // Changed conditions are accepted again before the next order.
         termsVersion: termsChanged ? gb.termsVersion + 1 : undefined,
         updatedAt: deps.now(),
@@ -123,7 +136,11 @@ export function staffRoutes() {
     const actor = requireElevated(c);
     const gb = await managedGb(deps, actor, idParam(c.req.param('id')));
     if (!(await removeEntry(deps, gb.id, idParam(c.req.param('entryId'))))) throw ApiError.notFound();
-    await audit(deps, actor, 'access.remove', { gbId: gb.id, type: 'entry', id: idParam(c.req.param('entryId')) });
+    await audit(deps, actor, 'access.remove', {
+      gbId: gb.id,
+      type: 'entry',
+      id: idParam(c.req.param('entryId')),
+    });
     return c.body(null, 204);
   });
 
