@@ -131,7 +131,9 @@ function Placeholder() {
 
 const sameTiers = (a: Tier[], b: Tier[]) =>
   a.length === b.length &&
-  a.every((tier, i) => tier.minQuantity === b[i]?.minQuantity && tier.unitPriceCents === b[i]?.unitPriceCents);
+  a.every(
+    (tier, i) => tier.minQuantity === b[i]?.minQuantity && tier.unitPriceCents === b[i]?.unitPriceCents,
+  );
 
 /**
  * One product: its price once, the quantity discounts once, and the versions

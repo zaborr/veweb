@@ -723,8 +723,8 @@ export const it: Record<string, string> = {
   'Te avisaremos cuando esté confirmado.': 'Ti avviseremo quando sarà confermato.',
   'La web y el bot dejarán de responder un par de minutos. ¿Seguimos?':
     'La web e il bot non risponderanno per un paio di minuti. Procediamo?',
-  "Desde {price}": "Da {price}",
-  "{n} o más: {price}": "{n} o più: {price}",
-  "En el carrito: {list}": "Nel carrello: {list}",
-  "Descuento por cantidad": "Sconto per quantità",
+  'Desde {price}': 'Da {price}',
+  '{n} o más: {price}': '{n} o più: {price}',
+  'En el carrito: {list}': 'Nel carrello: {list}',
+  'Descuento por cantidad': 'Sconto per quantità',
 };
