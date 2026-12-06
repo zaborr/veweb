@@ -717,4 +717,8 @@ export const en: Record<string, string> = {
   'Te avisaremos cuando esté confirmado.': "We'll let you know when it is confirmed.",
   'La web y el bot dejarán de responder un par de minutos. ¿Seguimos?':
     'The web and the bot will stop answering for a couple of minutes. Go ahead?',
+  'Desde {price}': 'From {price}',
+  '{n} o más: {price}': '{n} or more: {price}',
+  'En el carrito: {list}': 'In the cart: {list}',
+  'Descuento por cantidad': 'Quantity discount',
 };

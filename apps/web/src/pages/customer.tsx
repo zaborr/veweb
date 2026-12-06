@@ -7,11 +7,13 @@ import {
   customerGbQuery,
   customerGbsQuery,
   STATUS_LABEL,
+  type Product,
   type PublicGb,
+  type Tier,
 } from '../features/gbs/api';
 import { cartQuery, ordersApi, ordersQuery } from '../features/orders/api';
 import { errorMessage } from '../lib/api';
-import { day, money, tierText } from '../lib/format';
+import { day, money } from '../lib/format';
 import { t } from '../i18n';
 
 function GbCard({ gb }: { gb: PublicGb }) {
@@ -127,6 +129,117 @@ function Placeholder() {
   );
 }
 
+const sameTiers = (a: Tier[], b: Tier[]) =>
+  a.length === b.length &&
+  a.every(
+    (tier, i) => tier.minQuantity === b[i]?.minQuantity && tier.unitPriceCents === b[i]?.unitPriceCents,
+  );
+
+/**
+ * One product: its price once, the quantity discounts once, and the versions
+ * in a selector instead of one block each.
+ */
+function ProductCard({
+  product,
+  currency,
+  open,
+  inCart,
+  onQuantity,
+}: {
+  product: Product;
+  currency: string;
+  open: boolean;
+  inCart: (variantId: string) => number;
+  onQuantity: (variantId: string, quantity: number) => void;
+}) {
+  const variants = product.variants;
+  const first = variants.find((v) => inCart(v.id) > 0) ?? variants.find((v) => v.stock !== 0) ?? variants[0];
+  const [selectedId, setSelectedId] = useState(first?.id ?? '');
+  const selected = variants.find((v) => v.id === selectedId) ?? first;
+  if (!selected) return null;
+
+  const prices = variants.map((v) => v.priceCents);
+  const onePrice = prices.every((price) => price === prices[0]);
+  const shared = variants.every((v) => sameTiers(v.tiers, variants[0]?.tiers ?? []));
+  const tiers = shared ? (variants[0]?.tiers ?? []) : selected.tiers;
+  const chosen = variants.filter((v) => inCart(v.id) > 0);
+  const several = variants.length > 1;
+
+  return (
+    <article className="flex flex-col gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-3.5">
+      <div className="flex gap-3.5">
+        {product.imageUrl ? (
+          <img src={product.imageUrl} alt="" className="size-[72px] flex-none rounded-[12px] object-cover" />
+        ) : (
+          <Placeholder />
+        )}
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
+          <h2 className="m-0 text-base">{product.name}</h2>
+          {product.description && <p className="m-0 text-sm text-ink-muted">{product.description}</p>}
+          <span className="text-lg font-bold">
+            {onePrice || !several
+              ? money(selected.priceCents, currency)
+              : t('Desde {price}', { price: money(Math.min(...prices), currency) })}
+          </span>
+        </div>
+      </div>
+
+      {tiers.length > 0 && (
+        <ul className="m-0 flex list-none flex-wrap gap-1.5 p-0" aria-label={t('Descuento por cantidad')}>
+          {tiers.map((tier) => (
+            <li key={tier.minQuantity} className="rounded-full bg-ok-soft px-2.5 py-1 text-[13px] text-ok">
+              {t('{n} o más: {price}', { n: tier.minQuantity, price: money(tier.unitPriceCents, currency) })}
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {several && (
+        <label className="flex flex-col gap-1.5">
+          <span className="text-sm font-semibold">{t('Versión')}</span>
+          <select
+            className="min-h-12 rounded-[var(--radius-control)] border border-[#9ca3af] bg-surface px-3 text-base"
+            value={selected.id}
+            onChange={(e) => setSelectedId(e.target.value)}
+          >
+            {variants.map((v) => (
+              <option key={v.id} value={v.id} disabled={v.stock === 0}>
+                {[
+                  v.name,
+                  onePrice ? null : money(v.priceCents, currency),
+                  v.stock === 0 ? t('Agotado') : null,
+                  inCart(v.id) > 0 ? `× ${inCart(v.id)}` : null,
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+
+      {selected.stock === 0 ? (
+        <span className="text-[13px] font-semibold text-danger">{t('Agotado')}</span>
+      ) : (
+        open && (
+          <QuantityStepper
+            value={inCart(selected.id)}
+            max={selected.stock ?? undefined}
+            label={t('unidades de {name} {b}', { name: product.name, b: selected.name })}
+            onChange={(quantity) => onQuantity(selected.id, quantity)}
+          />
+        )
+      )}
+
+      {several && chosen.length > 0 && (
+        <p className="m-0 text-sm text-ink-muted">
+          {t('En el carrito: {list}', { list: chosen.map((v) => `${v.name} × ${inCart(v.id)}`).join(', ') })}
+        </p>
+      )}
+    </article>
+  );
+}
+
 export function CatalogPage() {
   const { slug } = catalogRoute.useParams();
   const gb = useQuery(customerGbQuery(slug));
@@ -197,47 +310,14 @@ export function CatalogPage() {
       )}
       <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
         {products.map((p) => (
-          <article
+          <ProductCard
             key={p.id}
-            className="flex gap-3.5 rounded-[var(--radius-card)] border border-line bg-surface p-3.5"
-          >
-            {p.imageUrl ? (
-              <img src={p.imageUrl} alt="" className="size-[72px] flex-none rounded-[12px] object-cover" />
-            ) : (
-              <Placeholder />
-            )}
-            <div className="flex min-w-0 flex-1 flex-col gap-2">
-              <h2 className="m-0 text-base">{p.name}</h2>
-              {p.description && <p className="m-0 text-sm text-ink-muted">{p.description}</p>}
-              <ul className="m-0 flex list-none flex-col gap-2 p-0">
-                {p.variants.map((v) => (
-                  <li key={v.id} className="flex flex-col gap-0.5">
-                    <span className="text-sm text-ink-muted">{v.name}</span>
-                    <span className="text-lg font-bold">{money(v.priceCents, currency)}</span>
-                    {v.tiers.map((tier) => (
-                      <span key={tier.minQuantity} className="text-[13px] text-ok">
-                        {tierText(tier.minQuantity, tier.unitPriceCents, currency)}
-                      </span>
-                    ))}
-                    {v.stock === 0 ? (
-                      <span className="text-[13px] font-semibold text-danger">{t('Agotado')}</span>
-                    ) : (
-                      gb.data?.status === 'open' && (
-                        <div className="mt-1">
-                          <QuantityStepper
-                            value={inCart(v.id)}
-                            max={v.stock ?? undefined}
-                            label={t('unidades de {name} {b}', { name: p.name, b: v.name })}
-                            onChange={(quantity) => setQuantity.mutate({ variantId: v.id, quantity })}
-                          />
-                        </div>
-                      )
-                    )}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </article>
+            product={p}
+            currency={currency}
+            open={gb.data?.status === 'open'}
+            inCart={inCart}
+            onQuantity={(variantId, quantity) => setQuantity.mutate({ variantId, quantity })}
+          />
         ))}
       </div>
       {setQuantity.isError && <Notice tone="danger">{errorMessage(setQuantity.error)}</Notice>}
