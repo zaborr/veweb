@@ -20,11 +20,7 @@ export const pt: Record<string, string> = {
   '+ Nuevo producto': '+ Novo produto',
   '+ Nuevo testing': '+ Novo testing',
   ', {a} voluntarios.': ', {a} voluntários.',
-  '. Si envías por otra red, el dinero se pierde y no se puede recuperar.':
-    '. Se enviares por outra rede, o dinheiro perde-se e não se pode recuperar.',
   '. Si no la ves, no estás en la web buena.': '. Se não a vires, não estás no site certo.',
-  '. Si quieres, puedes aportar algo más para que se hagan más análisis.':
-    '. Se quiseres, podes contribuir com algo mais para se fazerem mais análises.',
   '/gb/{slug}': '/gb/{slug}',
   '1 cambio nuevo': '1 alteração nova',
   '1 pedido': '1 encomenda',
@@ -38,8 +34,6 @@ export const pt: Record<string, string> = {
   Abierto: 'Aberto',
   'Abiertos ahora': 'Abertos agora',
   'Abre la app y pulsa «Añadir» o «+».': 'Abre a app e toca em «Adicionar» ou «+».',
-  'Abre tu app de códigos (Google Authenticator, Aegis…) y escribe los 6 números de veweb.':
-    'Abre a tua app de códigos (Google Authenticator, Aegis…) e escreve os 6 números do veweb.',
   Abrir: 'Abrir',
   'Abrir el GB': 'Abrir o GB',
   Acciones: 'Ações',
@@ -78,8 +72,6 @@ export const pt: Record<string, string> = {
   'App de códigos quitada.': 'App de códigos removida.',
   'Apuntarme y pagar': 'Inscrever-me e pagar',
   'Así va tu pedido': 'Como vai a tua encomenda',
-  'Avisarme por correo cuando haya novedades (el correo no lleva datos, solo te invita a entrar).':
-    'Avisar-me por email quando houver novidades (o email não leva dados, só te convida a entrar).',
   'Aviso (opcional)': 'Aviso (opcional)',
   'Aviso en todas las páginas y datos': 'Aviso em todas as páginas e dados',
   'Avisos y seguridad': 'Avisos e segurança',
@@ -158,8 +150,6 @@ export const pt: Record<string, string> = {
   Contraseña: 'Palavra-passe',
   'Contraseña actual': 'Palavra-passe atual',
   'Contraseña cambiada': 'Palavra-passe alterada',
-  'Contraseña cambiada. Se ha cerrado la sesión en los demás aparatos.':
-    'Palavra-passe alterada. A sessão foi terminada nos outros aparelhos.',
   'Contraseña nueva': 'Nova palavra-passe',
   'Contraseña y sesiones': 'Palavra-passe e sessões',
   'Copia cifrada en Backblaze B2': 'Cópia cifrada no Backblaze B2',
@@ -199,8 +189,6 @@ export const pt: Record<string, string> = {
   'Código postal': 'Código postal',
   'Cómo pagar · {a}': 'Como pagar · {a}',
   'Cómo se paga': 'Como se paga',
-  'Cópialo y envíaselo. Por seguridad no se puede volver a ver: si lo pierdes, crea otro.':
-    'Copia-o e envia-lho. Por segurança não se pode voltar a ver: se o perderes, cria outro.',
   'Datos al día.': 'Dados em dia.',
   'Del bot, sin reclamar': 'Do bot, por reclamar',
   Desactivadas: 'Desativadas',
@@ -226,15 +214,11 @@ export const pt: Record<string, string> = {
     'O cliente aceita-as antes da primeira encomenda. Se as mudares, terá de as aceitar de novo.',
   'El cliente no encontró el hash: búscalo por importe y hora.':
     'O cliente não encontrou o hash: procura-o por valor e hora.',
-  'El contador vuelve a cero a las {a}. Si se llega al límite, los correos esperan al día siguiente; los de entrar y recuperar la contraseña salen primero.':
-    'O contador volta a zero às {a}. Se se atingir o limite, os emails esperam pelo dia seguinte; os de entrar e recuperar a palavra-passe saem primeiro.',
   'El organizador te escribirá para explicarte cómo enviarla.':
     'O organizador vai escrever-te para explicar como a enviar.',
   'El resto quedará pendiente y el cliente verá que falta por pagar.':
     'O resto fica pendente e o cliente verá o que falta pagar.',
   'El servidor': 'O servidor',
-  'El servidor se apaga y vuelve a encender: la web y el bot no responden un par de minutos. ¿Seguimos?':
-    'O servidor desliga-se e volta a ligar: a web e o bot não respondem durante um par de minutos. Continuamos?',
   'El servidor se ha reiniciado.': 'O servidor foi reiniciado.',
   'Elige un bloque futuro y anúncialo antes; cuando salga, pega aquí su hash.':
     'Escolhe um bloco futuro e anuncia-o antes; quando sair, cola aqui o seu hash.',
@@ -326,13 +310,9 @@ export const pt: Record<string, string> = {
   'La web': 'A web',
   'La web deja de responder unos segundos. ¿Seguimos?': 'A web deixa de responder uns segundos. Continuamos?',
   'La web se ha reiniciado.': 'A web foi reiniciada.',
-  'La web se reinicia con la versión nueva (antes se hace una copia). ¿Seguimos?':
-    'A web reinicia com a versão nova (antes faz-se uma cópia). Continuamos?',
   Laboratorio: 'Laboratório',
   'Le toca donar a {a} (pedido #{orderNumber}). Bloque': 'Calha doar a {a} (encomenda #{orderNumber}). Bloco',
   'Leer las condiciones de este GB': 'Ler as condições deste GB',
-  'Les llega al buzón de la web. A quien tenga los avisos activados le llega además un correo que solo dice que hay una novedad.':
-    'Chega-lhes à caixa da web. A quem tem os avisos ativos chega também um email que só diz que há uma novidade.',
   'Liberados {d} MB.': 'Libertados {d} MB.',
   'Liberar espacio': 'Libertar espaço',
   'Listas de acceso': 'Listas de acesso',
@@ -340,13 +320,9 @@ export const pt: Record<string, string> = {
   'Llega más de lo esperado': 'Chega mais do que o esperado',
   'Llegó otra cantidad': 'Chegou outro valor',
   'Lo básico': 'O básico',
-  'Lo comprobamos nosotros y te avisamos por correo. Si no encuentras el código, pulsa igualmente y te ayudamos.':
-    'Nós verificamos e avisamos-te por email. Se não encontrares o código, carrega na mesma e ajudamos-te.',
   'Lo confirma el organizador': 'Confirma-o o organizador',
   'Lo encuentras en tu wallet, en el detalle del envío.':
     'Encontras na tua wallet, no detalhe da transferência.',
-  'Lo enviaremos cuando llegue el material. No tienes que hacer nada.':
-    'Vamos enviá-la quando chegar o material. Não tens de fazer nada.',
   'Lo has avisado tú': 'Avisaste tu',
   'Lo que pides': 'O que pedes',
   'Los clientes con acceso podrán verlo y comprar.': 'Os clientes com acesso vão poder vê-lo e comprar.',
@@ -386,15 +362,11 @@ export const pt: Record<string, string> = {
   'No hay conexión. Revisa internet y vuelve a intentarlo.':
     'Sem ligação. Verifica a internet e tenta de novo.',
   'No hay pedidos con estos filtros.': 'Não há encomendas com estes filtros.',
-  'No podrá entrar y se cerrarán sus sesiones. Sus pedidos no cambian. ¿Bloquear?':
-    'Não poderá entrar e as suas sessões serão terminadas. As encomendas não mudam. Bloquear?',
   'No queda ningún pago por revisar.': 'Não resta nenhum pagamento por rever.',
   'No se aceptan más pedidos; los pagos y envíos siguen.':
     'Já não se aceitam encomendas; os pagamentos e envios continuam.',
   'No se encuentra un envío válido a la wallet': 'Não se encontra uma transferência válida para a wallet',
   'No tienes mensajes.': 'Não tens mensagens.',
-  'No tienes que hacer nada. Te escribiremos cuando esté confirmado.':
-    'Não tens de fazer nada. Escrevemos-te quando estiver confirmado.',
   'No ven este GB aunque cumplan lo demás.': 'Não veem este GB mesmo que cumpram o resto.',
   'No ven ningún GB.': 'Não veem nenhum GB.',
   Nombre: 'Nome',
@@ -421,19 +393,13 @@ export const pt: Record<string, string> = {
   'Pago manual: compruébalo tú': 'Pagamento manual: verifica-o tu',
   'Pago por revisar': 'Pagamento por rever',
   'Pagos por revisar': 'Pagamentos por rever',
-  'Para cambiar una wallet, añade la nueva y desactiva la antigua: los pagos anteriores siguen apuntando a ella.':
-    'Para mudar uma wallet, adiciona a nova e desativa a antiga: os pagamentos anteriores continuam a apontar para ela.',
   'Para entrar en la administración necesitas una app de códigos en el móvil, como Google Authenticator o Aegis.':
     'Para entrar na administração precisas de uma app de códigos no telemóvel, como Google Authenticator ou Aegis.',
   'Para entregarle la cuenta, crea su enlace en': 'Para lhe entregar a conta, cria o seu link em',
   'Para hacerle superadmin o admin de un GB, usa': 'Para o tornar superadmin ou admin de um GB, usa',
   'Para reconocerla': 'Para a reconhecer',
-  'Para recordar a quién se lo diste. Solo la ve la administración.':
-    'Para lembrar a quem o deste. Só a administração o vê.',
   Partes: 'Partes',
   'Participantes: {a} pagados de {b}': 'Participantes: {a} pagos de {b}',
-  'Pasado este tiempo se borran la dirección y el teléfono de los pedidos enviados; los importes se quedan.':
-    'Passado este tempo apagam-se a morada e o telefone das encomendas enviadas; os valores ficam.',
   'Paso {current} de {total}': 'Passo {current} de {total}',
   País: 'País',
   Pedido: 'Encomenda',
@@ -458,15 +424,11 @@ export const pt: Record<string, string> = {
   'Provincia (opcional)': 'Distrito (opcional)',
   'Puede que haya caducado o que ya se haya usado. Pide otra a quien te la envió.':
     'Pode ter expirado ou já ter sido usado. Pede outro a quem to enviou.',
-  'Puedes salir de esta página: la tarea sigue sola. Si la web se reinicia, vuelve en un minuto.':
-    'Podes sair desta página: a tarefa continua sozinha. Se a web reiniciar, volta daqui a um minuto.',
   'Puedo donar una unidad para el laboratorio si me toca en el sorteo.':
     'Posso doar uma unidade para o laboratório se me calhar no sorteio.',
   'Página {pagina} de {pages}': 'Página {pagina} de {pages}',
   'Quedan hoy': 'Restam hoje',
   'Quien quiera apuntarse': 'Quem se quiser inscrever',
-  'Quien tenía usuario web en el bot puede entrar con él y su contraseña. Para el resto, busca su @usuario de Telegram (o tg: y su número) y envíale su enlace: al abrirlo crea su contraseña y se queda con sus pedidos.':
-    'Quem tinha utilizador web no bot pode entrar com ele e a sua palavra-passe. Para os restantes, procura o seu @utilizador do Telegram (ou tg: e o seu número) e envia-lhe o seu link: ao abri-lo cria a palavra-passe e fica com as suas encomendas.',
   Quitar: 'Remover',
   'Quitar el análisis': 'Remover a análise',
   'Quitar la versión {a}': 'Remover a versão {a}',
@@ -492,10 +454,6 @@ export const pt: Record<string, string> = {
   'Se cancelan solos al pasar el plazo': 'Cancelam-se sozinhas quando passa o prazo',
   'Se crea como borrador: nadie lo ve hasta que lo abráis.':
     'Cria-se como rascunho: ninguém o vê até o abrirem.',
-  'Se guardan cifradas. Al hacer un pedido eliges una; la del pedido se borra un tiempo después de enviarlo.':
-    'Guardam-se cifradas. Ao fazer uma encomenda escolhes uma; a da encomenda apaga-se algum tempo depois de a enviar.',
-  'Se hace sola cada noche y antes de cada actualización. Se guardan las de los últimos 14 días.':
-    'Faz-se sozinha todas as noites e antes de cada atualização. Guardam-se as dos últimos 14 dias.',
   'Se instalan las actualizaciones del sistema. Puede tardar unos minutos. ¿Seguimos?':
     'Instalam-se as atualizações do sistema. Pode demorar uns minutos. Continuamos?',
   'Se puede usar': 'Pode usar-se',
@@ -506,10 +464,6 @@ export const pt: Record<string, string> = {
   'Seguimiento: {tracking}': 'Seguimento: {tracking}',
   Servidor: 'Servidor',
   'Sesiones cerradas.': 'Sessões terminadas.',
-  'Si el producto solo tiene una versión, deja una fila. El stock vacío significa «sin límite».':
-    'Se o produto só tiver uma versão, deixa uma linha. Stock vazio significa «sem limite».',
-  'Si hay una cuenta con ese correo, te acabamos de enviar el enlace. Caduca en 1 hora. Mira también en la carpeta de spam.':
-    'Se houver uma conta com esse email, acabámos de te enviar o link. Expira em 1 hora. Vê também na pasta de spam.',
   'Si lo pones, solo podrá crear la cuenta con ese correo.':
     'Se o puseres, só poderá criar a conta com esse email.',
   'Si no se paga a tiempo, se cancela solo.': 'Se não for paga a tempo, cancela-se sozinha.',
@@ -522,8 +476,6 @@ export const pt: Record<string, string> = {
   'Sin límite': 'Sem limite',
   'Sin pagar hace +48 h': 'Por pagar há +48 h',
   'Sin reclamar': 'Por reclamar',
-  'Sin zonas, el pedido no pide dirección (por ejemplo, entrega en mano).':
-    'Sem zonas, a encomenda não pede morada (por exemplo, entrega em mão).',
   Sistema: 'Sistema',
   'Sistema actualizado: {d} paquetes.': 'Sistema atualizado: {d} pacotes.',
   Solana: 'Solana',
@@ -545,15 +497,11 @@ export const pt: Record<string, string> = {
   Superadmins: 'Superadmins',
   'Te enviamos un enlace a {email}. Mira también en spam.':
     'Enviámos um link para {email}. Vê também no spam.',
-  'Te enviaremos un correo para confirmar que es tuyo. Ábrelo y pulsa el botón; después ya puedes comprar.':
-    'Vamos enviar-te um email para confirmar que é teu. Abre-o e carrega no botão; depois já podes comprar.',
   'Te enviaremos un enlace para elegir una contraseña nueva.':
     'Vamos enviar-te um link para escolheres uma palavra-passe nova.',
   'Te falta pagar tu parte': 'Falta pagares a tua parte',
   'Te ha tocado donar una unidad': 'Calhou-te doar uma unidade',
   Teléfono: 'Telefone',
-  'Tendrá que volver a configurar la app de códigos la próxima vez que entre a la administración. ¿Seguimos?':
-    'Terá de voltar a configurar a app de códigos da próxima vez que entrar na administração. Continuamos?',
   Terminado: 'Terminado',
   'Testing de Producto A': 'Testing do Produto A',
   Testings: 'Testings',
@@ -591,13 +539,9 @@ export const pt: Record<string, string> = {
   'Tus pedidos': 'As tuas encomendas',
   Título: 'Título',
   USDC: 'USDC',
-  'Un grupo (el mismo enlace para varias personas)': 'Um grupo (o mesmo link para várias pessoas)',
   'Un momento…': 'Um momento…',
-  'Una frase que solo tú conoces. La verás arriba en cada página: si algún día no aparece, no estás en la web buena.':
-    'Uma frase que só tu conheces. Vais vê-la em cima em cada página: se um dia não aparecer, não estás no site certo.',
   'Una o dos frases que verán los clientes.': 'Uma ou duas frases que os clientes vão ver.',
   'Una persona': 'Uma pessoa',
-  'Una persona (el enlace vale una vez)': 'Uma pessoa (o link vale uma vez)',
   'Unidades mínimas': 'Unidades mínimas',
   'Usa solo la red': 'Usa só a rede',
   Usada: 'Usada',
@@ -622,10 +566,6 @@ export const pt: Record<string, string> = {
   'Web actualizada (versión {d}).': 'Web atualizada (versão {d}).',
   'Ya he pagado': 'Já paguei',
   'Ya puedes comprar en los GB.': 'Já podes comprar nos GB.',
-  'Ya puedes entrar con la nueva. Por seguridad hemos cerrado la sesión en los demás dispositivos.':
-    'Já podes entrar com a nova. Por segurança terminámos a sessão nos outros aparelhos.',
-  'Ya tienes tus pedidos aquí. Solo falta tu correo, para entrar con él a partir de ahora y recuperar la contraseña si la olvidas.':
-    'As tuas encomendas já estão aqui. Só falta o teu email, para entrares com ele a partir de agora e recuperares a palavra-passe se a esqueceres.',
   Zona: 'Zona',
   'Zonas de envío': 'Zonas de envio',
   'abierto, cualquiera puede crear su cuenta': 'aberto, qualquer pessoa pode criar conta',
@@ -725,4 +665,40 @@ export const pt: Record<string, string> = {
   'Referencia del cliente:': 'Referência do cliente:',
   'No encontramos esta página': 'Não encontramos esta página',
   'Puede que el enlace esté mal o que ya no exista.': 'Pode ser que o link esteja errado ou já não exista.',
+  "Nombre en inglés": "Nome em inglês",
+  "Descripción en inglés": "Descrição em inglês",
+  "Condiciones en inglés": "Condições em inglês",
+  "Versión en inglés (opcional)": "Versão em inglês (opcional)",
+  "La ve quien usa la web en inglés, italiano o portugués. Lo que dejes vacío se muestra en español.": "Vê-a quem usa a web em inglês, italiano ou português. O que deixares vazio aparece em espanhol.",
+  "En inglés (opcional)": "Em inglês (opcional)",
+  "Avisarme por correo cuando haya novedades": "Avisar-me por email quando houver novidades",
+  "Abre tu app de códigos y escribe los 6 números de veweb.": "Abre a tua app de códigos e escreve os 6 números do veweb.",
+  "Cópialo y envíaselo. No se puede volver a ver.": "Copia-o e envia-lho. Não se pode voltar a ver.",
+  "El contador vuelve a cero a las {a}. Si se llega al límite, los correos salen al día siguiente.": "O contador volta a zero às {a}. Se se atingir o limite, os emails saem no dia seguinte.",
+  "La web se reinicia con la versión nueva. ¿Seguimos?": "A web reinicia com a versão nova. Continuamos?",
+  "Les llega al buzón de la web, y un aviso por correo a quien los tenga activados.": "Chega-lhes à caixa da web, e um aviso por email a quem os tem ativos.",
+  "Lo comprobamos y te avisamos. Si no encuentras el código, pulsa igualmente.": "Nós verificamos e avisamos-te. Se não encontrares o código, carrega na mesma.",
+  "No podrá entrar. Sus pedidos no cambian. ¿Bloquear?": "Não poderá entrar. As encomendas não mudam. Bloquear?",
+  "Para cambiar una wallet, añade la nueva y desactiva la antigua.": "Para mudar uma wallet, adiciona a nova e desativa a antiga.",
+  "Pasado este tiempo se borran la dirección y el teléfono de los pedidos enviados.": "Passado este tempo apagam-se a morada e o telefone das encomendas enviadas.",
+  "Puedes salir de esta página: la tarea sigue sola.": "Podes sair desta página: a tarefa continua sozinha.",
+  "Quien tenía usuario web en el bot entra con él y su contraseña. Al resto, búscalo por su @usuario de Telegram y envíale su enlace.": "Quem tinha utilizador web no bot entra com ele e a sua palavra-passe. Os restantes, procura-os pelo @utilizador do Telegram e envia-lhes o link.",
+  "Al hacer un pedido eliges una de ellas.": "Ao fazer uma encomenda escolhes uma delas.",
+  "Se hace sola cada noche y antes de cada actualización.": "Faz-se sozinha todas as noites e antes de cada atualização.",
+  "Si el producto solo tiene una versión, deja una fila. Stock vacío: sin límite.": "Se o produto só tiver uma versão, deixa uma linha. Stock vazio: sem limite.",
+  "Si hay una cuenta con ese correo, te hemos enviado el enlace. Mira también en spam.": "Se houver uma conta com esse email, enviámos-te o link. Vê também no spam.",
+  "Sin zonas, el pedido no pide dirección.": "Sem zonas, a encomenda não pede morada.",
+  "Te enviaremos un correo: pulsa su botón y ya podrás comprar.": "Vamos enviar-te um email: carrega no botão e já podes comprar.",
+  "Tendrá que volver a configurar la app de códigos. ¿Seguimos?": "Terá de voltar a configurar a app de códigos. Continuamos?",
+  "Un grupo": "Um grupo",
+  "La verás arriba en cada página. Si no aparece, no estás en la web buena.": "Vais vê-la em cima em cada página. Se não aparecer, não estás no site certo.",
+  "Ya puedes entrar con la nueva.": "Já podes entrar com a nova.",
+  "Contraseña cambiada.": "Palavra-passe alterada.",
+  "Ya tienes tus pedidos aquí. Solo falta tu correo para entrar a partir de ahora.": "As tuas encomendas já estão aqui. Só falta o teu email para entrares a partir de agora.",
+  ". Si envías por otra red, el dinero se pierde.": ". Se enviares por outra rede, o dinheiro perde-se.",
+  ". Si quieres, puedes aportar algo más.": ". Se quiseres, podes contribuir com algo mais.",
+  "Para recordar a quién se lo diste.": "Para lembrar a quem o deste.",
+  "Lo enviaremos cuando llegue el material.": "Vamos enviá-la quando chegar o material.",
+  "Te avisaremos cuando esté confirmado.": "Avisamos-te quando estiver confirmado.",
+  "La web y el bot dejarán de responder un par de minutos. ¿Seguimos?": "A web e o bot vão deixar de responder durante um par de minutos. Continuamos?",
 };

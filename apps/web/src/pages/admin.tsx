@@ -140,7 +140,7 @@ export function AdminPage() {
         <Field
           label={t('Días que se guardan las direcciones tras cerrar un GB')}
           help={t(
-            'Pasado este tiempo se borran la dirección y el teléfono de los pedidos enviados; los importes se quedan.',
+            'Pasado este tiempo se borran la dirección y el teléfono de los pedidos enviados.',
           )}
           inputMode="numeric"
           value={retention ?? String(settings.data?.settings.retentionDays ?? '')}

@@ -148,6 +148,7 @@ export async function joinTesting(
     await tx.insert(orderItems).values({
       orderId: order.id,
       productName: 'Testing de laboratorio',
+      productNameEn: 'Lab testing',
       variantName: testing.title,
       quantity: 1,
       unitPriceCents: amount,

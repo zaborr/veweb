@@ -7,6 +7,7 @@ import { requireElevated } from '../auth/guards';
 import { requireAccount } from '../auth/session';
 import type { AppEnv } from '../context';
 import { ApiError } from '../lib/errors';
+import { requestLang } from '../lib/lang';
 import { idParam, readBody } from '../lib/validate';
 import { audit } from '../services/audit';
 import { managedGb } from '../services/gbs';
@@ -132,7 +133,7 @@ export function staffOrderRoutes() {
       .where(and(eq(orders.id, idParam(c.req.param('orderId'))), eq(orders.gbId, gb.id)));
     if (!row) throw ApiError.notFound('Este pedido no existe.');
     return c.json({
-      order: { ...(await orderView(deps, row.order, false)), email: row.email },
+      order: { ...(await orderView(deps, row.order, false, requestLang(c))), email: row.email },
       payments: await paymentsOf(deps, [row.order.id]),
     });
   });

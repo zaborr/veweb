@@ -532,7 +532,7 @@ export function StaffSetupPage() {
         <Card>
           <h2 className="m-0 text-lg">{t('Zonas de envío')}</h2>
           <p className="m-0 text-sm text-ink-muted">
-            {t('Sin zonas, el pedido no pide dirección (por ejemplo, entrega en mano).')}
+            {t('Sin zonas, el pedido no pide dirección.')}
           </p>
           {zones.data?.zones.map((z) => (
             <div key={z.id} className="flex items-center justify-between gap-2 border-b border-line py-2">
@@ -580,7 +580,7 @@ export function StaffSetupPage() {
           <h2 className="m-0 text-lg">{t('Formas de pago')}</h2>
           <p className="m-0 text-sm text-ink-muted">
             {t(
-              'Para cambiar una wallet, añade la nueva y desactiva la antigua: los pagos anteriores siguen apuntando a ella.',
+              'Para cambiar una wallet, añade la nueva y desactiva la antigua.',
             )}
           </p>
           {methods.data?.methods.map((m) => (

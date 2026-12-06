@@ -119,7 +119,7 @@ const detailRoute = getRouteApi('/staff/staff/usuarios/$userId');
 const ACTIONS: Record<UserAction, { label: string; confirm?: string; done: string }> = {
   block: {
     label: t('Bloquear la cuenta'),
-    confirm: t('No podrá entrar y se cerrarán sus sesiones. Sus pedidos no cambian. ¿Bloquear?'),
+    confirm: t('No podrá entrar. Sus pedidos no cambian. ¿Bloquear?'),
     done: t('Cuenta bloqueada.'),
   },
   unblock: { label: t('Desbloquear'), done: t('Cuenta desbloqueada.') },
@@ -132,7 +132,7 @@ const ACTIONS: Record<UserAction, { label: string; confirm?: string; done: strin
   'reset-totp': {
     label: t('Quitar su app de códigos'),
     confirm: t(
-      'Tendrá que volver a configurar la app de códigos la próxima vez que entre a la administración. ¿Seguimos?',
+      'Tendrá que volver a configurar la app de códigos. ¿Seguimos?',
     ),
     done: t('App de códigos quitada.'),
   },

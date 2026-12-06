@@ -17,16 +17,28 @@ import {
   type AccessKind,
 } from '../services/gbs';
 
+/** An optional English text: blank becomes null, left out stays as it was. */
+const english = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max)
+    .nullish()
+    .transform((v) => (v === undefined ? undefined : v || null));
+
 const settingsBody = z
   .object({
     name: z.string().trim().min(2, 'Escribe un nombre de al menos 2 letras.').max(80),
     description: z.string().trim().max(2000),
+    nameEn: english(80),
+    descriptionEn: english(2000),
     currency: z.enum(['USD', 'EUR'], { error: 'Moneda no admitida.' }),
     visibility: z.enum(['visible', 'hidden', 'vip']),
     privateMode: z.boolean(),
     closesAt: z.iso.datetime({ offset: true, error: 'Fecha no válida.' }).nullable(),
     minUnits: z.number().int().positive('El mínimo tiene que ser mayor que cero.').nullable(),
     terms: z.string().trim().max(20_000),
+    termsEn: english(20_000),
     autoCancelHours: z
       .number()
       .int()
@@ -78,7 +90,9 @@ export function staffRoutes() {
     const actor = requireElevated(c);
     const gb = await managedGb(deps, actor, idParam(c.req.param('id')));
     const body = await readBody(c, settingsBody);
-    const termsChanged = body.terms !== undefined && body.terms !== gb.terms;
+    const termsChanged =
+      (body.terms !== undefined && body.terms !== gb.terms) ||
+      (body.termsEn !== undefined && body.termsEn !== gb.termsEn);
     const [updated] = await deps.db
       .update(gbs)
       .set({

@@ -1,6 +1,7 @@
 import { Hono } from 'hono';
 import { requireAccount } from '../auth/session';
 import type { AppEnv } from '../context';
+import { requestLang } from '../lib/lang';
 import { catalogOf } from '../services/catalog';
 import { gbForAccount, gbsFor, publicGb } from '../services/gbs';
 
@@ -12,20 +13,20 @@ export function gbRoutes() {
     const rows = await gbsFor(c.get('deps'), requireAccount(c));
     const shown = rows.flatMap(({ gb, access }) => {
       if (access === 'none' || (access === 'admin' && gb.status === 'draft')) return [];
-      return [publicGb(gb, access)];
+      return [publicGb(gb, access, requestLang(c))];
     });
     return c.json({ gbs: shown });
   });
 
   app.get('/:slug', async (c) => {
     const { gb, access } = await gbForAccount(c.get('deps'), requireAccount(c), c.req.param('slug'));
-    return c.json({ gb: publicGb(gb, access) });
+    return c.json({ gb: publicGb(gb, access, requestLang(c)) });
   });
 
   app.get('/:slug/catalog', async (c) => {
     const deps = c.get('deps');
     const { gb } = await gbForAccount(deps, requireAccount(c), c.req.param('slug'));
-    return c.json(await catalogOf(deps, gb.id, true));
+    return c.json(await catalogOf(deps, gb.id, true, requestLang(c)));
   });
 
   return app;

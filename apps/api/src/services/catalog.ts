@@ -1,5 +1,5 @@
 import { categories, files, priceTiers, products, productVariants } from '@veweb/db';
-import { tierProblems } from '@veweb/domain';
+import { localized, tierProblems, type Lang } from '@veweb/domain';
 import { and, asc, eq, inArray, notInArray } from 'drizzle-orm';
 import type { Deps } from '../context';
 import { ApiError } from '../lib/errors';
@@ -20,6 +20,8 @@ export interface VariantInput {
 export interface ProductInput {
   name: string;
   description: string;
+  nameEn?: string | null | undefined;
+  descriptionEn?: string | null | undefined;
   categoryId: string | null;
   imageFileId: string | null;
   visible: boolean;
@@ -29,9 +31,10 @@ export interface ProductInput {
 
 /**
  * The catalogue of a GB. Customers get visible products and active versions
- * only; admins get everything, with the flags.
+ * only, with names in their language; admins get everything, with the flags
+ * and both languages.
  */
-export async function catalogOf(deps: Deps, gbId: string, forCustomer: boolean) {
+export async function catalogOf(deps: Deps, gbId: string, forCustomer: boolean, lang: Lang = 'es') {
   const cats = await deps.db
     .select()
     .from(categories)
@@ -69,8 +72,9 @@ export async function catalogOf(deps: Deps, gbId: string, forCustomer: boolean) 
     .map((p) => ({
       id: p.id,
       categoryId: p.categoryId,
-      name: p.name,
-      description: p.description,
+      ...(forCustomer
+        ? { name: localized(lang, p.name, p.nameEn), description: localized(lang, p.description, p.descriptionEn) }
+        : { name: p.name, description: p.description, nameEn: p.nameEn, descriptionEn: p.descriptionEn }),
       imageUrl: p.imageFileId ? `/api/files/${p.imageFileId}` : null,
       imageFileId: p.imageFileId,
       visible: p.visible,
@@ -91,7 +95,14 @@ export async function catalogOf(deps: Deps, gbId: string, forCustomer: boolean) 
     // A product whose versions are all removed has nothing to buy.
     .filter((p) => !forCustomer || p.variants.length > 0);
 
-  return { categories: cats.map((c) => ({ id: c.id, name: c.name, position: c.position })), products: items };
+  return {
+    categories: cats.map((c) =>
+      forCustomer
+        ? { id: c.id, name: localized(lang, c.name, c.nameEn), position: c.position }
+        : { id: c.id, name: c.name, nameEn: c.nameEn, position: c.position },
+    ),
+    products: items,
+  };
 }
 
 function checkVariants(variants: VariantInput[]) {
@@ -132,6 +143,8 @@ export async function saveProduct(deps: Deps, gbId: string, input: ProductInput,
     const values = {
       name: input.name,
       description: input.description,
+      ...(input.nameEn === undefined ? {} : { nameEn: input.nameEn }),
+      ...(input.descriptionEn === undefined ? {} : { descriptionEn: input.descriptionEn }),
       categoryId: input.categoryId,
       imageFileId: input.imageFileId,
       visible: input.visible,

@@ -34,6 +34,8 @@ export interface BotShop {
   slug: string;
   name: string;
   description: string;
+  nameEn: string | null;
+  descriptionEn: string | null;
   isVisible: boolean;
   vipOnly: boolean;
   closedAt: Date | null;
@@ -70,6 +72,8 @@ export interface BotProduct {
   categoryId: string | null;
   title: string;
   description: string;
+  titleEn: string | null;
+  descriptionEn: string | null;
   price: number;
   imageUrl: string | null;
   stock: number | null;
@@ -127,6 +131,7 @@ export interface BotOrderItem {
   orderId: string;
   productId: string;
   title: string;
+  titleEn: string | null;
   variantId: string | null;
   variantLabel: string | null;
   unitPrice: number;
@@ -223,7 +228,7 @@ export async function readBot(pool: pg.Pool): Promise<BotData> {
         `select username, role, telegram_id::float8 as "telegramId", password_hash as "passwordHash", created_at as "createdAt" from web_admins`,
       ),
       shops: await q(
-        `select id, slug, name, description, is_visible as "isVisible", vip_only as "vipOnly", closed_at as "closedAt",
+        `select id, slug, name, description, name_en as "nameEn", description_en as "descriptionEn", is_visible as "isVisible", vip_only as "vipOnly", closed_at as "closedAt",
                 closes_at as "closesAt", vip_club as "vipClub", blacklist, admin_ids as "adminIds", owner_ids as "ownerIds",
                 payment_setup as "paymentSetup", currency, disclaimer, disclaimer_version as "disclaimerVersion",
                 auto_cancel_hours as "autoCancelHours", shipping_zones as "shippingZones", sort_order as "sortOrder",
@@ -234,7 +239,8 @@ export async function readBot(pool: pg.Pool): Promise<BotData> {
         `select id, shop_id as "shopId", title, sort_order as "sortOrder" from categories order by sort_order`,
       ),
       products: await q(
-        `select id, shop_id as "shopId", category_id as "categoryId", title, description, price, image_url as "imageUrl",
+        `select id, shop_id as "shopId", category_id as "categoryId", title, description,
+                title_en as "titleEn", description_en as "descriptionEn", price, image_url as "imageUrl",
                 stock, is_active as "isActive", vip_only as "vipOnly", kind, price_tiers as "priceTiers", created_at as "createdAt"
            from products order by created_at`,
       ),
@@ -253,7 +259,7 @@ export async function readBot(pool: pg.Pool): Promise<BotData> {
            from orders order by created_at, id`,
       ),
       orderItems: await q(
-        `select order_id as "orderId", product_id as "productId", title, variant_id as "variantId",
+        `select order_id as "orderId", product_id as "productId", title, title_en as "titleEn", variant_id as "variantId",
                 variant_label as "variantLabel", unit_price as "unitPrice", quantity, subtotal
            from order_items`,
       ),

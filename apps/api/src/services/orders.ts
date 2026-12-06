@@ -9,7 +9,7 @@ import {
   termsAcceptances,
   testingEntries,
 } from '@veweb/db';
-import { orderTotals, takesOrders } from '@veweb/domain';
+import { localized, orderTotals, takesOrders, tr, type Lang } from '@veweb/domain';
 import { and, asc, desc, eq, inArray, isNull, or, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import type { Account, Deps } from '../context';
@@ -109,6 +109,7 @@ export async function cartOf(deps: Deps, account: Account, gb: Gb) {
       variantId: r.variant.id,
       productId: r.product.id,
       productName: r.product.name,
+      productNameEn: r.product.nameEn,
       variantName: r.variant.name,
       quantity: r.item.quantity,
       unitPriceCents: totals.lines[i]?.unitPrice ?? r.variant.priceCents,
@@ -127,7 +128,25 @@ export async function cartOf(deps: Deps, account: Account, gb: Gb) {
       priceCents: z.priceCents,
       freeFromCents: z.freeFromCents,
     })),
-    terms: gb.terms ? { text: gb.terms, version: gb.termsVersion, accepted: accepted.length > 0 } : null,
+    terms: gb.terms
+      ? { text: gb.terms, textEn: gb.termsEn, version: gb.termsVersion, accepted: accepted.length > 0 }
+      : null,
+  };
+}
+
+/** The cart as a customer reads it: organiser texts in their language. */
+export function cartFor(cart: Awaited<ReturnType<typeof cartOf>>, lang: Lang) {
+  return {
+    ...cart,
+    items: cart.items.map(({ productNameEn, ...item }) => ({
+      ...item,
+      productName: localized(lang, item.productName, productNameEn),
+    })),
+    terms: cart.terms && {
+      text: localized(lang, cart.terms.text, cart.terms.textEn),
+      version: cart.terms.version,
+      accepted: cart.terms.accepted,
+    },
   };
 }
 
@@ -288,6 +307,7 @@ export async function placeOrder(deps: Deps, account: Account, gb: Gb, input: Ch
         orderId: order.id,
         variantId: i.variantId,
         productName: i.productName,
+        productNameEn: i.productNameEn,
         variantName: i.variantName,
         quantity: i.quantity,
         unitPriceCents: i.unitPriceCents,
@@ -299,6 +319,7 @@ export async function placeOrder(deps: Deps, account: Account, gb: Gb, input: Ch
       await tx.insert(orderItems).values({
         orderId: order.id,
         productName: 'Testing de laboratorio',
+        productNameEn: 'Lab testing',
         variantName: t.title,
         quantity: 1,
         unitPriceCents: t.feeCents,
@@ -316,7 +337,7 @@ export async function placeOrder(deps: Deps, account: Account, gb: Gb, input: Ch
 type OrderRow = typeof orders.$inferSelect;
 
 /** Everything about one order, for its customer or its GB's admins. */
-export async function orderView(deps: Deps, order: OrderRow, withPaymentMethods: boolean) {
+export async function orderView(deps: Deps, order: OrderRow, withPaymentMethods: boolean, lang: Lang = 'es') {
   const items = await deps.db.select().from(orderItems).where(eq(orderItems.orderId, order.id));
   const methods = withPaymentMethods ? (await methodsOf(deps, order.gbId, true)).map(publicMethod) : [];
   return {
@@ -334,12 +355,13 @@ export async function orderView(deps: Deps, order: OrderRow, withPaymentMethods:
       ? (JSON.parse(decryptText(deps.dataKey, order.addressData)) as AddressData)
       : null,
     tracking: order.tracking,
-    cancelReason: order.cancelReason,
+    // Reasons written by the system are translated; an organiser's stays as written.
+    cancelReason: order.cancelReason === null ? null : tr(lang, order.cancelReason),
     createdAt: order.createdAt,
     paidAt: order.paidAt,
     shippedAt: order.shippedAt,
     items: items.map((i) => ({
-      productName: i.productName,
+      productName: localized(lang, i.productName, i.productNameEn),
       variantName: i.variantName,
       quantity: i.quantity,
       unitPriceCents: i.unitPriceCents,

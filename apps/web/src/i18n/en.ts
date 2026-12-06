@@ -20,11 +20,7 @@ export const en: Record<string, string> = {
   '+ Nuevo producto': '+ New product',
   '+ Nuevo testing': '+ New testing',
   ', {a} voluntarios.': ', {a} volunteers.',
-  '. Si envías por otra red, el dinero se pierde y no se puede recuperar.':
-    '. If you send on another network, the money is lost and cannot be recovered.',
   '. Si no la ves, no estás en la web buena.': ". If you don't see it, you are not on the real site.",
-  '. Si quieres, puedes aportar algo más para que se hagan más análisis.':
-    '. If you like, you can add something extra so more tests get done.',
   '/gb/{slug}': '/gb/{slug}',
   '1 cambio nuevo': '1 new change',
   '1 pedido': '1 order',
@@ -38,8 +34,6 @@ export const en: Record<string, string> = {
   Abierto: 'Open',
   'Abiertos ahora': 'Open now',
   'Abre la app y pulsa «Añadir» o «+».': 'Open the app and tap «Add» or «+».',
-  'Abre tu app de códigos (Google Authenticator, Aegis…) y escribe los 6 números de veweb.':
-    "Open your authenticator app (Google Authenticator, Aegis…) and type veweb's 6 digits.",
   Abrir: 'Open',
   'Abrir el GB': 'Open the GB',
   Acciones: 'Actions',
@@ -78,8 +72,6 @@ export const en: Record<string, string> = {
   'App de códigos quitada.': 'Authenticator app removed.',
   'Apuntarme y pagar': 'Join and pay',
   'Así va tu pedido': 'How your order is going',
-  'Avisarme por correo cuando haya novedades (el correo no lleva datos, solo te invita a entrar).':
-    'Email me when there is news (the email carries no details, it only invites you to come in).',
   'Aviso (opcional)': 'Notice (optional)',
   'Aviso en todas las páginas y datos': 'Notice on every page, and data',
   'Avisos y seguridad': 'Notices and security',
@@ -157,8 +149,6 @@ export const en: Record<string, string> = {
   Contraseña: 'Password',
   'Contraseña actual': 'Current password',
   'Contraseña cambiada': 'Password changed',
-  'Contraseña cambiada. Se ha cerrado la sesión en los demás aparatos.':
-    'Password changed. You have been signed out on your other devices.',
   'Contraseña nueva': 'New password',
   'Contraseña y sesiones': 'Password and sessions',
   'Copia cifrada en Backblaze B2': 'Encrypted copy in Backblaze B2',
@@ -198,8 +188,6 @@ export const en: Record<string, string> = {
   'Código postal': 'Postcode',
   'Cómo pagar · {a}': 'How to pay · {a}',
   'Cómo se paga': 'How to pay',
-  'Cópialo y envíaselo. Por seguridad no se puede volver a ver: si lo pierdes, crea otro.':
-    'Copy it and send it. For security it cannot be shown again: if you lose it, create another.',
   'Datos al día.': 'Data up to date.',
   'Del bot, sin reclamar': 'From the bot, unclaimed',
   Desactivadas: 'Off',
@@ -225,15 +213,11 @@ export const en: Record<string, string> = {
     'Customers accept them before their first order. If you change them, they will have to accept them again.',
   'El cliente no encontró el hash: búscalo por importe y hora.':
     'The customer could not find the hash: look for it by amount and time.',
-  'El contador vuelve a cero a las {a}. Si se llega al límite, los correos esperan al día siguiente; los de entrar y recuperar la contraseña salen primero.':
-    'The counter goes back to zero at {a}. If the limit is reached, emails wait until the next day; sign-in and password emails go first.',
   'El organizador te escribirá para explicarte cómo enviarla.':
     'The organiser will write to you to explain how to send it.',
   'El resto quedará pendiente y el cliente verá que falta por pagar.':
     'The rest stays pending and the customer will see what is left to pay.',
   'El servidor': 'The server',
-  'El servidor se apaga y vuelve a encender: la web y el bot no responden un par de minutos. ¿Seguimos?':
-    'The server shuts down and starts again: the web and the bot do not answer for a couple of minutes. Go ahead?',
   'El servidor se ha reiniciado.': 'The server has restarted.',
   'Elige un bloque futuro y anúncialo antes; cuando salga, pega aquí su hash.':
     'Pick a future block and announce it first; when it comes out, paste its hash here.',
@@ -326,13 +310,9 @@ export const en: Record<string, string> = {
   'La web deja de responder unos segundos. ¿Seguimos?':
     'The web stops answering for a few seconds. Go ahead?',
   'La web se ha reiniciado.': 'The web has restarted.',
-  'La web se reinicia con la versión nueva (antes se hace una copia). ¿Seguimos?':
-    'The web restarts with the new version (a backup is made first). Go ahead?',
   Laboratorio: 'Lab',
   'Le toca donar a {a} (pedido #{orderNumber}). Bloque': '{a} has to donate (order #{orderNumber}). Block',
   'Leer las condiciones de este GB': "Read this GB's terms",
-  'Les llega al buzón de la web. A quien tenga los avisos activados le llega además un correo que solo dice que hay una novedad.':
-    'It reaches their inbox on the web. Those with notices on also get an email that only says there is news.',
   'Liberados {d} MB.': '{d} MB freed.',
   'Liberar espacio': 'Free up space',
   'Listas de acceso': 'Access lists',
@@ -340,13 +320,9 @@ export const en: Record<string, string> = {
   'Llega más de lo esperado': 'More than expected arrives',
   'Llegó otra cantidad': 'A different amount arrived',
   'Lo básico': 'The basics',
-  'Lo comprobamos nosotros y te avisamos por correo. Si no encuentras el código, pulsa igualmente y te ayudamos.':
-    "We check it and let you know by email. If you can't find the code, tap anyway and we'll help you.",
   'Lo confirma el organizador': 'The organiser confirms it',
   'Lo encuentras en tu wallet, en el detalle del envío.':
     "You'll find it in your wallet, in the transfer details.",
-  'Lo enviaremos cuando llegue el material. No tienes que hacer nada.':
-    "We'll ship it when the goods arrive. You don't have to do anything.",
   'Lo has avisado tú': 'You reported it',
   'Lo que pides': "What you're ordering",
   'Los clientes con acceso podrán verlo y comprar.': 'Customers with access will be able to see it and buy.',
@@ -386,15 +362,11 @@ export const en: Record<string, string> = {
   'No hay conexión. Revisa internet y vuelve a intentarlo.':
     'No connection. Check your internet and try again.',
   'No hay pedidos con estos filtros.': 'No orders with these filters.',
-  'No podrá entrar y se cerrarán sus sesiones. Sus pedidos no cambian. ¿Bloquear?':
-    'They will not be able to sign in and their sessions will end. Their orders do not change. Block?',
   'No queda ningún pago por revisar.': 'No payments left to review.',
   'No se aceptan más pedidos; los pagos y envíos siguen.':
     'No more orders are taken; payments and shipping go on.',
   'No se encuentra un envío válido a la wallet': 'No valid transfer to the wallet was found',
   'No tienes mensajes.': 'You have no messages.',
-  'No tienes que hacer nada. Te escribiremos cuando esté confirmado.':
-    "You don't have to do anything. We'll write to you when it is confirmed.",
   'No ven este GB aunque cumplan lo demás.': "They don't see this GB even if they meet the rest.",
   'No ven ningún GB.': "They don't see any GB.",
   Nombre: 'Name',
@@ -421,19 +393,13 @@ export const en: Record<string, string> = {
   'Pago manual: compruébalo tú': 'Manual payment: check it yourself',
   'Pago por revisar': 'Payment to review',
   'Pagos por revisar': 'Payments to review',
-  'Para cambiar una wallet, añade la nueva y desactiva la antigua: los pagos anteriores siguen apuntando a ella.':
-    'To change a wallet, add the new one and turn off the old one: earlier payments still point to it.',
   'Para entrar en la administración necesitas una app de códigos en el móvil, como Google Authenticator o Aegis.':
     'To enter the administration you need an authenticator app on your phone, such as Google Authenticator or Aegis.',
   'Para entregarle la cuenta, crea su enlace en': 'To hand over the account, create their link in',
   'Para hacerle superadmin o admin de un GB, usa': 'To make them a superadmin or a GB admin, use',
   'Para reconocerla': 'To recognise it',
-  'Para recordar a quién se lo diste. Solo la ve la administración.':
-    'To remember who you gave it to. Only the administration sees it.',
   Partes: 'Parts',
   'Participantes: {a} pagados de {b}': 'Participants: {a} paid of {b}',
-  'Pasado este tiempo se borran la dirección y el teléfono de los pedidos enviados; los importes se quedan.':
-    'After this time the address and phone of shipped orders are deleted; the amounts stay.',
   'Paso {current} de {total}': 'Step {current} of {total}',
   País: 'Country',
   Pedido: 'Order',
@@ -458,15 +424,11 @@ export const en: Record<string, string> = {
   'Provincia (opcional)': 'Region (optional)',
   'Puede que haya caducado o que ya se haya usado. Pide otra a quien te la envió.':
     'It may have expired or already been used. Ask whoever sent it for another one.',
-  'Puedes salir de esta página: la tarea sigue sola. Si la web se reinicia, vuelve en un minuto.':
-    'You can leave this page: the task goes on by itself. If the web restarts, come back in a minute.',
   'Puedo donar una unidad para el laboratorio si me toca en el sorteo.':
     'I can donate a unit to the lab if the draw picks me.',
   'Página {pagina} de {pages}': 'Page {pagina} of {pages}',
   'Quedan hoy': 'Left today',
   'Quien quiera apuntarse': 'Whoever wants to join',
-  'Quien tenía usuario web en el bot puede entrar con él y su contraseña. Para el resto, busca su @usuario de Telegram (o tg: y su número) y envíale su enlace: al abrirlo crea su contraseña y se queda con sus pedidos.':
-    'Those who had a web username in the bot can sign in with it and their password. For the rest, search their Telegram @username (or tg: and their number) and send them their link: opening it they choose their password and keep their orders.',
   Quitar: 'Remove',
   'Quitar el análisis': 'Remove the test',
   'Quitar la versión {a}': 'Remove version {a}',
@@ -492,10 +454,6 @@ export const en: Record<string, string> = {
   'Se cancelan solos al pasar el plazo': 'They are cancelled automatically when the time runs out',
   'Se crea como borrador: nadie lo ve hasta que lo abráis.':
     'It is created as a draft: nobody sees it until you open it.',
-  'Se guardan cifradas. Al hacer un pedido eliges una; la del pedido se borra un tiempo después de enviarlo.':
-    "They are stored encrypted. When ordering you pick one; the order's copy is deleted some time after it ships.",
-  'Se hace sola cada noche y antes de cada actualización. Se guardan las de los últimos 14 días.':
-    'It runs by itself every night and before each update. The last 14 days are kept.',
   'Se instalan las actualizaciones del sistema. Puede tardar unos minutos. ¿Seguimos?':
     'The system updates are installed. It may take a few minutes. Go ahead?',
   'Se puede usar': 'Can be used',
@@ -506,10 +464,6 @@ export const en: Record<string, string> = {
   'Seguimiento: {tracking}': 'Tracking: {tracking}',
   Servidor: 'Server',
   'Sesiones cerradas.': 'Sessions ended.',
-  'Si el producto solo tiene una versión, deja una fila. El stock vacío significa «sin límite».':
-    'If the product has only one version, leave one row. Empty stock means «no limit».',
-  'Si hay una cuenta con ese correo, te acabamos de enviar el enlace. Caduca en 1 hora. Mira también en la carpeta de spam.':
-    'If there is an account with that email, we have just sent you the link. It expires in 1 hour. Check your spam folder too.',
   'Si lo pones, solo podrá crear la cuenta con ese correo.':
     'If you fill it in, they can only open the account with that email.',
   'Si no se paga a tiempo, se cancela solo.': 'If it is not paid in time, it is cancelled automatically.',
@@ -522,8 +476,6 @@ export const en: Record<string, string> = {
   'Sin límite': 'No limit',
   'Sin pagar hace +48 h': 'Unpaid for 48 h+',
   'Sin reclamar': 'Unclaimed',
-  'Sin zonas, el pedido no pide dirección (por ejemplo, entrega en mano).':
-    'Without zones, the order asks for no address (for example, hand delivery).',
   Sistema: 'System',
   'Sistema actualizado: {d} paquetes.': 'System updated: {d} packages.',
   Solana: 'Solana',
@@ -544,15 +496,11 @@ export const en: Record<string, string> = {
   Superadmin: 'Superadmin',
   Superadmins: 'Superadmins',
   'Te enviamos un enlace a {email}. Mira también en spam.': 'We sent a link to {email}. Check spam too.',
-  'Te enviaremos un correo para confirmar que es tuyo. Ábrelo y pulsa el botón; después ya puedes comprar.':
-    "We'll send you an email to confirm it is yours. Open it and tap the button; then you can buy.",
   'Te enviaremos un enlace para elegir una contraseña nueva.':
     "We'll send you a link to choose a new password.",
   'Te falta pagar tu parte': 'Your part is still unpaid',
   'Te ha tocado donar una unidad': "You've been drawn to donate a unit",
   Teléfono: 'Phone',
-  'Tendrá que volver a configurar la app de códigos la próxima vez que entre a la administración. ¿Seguimos?':
-    'They will have to set up the authenticator app again the next time they enter the administration. Go ahead?',
   Terminado: 'Finished',
   'Testing de Producto A': 'Testing of Product A',
   Testings: 'Testings',
@@ -590,13 +538,9 @@ export const en: Record<string, string> = {
   'Tus pedidos': 'Your orders',
   Título: 'Title',
   USDC: 'USDC',
-  'Un grupo (el mismo enlace para varias personas)': 'A group (the same link for several people)',
   'Un momento…': 'One moment…',
-  'Una frase que solo tú conoces. La verás arriba en cada página: si algún día no aparece, no estás en la web buena.':
-    "A phrase only you know. You'll see it on top of every page: if one day it doesn't show, you are not on the real site.",
   'Una o dos frases que verán los clientes.': 'One or two sentences customers will see.',
   'Una persona': 'One person',
-  'Una persona (el enlace vale una vez)': 'One person (the link works once)',
   'Unidades mínimas': 'Minimum units',
   'Usa solo la red': 'Use only the network',
   Usada: 'Used',
@@ -621,10 +565,6 @@ export const en: Record<string, string> = {
   'Web actualizada (versión {d}).': 'Web updated (version {d}).',
   'Ya he pagado': 'I have paid',
   'Ya puedes comprar en los GB.': 'You can now buy in the GBs.',
-  'Ya puedes entrar con la nueva. Por seguridad hemos cerrado la sesión en los demás dispositivos.':
-    'You can now sign in with the new one. For security we have signed you out on your other devices.',
-  'Ya tienes tus pedidos aquí. Solo falta tu correo, para entrar con él a partir de ahora y recuperar la contraseña si la olvidas.':
-    "Your orders are already here. All that's missing is your email, to sign in with it from now on and reset your password if you forget it.",
   Zona: 'Zone',
   'Zonas de envío': 'Shipping zones',
   'abierto, cualquiera puede crear su cuenta': 'open, anyone can create an account',
@@ -724,4 +664,40 @@ export const en: Record<string, string> = {
   'Referencia del cliente:': "Customer's reference:",
   'No encontramos esta página': "We can't find this page",
   'Puede que el enlace esté mal o que ya no exista.': 'The link may be wrong or no longer exist.',
+  "Nombre en inglés": "Name in English",
+  "Descripción en inglés": "Description in English",
+  "Condiciones en inglés": "Terms in English",
+  "Versión en inglés (opcional)": "English version (optional)",
+  "La ve quien usa la web en inglés, italiano o portugués. Lo que dejes vacío se muestra en español.": "Shown to whoever uses the web in English, Italian or Portuguese. Whatever you leave empty is shown in Spanish.",
+  "En inglés (opcional)": "In English (optional)",
+  "Avisarme por correo cuando haya novedades": "Email me when there is news",
+  "Abre tu app de códigos y escribe los 6 números de veweb.": "Open your authenticator app and type veweb's 6 digits.",
+  "Cópialo y envíaselo. No se puede volver a ver.": "Copy it and send it. It cannot be shown again.",
+  "El contador vuelve a cero a las {a}. Si se llega al límite, los correos salen al día siguiente.": "The counter goes back to zero at {a}. If the limit is reached, emails go out the next day.",
+  "La web se reinicia con la versión nueva. ¿Seguimos?": "The web restarts with the new version. Go ahead?",
+  "Les llega al buzón de la web, y un aviso por correo a quien los tenga activados.": "It reaches their inbox on the web, and an email notice to those who have them on.",
+  "Lo comprobamos y te avisamos. Si no encuentras el código, pulsa igualmente.": "We check it and let you know. If you can't find the code, tap anyway.",
+  "No podrá entrar. Sus pedidos no cambian. ¿Bloquear?": "They will not be able to sign in. Their orders do not change. Block?",
+  "Para cambiar una wallet, añade la nueva y desactiva la antigua.": "To change a wallet, add the new one and turn off the old one.",
+  "Pasado este tiempo se borran la dirección y el teléfono de los pedidos enviados.": "After this time the address and phone of shipped orders are deleted.",
+  "Puedes salir de esta página: la tarea sigue sola.": "You can leave this page: the task goes on by itself.",
+  "Quien tenía usuario web en el bot entra con él y su contraseña. Al resto, búscalo por su @usuario de Telegram y envíale su enlace.": "Those who had a web username in the bot sign in with it and their password. For the rest, search their Telegram @username and send them their link.",
+  "Al hacer un pedido eliges una de ellas.": "When ordering you pick one of them.",
+  "Se hace sola cada noche y antes de cada actualización.": "It runs by itself every night and before each update.",
+  "Si el producto solo tiene una versión, deja una fila. Stock vacío: sin límite.": "If the product has only one version, leave one row. Empty stock: no limit.",
+  "Si hay una cuenta con ese correo, te hemos enviado el enlace. Mira también en spam.": "If there is an account with that email, we have sent you the link. Check spam too.",
+  "Sin zonas, el pedido no pide dirección.": "Without zones, the order asks for no address.",
+  "Te enviaremos un correo: pulsa su botón y ya podrás comprar.": "We'll send you an email: tap its button and you can buy.",
+  "Tendrá que volver a configurar la app de códigos. ¿Seguimos?": "They will have to set up the authenticator app again. Go ahead?",
+  "Un grupo": "A group",
+  "La verás arriba en cada página. Si no aparece, no estás en la web buena.": "You'll see it on top of every page. If it doesn't show, you are not on the real site.",
+  "Ya puedes entrar con la nueva.": "You can now sign in with the new one.",
+  "Contraseña cambiada.": "Password changed.",
+  "Ya tienes tus pedidos aquí. Solo falta tu correo para entrar a partir de ahora.": "Your orders are already here. All that is missing is your email, to sign in from now on.",
+  ". Si envías por otra red, el dinero se pierde.": ". If you send on another network, the money is lost.",
+  ". Si quieres, puedes aportar algo más.": ". If you like, you can add something extra.",
+  "Para recordar a quién se lo diste.": "To remember who you gave it to.",
+  "Lo enviaremos cuando llegue el material.": "We'll ship it when the goods arrive.",
+  "Te avisaremos cuando esté confirmado.": "We'll let you know when it is confirmed.",
+  "La web y el bot dejarán de responder un par de minutos. ¿Seguimos?": "The web and the bot will stop answering for a couple of minutes. Go ahead?",
 };

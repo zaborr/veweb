@@ -1,5 +1,5 @@
 import { accessEntries, accounts, gbAdmins, gbs } from '@veweb/db';
-import { gbAccess, slugify } from '@veweb/domain';
+import { gbAccess, localized, slugify, type Lang } from '@veweb/domain';
 import { and, asc, eq, inArray, isNull } from 'drizzle-orm';
 import type { Account, Deps } from '../context';
 import { ApiError } from '../lib/errors';
@@ -174,12 +174,12 @@ export async function removeEntry(deps: Deps, gbId: string | null, entryId: stri
 }
 
 /** What a customer sees of a GB. */
-export function publicGb(gb: Gb, access: 'admin' | 'view') {
+export function publicGb(gb: Gb, access: 'admin' | 'view', lang: Lang = 'es') {
   return {
     id: gb.id,
     slug: gb.slug,
-    name: gb.name,
-    description: gb.description,
+    name: localized(lang, gb.name, gb.nameEn),
+    description: localized(lang, gb.description, gb.descriptionEn),
     currency: gb.currency,
     status: gb.status,
     closesAt: gb.closesAt,

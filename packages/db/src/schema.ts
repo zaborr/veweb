@@ -222,6 +222,9 @@ export const gbs = pgTable(
     slug: text().notNull(),
     name: text().notNull(),
     description: text().notNull().default(''),
+    /** English versions, shown in every language but Spanish (null: the Spanish one). */
+    nameEn: text(),
+    descriptionEn: text(),
     currency: text().notNull().default('USD'),
     status: text({ enum: ['draft', 'open', 'closed', 'finished'] })
       .notNull()
@@ -238,6 +241,7 @@ export const gbs = pgTable(
     minUnits: integer(),
     /** Conditions customers accept before their first order. */
     terms: text().notNull().default(''),
+    termsEn: text(),
     /** Goes up when the conditions change: customers accept them again. */
     termsVersion: integer().notNull().default(1),
     /** Unpaid orders are cancelled after this many hours. */
@@ -318,6 +322,7 @@ export const categories = pgTable(
       .notNull()
       .references(() => gbs.id, { onDelete: 'cascade' }),
     name: text().notNull(),
+    nameEn: text(),
     position: integer().notNull().default(0),
   },
   (t) => [index('categories_gb_idx').on(t.gbId, t.position)],
@@ -333,6 +338,9 @@ export const products = pgTable(
     categoryId: uuid().references(() => categories.id, { onDelete: 'set null' }),
     name: text().notNull(),
     description: text().notNull().default(''),
+    /** English versions (null: the Spanish one). */
+    nameEn: text(),
+    descriptionEn: text(),
     imageFileId: uuid().references(() => files.id, { onDelete: 'set null' }),
     /** Hidden products stay for the orders that have them. */
     visible: boolean().notNull().default(true),
@@ -535,6 +543,8 @@ export const orderItems = pgTable(
       .references(() => orders.id, { onDelete: 'cascade' }),
     variantId: uuid().references(() => productVariants.id, { onDelete: 'set null' }),
     productName: text().notNull(),
+    /** The product's English name when the order was placed. */
+    productNameEn: text(),
     variantName: text().notNull(),
     quantity: integer().notNull(),
     unitPriceCents: integer().notNull(),

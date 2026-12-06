@@ -145,7 +145,7 @@ export function SignUpForm({
       </Button>
       <p className="m-0 text-sm text-ink-muted">
         {t(
-          'Te enviaremos un correo para confirmar que es tuyo. Ábrelo y pulsa el botón; después ya puedes comprar.',
+          'Te enviaremos un correo: pulsa su botón y ya podrás comprar.',
         )}
       </p>
     </form>

@@ -27,9 +27,9 @@ const DONE: Record<ServerAction, (detail: string) => string> = {
 
 /** Asked before running: these stop the web for a while. */
 const CONFIRM: Partial<Record<ServerAction, string>> = {
-  update: t('La web se reinicia con la versión nueva (antes se hace una copia). ¿Seguimos?'),
+  update: t('La web se reinicia con la versión nueva. ¿Seguimos?'),
   reboot: t(
-    'El servidor se apaga y vuelve a encender: la web y el bot no responden un par de minutos. ¿Seguimos?',
+    'La web y el bot dejarán de responder un par de minutos. ¿Seguimos?',
   ),
   restart: t('La web deja de responder unos segundos. ¿Seguimos?'),
   apt: t('Se instalan las actualizaciones del sistema. Puede tardar unos minutos. ¿Seguimos?'),
@@ -116,7 +116,7 @@ function MailCard({ mail }: { mail: ServerInfo['mail'] }) {
       </Row>
       <p className="m-0 text-sm text-ink-muted">
         {t(
-          'El contador vuelve a cero a las {a}. Si se llega al límite, los correos esperan al día siguiente; los de entrar y recuperar la contraseña salen primero.',
+          'El contador vuelve a cero a las {a}. Si se llega al límite, los correos salen al día siguiente.',
           { a: new Date(mail.resetsAt).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' }) },
         )}
       </p>
@@ -153,7 +153,7 @@ export function ServerPage() {
       {run.isError && <Notice tone="danger">{errorMessage(run.error)}</Notice>}
       {server.busy && last && (
         <Notice tone="info" title={t('{a}: en marcha…', { a: ACTION_NAME[last.action] ?? 'Tarea' })}>
-          {t('Puedes salir de esta página: la tarea sigue sola. Si la web se reinicia, vuelve en un minuto.')}
+          {t('Puedes salir de esta página: la tarea sigue sola.')}
         </Notice>
       )}
       {!server.busy && last?.finishedAt && (
@@ -322,7 +322,7 @@ export function ServerPage() {
               </Row>
               <p className="m-0 text-sm text-ink-muted">
                 {t(
-                  'Se hace sola cada noche y antes de cada actualización. Se guardan las de los últimos 14 días.',
+                  'Se hace sola cada noche y antes de cada actualización.',
                 )}
               </p>
               <div className="flex flex-wrap gap-2">{button('backup')}</div>
