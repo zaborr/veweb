@@ -1,4 +1,14 @@
-import { accounts, emailOutbox, gbAdmins, gbs, orderItems, orders, payments, productVariants, type Database } from '@veweb/db';
+import {
+  accounts,
+  emailOutbox,
+  gbAdmins,
+  gbs,
+  orderItems,
+  orders,
+  payments,
+  productVariants,
+  type Database,
+} from '@veweb/db';
 import { and, eq, inArray, isNull, lt, or, sql } from 'drizzle-orm';
 
 const HOUR = 60 * 60 * 1000;
@@ -84,7 +94,12 @@ export async function remindAdmins(db: Database, now: Date): Promise<number> {
     .selectDistinct({ gbId: orders.gbId })
     .from(orders)
     .leftJoin(payments, and(eq(payments.orderId, orders.id), isNull(payments.decision)))
-    .where(or(eq(orders.status, 'paid'), and(eq(orders.status, 'payment_review'), sql`${payments.id} is not null`)));
+    .where(
+      or(
+        eq(orders.status, 'paid'),
+        and(eq(orders.status, 'payment_review'), sql`${payments.id} is not null`),
+      ),
+    );
   if (busy.length === 0) return 0;
   const admins = await db
     .selectDistinct({ id: accounts.id })
