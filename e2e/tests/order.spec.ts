@@ -119,7 +119,15 @@ test('a customer buys and pays; the administrator confirms and ships', async ({ 
 
   // Every section of the GB opens (each is its own route).
   const gb = await gbId();
-  for (const section of ['productos', 'pedidos', 'pagos', 'envio-y-pagos', 'testings', 'mensajes', 'listas']) {
+  for (const section of [
+    'productos',
+    'pedidos',
+    'pagos',
+    'envio-y-pagos',
+    'testings',
+    'mensajes',
+    'listas',
+  ]) {
     await admin.goto(`/staff/gb/${gb}/${section}`);
     await expect(admin.getByRole('heading', { name: 'GB de prueba' })).toBeVisible();
   }

@@ -11,7 +11,13 @@ const active = { className: 'bg-action-soft !text-action font-bold' };
 function MenuItems({ isSuperadmin, onPick }: { isSuperadmin: boolean; onPick?: () => void }) {
   return (
     <>
-      <Link to="/staff" className={item} activeProps={active} activeOptions={{ exact: true }} onClick={onPick}>
+      <Link
+        to="/staff"
+        className={item}
+        activeProps={active}
+        activeOptions={{ exact: true }}
+        onClick={onPick}
+      >
         Mis GB
       </Link>
       <Link to="/staff/invitaciones" className={item} activeProps={active} onClick={onPick}>
@@ -60,7 +66,11 @@ export function StaffShell({ children, isSuperadmin }: { children: ReactNode; is
           </button>
         </div>
         {open && (
-          <nav id="staff-menu" aria-label="Administración" className="flex flex-col gap-1 border-t border-line px-3 py-2">
+          <nav
+            id="staff-menu"
+            aria-label="Administración"
+            className="flex flex-col gap-1 border-t border-line px-3 py-2"
+          >
             <MenuItems isSuperadmin={isSuperadmin} onPick={() => setOpen(false)} />
           </nav>
         )}
@@ -111,7 +121,11 @@ export function GbTabs({ id }: { id: string }) {
   const hrefOf = (to: string) => to.replace('$id', id);
   const current =
     GB_SECTIONS.find((s) => !('exact' in s) && path.startsWith(hrefOf(s.to))) ??
-    (path.includes('/producto/') ? GB_SECTIONS[3] : path.includes('/pedido/') ? GB_SECTIONS[2] : GB_SECTIONS[0]);
+    (path.includes('/producto/')
+      ? GB_SECTIONS[3]
+      : path.includes('/pedido/')
+        ? GB_SECTIONS[2]
+        : GB_SECTIONS[0]);
   const tab =
     'whitespace-nowrap rounded-[10px] px-3.5 py-2.5 text-[15px] font-medium text-ink-soft no-underline hover:bg-surface';
   return (
@@ -147,7 +161,9 @@ export function GbTabs({ id }: { id: string }) {
             activeOptions={{ exact: 'exact' in s }}
           >
             {s.label}
-            {'count' in s && <Count n={counts[s.count]} label={s.count === 'payments' ? 'por revisar' : 'para enviar'} />}
+            {'count' in s && (
+              <Count n={counts[s.count]} label={s.count === 'payments' ? 'por revisar' : 'para enviar'} />
+            )}
           </Link>
         ))}
       </nav>
