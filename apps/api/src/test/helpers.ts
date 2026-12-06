@@ -72,7 +72,7 @@ export function useTestApi(overrides: Partial<Config> = {}) {
             },
             body: body === undefined ? undefined : JSON.stringify(body),
           });
-          const setCookie = res.headers.get('set-cookie');
+          const setCookie = res.headers.getSetCookie().at(-1);
           if (setCookie) {
             const pair = setCookie.split(';')[0] ?? '';
             cookie = pair.endsWith('=') ? '' : pair;
