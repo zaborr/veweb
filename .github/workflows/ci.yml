@@ -41,22 +41,25 @@ jobs:
 
       - name: Install dependencies
         run: |
-          if [ -f package-lock.json ]; then
-            npm ci
+          # A lock file out of step with package.json is resolved again and
+          # printed below; the run then fails so the new one gets committed.
+          if [ -f package-lock.json ] && npm ci; then
+            echo "lock file in step"
           else
             npm install --no-audit --no-fund
           fi
 
-      # Without a lock file in the repo, print the one this run resolved
-      # (gzip + base64 between markers) so it can be committed.
+      # A missing or changed lock file is printed (gzip + base64 between
+      # markers) to commit, and the run fails at the end.
       - name: Print the resolved lock file
-        if: github.event_name == 'pull_request'
+        id: lockfile
         run: |
-          if ! git ls-files --error-unmatch package-lock.json > /dev/null 2>&1; then
+          if ! git ls-files --error-unmatch package-lock.json > /dev/null 2>&1 || ! git diff --quiet package-lock.json; then
             echo "LOCKFILE-BEGIN"
             gzip -9c package-lock.json | base64 -w0
             echo
             echo "LOCKFILE-END"
+            echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Lint
@@ -74,6 +77,20 @@ jobs:
             exit 1
           fi
 
+      # Migrations must match the schema. When they do not, the generated
+      # files are printed (tar.gz + base64) to commit.
+      - name: Check migrations are up to date
+        run: |
+          npm run db:generate
+          if [ -n "$(git status --porcelain packages/db/drizzle)" ]; then
+            echo "MIGRATIONS-BEGIN"
+            git add -N packages/db/drizzle
+            tar -czf - $(git status --porcelain packages/db/drizzle | awk '{print $2}') | base64 -w0
+            echo
+            echo "MIGRATIONS-END"
+            exit 1
+          fi
+
       - name: Typecheck
         run: npm run typecheck
 
@@ -82,3 +99,9 @@ jobs:
 
       - name: Build
         run: npm run build
+
+      - name: Lock file must be committed
+        if: steps.lockfile.outputs.changed == 'true'
+        run: |
+          echo "package-lock.json is out of date: commit the one printed above."
+          exit 1

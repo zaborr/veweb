@@ -1,0 +1,196 @@
+import { sql } from 'drizzle-orm';
+import {
+  bigserial,
+  boolean,
+  check,
+  index,
+  integer,
+  jsonb,
+  pgTable,
+  smallint,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+} from 'drizzle-orm/pg-core';
+
+const createdAt = () => timestamp({ withTimezone: true }).notNull().defaultNow();
+
+/**
+ * A person. Customers, GB admins and superadmins are all accounts; what they
+ * may do comes from `isSuperadmin` and from the GBs they administer.
+ *
+ * Accounts migrated from the bot may have no email yet (`claimable`) and keep
+ * their old username to sign in with.
+ */
+export const accounts = pgTable(
+  'accounts',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    /** Lowercased. Null only for a bot account not claimed yet. */
+    email: text(),
+    emailVerifiedAt: timestamp({ withTimezone: true }),
+    /** Lowercased username from the bot's web accounts. */
+    legacyUsername: text(),
+    /** Argon2id (or the bot's scrypt, replaced at the next sign-in). */
+    passwordHash: text(),
+    status: text({ enum: ['active', 'blocked', 'claimable'] })
+      .notNull()
+      .default('active'),
+    isSuperadmin: boolean().notNull().default(false),
+    /** The root administrator of the .env: hidden and untouchable. */
+    isRoot: boolean().notNull().default(false),
+    /** Authenticator app secret, encrypted with DATA_ENCRYPTION_KEY. */
+    totpSecret: text(),
+    /** Last 30-second step used: a code works only once. */
+    totpLastStep: integer().notNull().default(0),
+    /** Hashes of the one-time recovery codes. */
+    recoveryCodes: jsonb().$type<string[]>().notNull().default([]),
+    /** Shown on every page so a fake site cannot copy it. */
+    securityPhrase: text(),
+    language: text().notNull().default('es'),
+    emailNotifications: boolean().notNull().default(true),
+    failedSignIns: smallint().notNull().default(0),
+    lockedUntil: timestamp({ withTimezone: true }),
+    /** Goes up when the password changes: older sessions stop working. */
+    sessionVersion: integer().notNull().default(1),
+    lastSignInAt: timestamp({ withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    uniqueIndex('accounts_email_key').on(t.email),
+    uniqueIndex('accounts_legacy_username_key').on(t.legacyUsername),
+    // Only one root, ever.
+    uniqueIndex('accounts_single_root').on(t.isRoot).where(sql`${t.isRoot}`),
+    check('accounts_email_lowercase', sql`${t.email} = lower(${t.email})`),
+    check(
+      'accounts_identity',
+      sql`${t.email} is not null or (${t.status} = 'claimable' and ${t.legacyUsername} is not null)`,
+    ),
+  ],
+);
+
+/** A signed-in browser. The cookie holds a random token; only its hash is here. */
+export const sessions = pgTable(
+  'sessions',
+  {
+    tokenHash: text().primaryKey(),
+    accountId: uuid()
+      .notNull()
+      .references(() => accounts.id, { onDelete: 'cascade' }),
+    sessionVersion: integer().notNull(),
+    /** Admin sessions pass the TOTP step and expire sooner. */
+    elevated: boolean().notNull().default(false),
+    userAgent: text(),
+    createdAt: createdAt(),
+    lastSeenAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    expiresAt: timestamp({ withTimezone: true }).notNull(),
+  },
+  (t) => [index('sessions_account_idx').on(t.accountId), index('sessions_expires_idx').on(t.expiresAt)],
+);
+
+/** One-time links sent by email: confirm the address, set a new password. */
+export const emailTokens = pgTable(
+  'email_tokens',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    accountId: uuid()
+      .notNull()
+      .references(() => accounts.id, { onDelete: 'cascade' }),
+    purpose: text({ enum: ['verify_email', 'reset_password'] }).notNull(),
+    tokenHash: text().notNull(),
+    expiresAt: timestamp({ withTimezone: true }).notNull(),
+    usedAt: timestamp({ withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex('email_tokens_hash_key').on(t.tokenHash), index('email_tokens_account_idx').on(t.accountId)],
+);
+
+/**
+ * Invitations: personal (one email, one use) or for a group (several uses).
+ * `claimAccountId` hands over a migrated bot account to whoever accepts it.
+ */
+export const invitations = pgTable(
+  'invitations',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    codeHash: text().notNull(),
+    kind: text({ enum: ['personal', 'group'] }).notNull(),
+    /** Personal invitations: the only address that can use it (lowercased). */
+    email: text(),
+    maxUses: integer().notNull().default(1),
+    uses: integer().notNull().default(0),
+    expiresAt: timestamp({ withTimezone: true }),
+    /** GB the new account gets access to (private GBs); set in phase 3. */
+    gbId: uuid(),
+    claimAccountId: uuid().references(() => accounts.id, { onDelete: 'cascade' }),
+    note: text(),
+    createdBy: uuid().references(() => accounts.id, { onDelete: 'set null' }),
+    revokedAt: timestamp({ withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    uniqueIndex('invitations_code_key').on(t.codeHash),
+    check('invitations_uses', sql`${t.uses} >= 0 and ${t.uses} <= ${t.maxUses}`),
+  ],
+);
+
+/** Settings of the whole site: a single row with id 1. */
+export const platformSettings = pgTable(
+  'platform_settings',
+  {
+    id: smallint().primaryKey().default(1),
+    registrationMode: text({ enum: ['open', 'invite'] })
+      .notNull()
+      .default('invite'),
+    /** Days after a GB closes before addresses and phones of its orders are erased. */
+    retentionDays: integer().notNull().default(90),
+    /** Text of the banner shown on every page; null hides it. */
+    banner: text(),
+    updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [check('platform_settings_single_row', sql`${t.id} = 1`)],
+);
+
+/** Who did what among admins. The root appears as "platform administration". */
+export const auditLog = pgTable(
+  'audit_log',
+  {
+    id: bigserial({ mode: 'number' }).primaryKey(),
+    actorAccountId: uuid().references(() => accounts.id, { onDelete: 'set null' }),
+    actorIsRoot: boolean().notNull().default(false),
+    action: text().notNull(),
+    gbId: uuid(),
+    targetType: text(),
+    targetId: text(),
+    details: jsonb().$type<Record<string, unknown>>(),
+    createdAt: createdAt(),
+  },
+  (t) => [index('audit_log_gb_idx').on(t.gbId, t.createdAt), index('audit_log_actor_idx').on(t.actorAccountId)],
+);
+
+/**
+ * Emails waiting to be sent by the worker. Emails carry no order data: the
+ * template names the kind of news and links to the site.
+ */
+export const emailOutbox = pgTable(
+  'email_outbox',
+  {
+    id: bigserial({ mode: 'number' }).primaryKey(),
+    toEmail: text().notNull(),
+    template: text().notNull(),
+    /** Only what the template needs, e.g. a one-time link. Never order data. */
+    params: jsonb().$type<Record<string, string>>().notNull().default({}),
+    /** Lower is sooner: 0 account emails, 1 payment news, 5 bulk messages. */
+    priority: smallint().notNull().default(1),
+    status: text({ enum: ['pending', 'sent', 'failed'] })
+      .notNull()
+      .default('pending'),
+    attempts: smallint().notNull().default(0),
+    lastError: text(),
+    sendAfter: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    sentAt: timestamp({ withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (t) => [index('email_outbox_pending_idx').on(t.status, t.priority, t.sendAfter)],
+);
