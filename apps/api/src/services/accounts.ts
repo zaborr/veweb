@@ -73,10 +73,16 @@ export async function signUp(deps: Deps, input: SignUpInput): Promise<Account> {
   const mode = await registrationMode(deps);
   const invitation = await usableInvitation(deps, input.invitation);
   if (input.invitation && !invitation) {
-    throw ApiError.badRequest('bad_invitation', 'La invitación no vale: puede que haya caducado o ya se haya usado.');
+    throw ApiError.badRequest(
+      'bad_invitation',
+      'La invitación no vale: puede que haya caducado o ya se haya usado.',
+    );
   }
   if (mode === 'invite' && !invitation) {
-    throw ApiError.forbidden('registration_closed', 'Ahora mismo solo se puede crear una cuenta con invitación.');
+    throw ApiError.forbidden(
+      'registration_closed',
+      'Ahora mismo solo se puede crear una cuenta con invitación.',
+    );
   }
   if (invitation?.kind === 'personal' && invitation.email && invitation.email !== email) {
     throw ApiError.badRequest(
@@ -86,7 +92,10 @@ export async function signUp(deps: Deps, input: SignUpInput): Promise<Account> {
     );
   }
 
-  const [existing] = await deps.db.select({ id: accounts.id }).from(accounts).where(eq(accounts.email, email));
+  const [existing] = await deps.db
+    .select({ id: accounts.id })
+    .from(accounts)
+    .where(eq(accounts.email, email));
   if (existing) {
     throw ApiError.conflict(
       'email_taken',
@@ -236,7 +245,10 @@ export async function resetPassword(deps: Deps, token: string, password: string)
       ),
     );
   if (!link || link.account.isRoot) {
-    throw ApiError.badRequest('bad_link', 'Este enlace ya no vale. Pide otro desde «He olvidado mi contraseña».');
+    throw ApiError.badRequest(
+      'bad_link',
+      'Este enlace ya no vale. Pide otro desde «He olvidado mi contraseña».',
+    );
   }
   const problem = passwordProblem(password, link.account.email);
   if (problem) throw ApiError.badRequest('weak_password', problem, { password: problem });

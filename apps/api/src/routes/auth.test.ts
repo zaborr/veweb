@@ -25,7 +25,9 @@ describe.skipIf(!TEST_DATABASE_URL)('accounts', () => {
 
   describe('sign-up in invitation mode', () => {
     it('needs an invitation', async () => {
-      const res = await t.browser().call('POST', '/auth/signup', { email: 'ana@example.com', password: PASSWORD });
+      const res = await t
+        .browser()
+        .call('POST', '/auth/signup', { email: 'ana@example.com', password: PASSWORD });
       expect(res.status).toBe(403);
       expect(res.body?.error.code).toBe('registration_closed');
     });
@@ -110,7 +112,10 @@ describe.skipIf(!TEST_DATABASE_URL)('accounts', () => {
       });
       expect(res.status).toBe(201);
       expect(res.body?.account.id).toBe(bot?.id);
-      const [claimed] = await db.select().from(accounts).where(eq(accounts.id, bot?.id ?? ''));
+      const [claimed] = await db
+        .select()
+        .from(accounts)
+        .where(eq(accounts.id, bot?.id ?? ''));
       expect(claimed).toMatchObject({ email: 'pepe@example.com', status: 'active', legacyUsername: 'pepe' });
     });
   });
@@ -118,19 +123,27 @@ describe.skipIf(!TEST_DATABASE_URL)('accounts', () => {
   describe('sign-up in open mode', () => {
     it('needs no invitation', async () => {
       await setMode('open');
-      const res = await t.browser().call('POST', '/auth/signup', { email: 'ana@example.com', password: PASSWORD });
+      const res = await t
+        .browser()
+        .call('POST', '/auth/signup', { email: 'ana@example.com', password: PASSWORD });
       expect(res.status).toBe(201);
     });
 
     it('refuses a taken email and a weak password', async () => {
       await setMode('open');
       await t.browser().call('POST', '/auth/signup', { email: 'ana@example.com', password: PASSWORD });
-      const taken = await t.browser().call('POST', '/auth/signup', { email: 'ANA@example.com', password: PASSWORD });
+      const taken = await t
+        .browser()
+        .call('POST', '/auth/signup', { email: 'ANA@example.com', password: PASSWORD });
       expect(taken.status).toBe(409);
-      const weak = await t.browser().call('POST', '/auth/signup', { email: 'eva@example.com', password: '1234567890' });
+      const weak = await t
+        .browser()
+        .call('POST', '/auth/signup', { email: 'eva@example.com', password: '1234567890' });
       expect(weak.status).toBe(400);
       expect(weak.body?.error.fields.password).toMatch(/todo el mundo prueba/);
-      const short = await t.browser().call('POST', '/auth/signup', { email: 'eva@example.com', password: 'corta' });
+      const short = await t
+        .browser()
+        .call('POST', '/auth/signup', { email: 'eva@example.com', password: 'corta' });
       expect(short.body?.error.fields.password).toMatch(/10 caracteres/);
       const badEmail = await t.browser().call('POST', '/auth/signup', { email: 'eva', password: PASSWORD });
       expect(badEmail.body?.error.fields.email).toMatch(/correo válido/);
@@ -167,7 +180,10 @@ describe.skipIf(!TEST_DATABASE_URL)('accounts', () => {
     it('signs in, reads the account and signs out', async () => {
       await createAccount();
       const browser = t.browser();
-      const res = await browser.call('POST', '/auth/signin', { identifier: 'ANA@example.com', password: PASSWORD });
+      const res = await browser.call('POST', '/auth/signin', {
+        identifier: 'ANA@example.com',
+        password: PASSWORD,
+      });
       expect(res.status).toBe(200);
       expect((await browser.call('GET', '/auth/me')).body?.account.email).toBe('ana@example.com');
       expect((await browser.call('POST', '/auth/signout')).status).toBe(204);
@@ -177,8 +193,12 @@ describe.skipIf(!TEST_DATABASE_URL)('accounts', () => {
 
     it('gives the same answer for a wrong password and an unknown email', async () => {
       await createAccount();
-      const wrong = await t.browser().call('POST', '/auth/signin', { identifier: 'ana@example.com', password: 'x' });
-      const unknown = await t.browser().call('POST', '/auth/signin', { identifier: 'nadie@example.com', password: 'x' });
+      const wrong = await t
+        .browser()
+        .call('POST', '/auth/signin', { identifier: 'ana@example.com', password: 'x' });
+      const unknown = await t
+        .browser()
+        .call('POST', '/auth/signin', { identifier: 'nadie@example.com', password: 'x' });
       expect(wrong.body).toEqual(unknown.body);
       expect(wrong.body?.error.message).toBe('El correo o la contraseña no son correctos.');
     });
@@ -188,10 +208,14 @@ describe.skipIf(!TEST_DATABASE_URL)('accounts', () => {
       for (let i = 0; i < 5; i += 1) {
         await t.browser().call('POST', '/auth/signin', { identifier: 'ana@example.com', password: 'mal' });
       }
-      const locked = await t.browser().call('POST', '/auth/signin', { identifier: 'ana@example.com', password: PASSWORD });
+      const locked = await t
+        .browser()
+        .call('POST', '/auth/signin', { identifier: 'ana@example.com', password: PASSWORD });
       expect(locked.status).toBe(429);
       t.advance(16 * 60 * 1000);
-      const later = await t.browser().call('POST', '/auth/signin', { identifier: 'ana@example.com', password: PASSWORD });
+      const later = await t
+        .browser()
+        .call('POST', '/auth/signin', { identifier: 'ana@example.com', password: PASSWORD });
       expect(later.status).toBe(200);
     });
 
@@ -209,8 +233,9 @@ describe.skipIf(!TEST_DATABASE_URL)('accounts', () => {
       await createAccount();
       let last = 0;
       for (let i = 0; i < 21; i += 1) {
-        last = (await t.browser().call('POST', '/auth/signin', { identifier: `x${i}@example.com`, password: 'x' }))
-          .status;
+        last = (
+          await t.browser().call('POST', '/auth/signin', { identifier: `x${i}@example.com`, password: 'x' })
+        ).status;
       }
       expect(last).toBe(429);
     });
@@ -218,13 +243,15 @@ describe.skipIf(!TEST_DATABASE_URL)('accounts', () => {
 
   describe('password reset', () => {
     it('sets a new password and signs out the other browsers', async () => {
-      await db.insert(accounts).values({ email: 'ana@example.com', passwordHash: await hashPassword(PASSWORD) });
+      await db
+        .insert(accounts)
+        .values({ email: 'ana@example.com', passwordHash: await hashPassword(PASSWORD) });
       const old = t.browser();
       await old.call('POST', '/auth/signin', { identifier: 'ana@example.com', password: PASSWORD });
 
-      expect((await t.browser().call('POST', '/auth/forgot-password', { email: 'ana@example.com' })).status).toBe(
-        204,
-      );
+      expect(
+        (await t.browser().call('POST', '/auth/forgot-password', { email: 'ana@example.com' })).status,
+      ).toBe(204);
       const code = await t.lastLinkCode('ana@example.com', 'reset_password');
       const reset = await t
         .browser()
@@ -254,13 +281,18 @@ describe.skipIf(!TEST_DATABASE_URL)('accounts', () => {
     };
 
     it('is created from the .env, signs in, and cannot reset its password by email', async () => {
-      const deps = { ...t.deps, config: { ...t.deps.config, ...rootConfig, ROOT_ADMIN_PASSWORD_HASH: await hashPassword(PASSWORD) } };
+      const deps = {
+        ...t.deps,
+        config: { ...t.deps.config, ...rootConfig, ROOT_ADMIN_PASSWORD_HASH: await hashPassword(PASSWORD) },
+      };
       expect(await syncRootAdmin(deps)).toBe('created');
       const [root] = await db.select().from(accounts).where(eq(accounts.isRoot, true));
       expect(root).toMatchObject({ email: 'root@example.com', isSuperadmin: true, status: 'active' });
       expect(root?.totpSecret).toMatch(/^v1:/);
 
-      const signIn = await t.browser().call('POST', '/auth/signin', { identifier: 'root@example.com', password: PASSWORD });
+      const signIn = await t
+        .browser()
+        .call('POST', '/auth/signin', { identifier: 'root@example.com', password: PASSWORD });
       expect(signIn.status).toBe(200);
 
       await t.browser().call('POST', '/auth/forgot-password', { email: 'root@example.com' });
@@ -268,10 +300,15 @@ describe.skipIf(!TEST_DATABASE_URL)('accounts', () => {
     });
 
     it('is blocked when removed from the .env', async () => {
-      const deps = { ...t.deps, config: { ...t.deps.config, ...rootConfig, ROOT_ADMIN_PASSWORD_HASH: await hashPassword(PASSWORD) } };
+      const deps = {
+        ...t.deps,
+        config: { ...t.deps.config, ...rootConfig, ROOT_ADMIN_PASSWORD_HASH: await hashPassword(PASSWORD) },
+      };
       await syncRootAdmin(deps);
       expect(await syncRootAdmin(t.deps)).toBe('blocked');
-      const signIn = await t.browser().call('POST', '/auth/signin', { identifier: 'root@example.com', password: PASSWORD });
+      const signIn = await t
+        .browser()
+        .call('POST', '/auth/signin', { identifier: 'root@example.com', password: PASSWORD });
       expect(signIn.status).toBe(400);
     });
 

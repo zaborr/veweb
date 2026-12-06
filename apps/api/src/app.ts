@@ -16,7 +16,8 @@ export function createApp(deps: Deps) {
     '*',
     secureHeaders({
       contentSecurityPolicy: { defaultSrc: ["'none'"], frameAncestors: ["'none'"] },
-      strictTransportSecurity: deps.config.NODE_ENV === 'production' ? 'max-age=31536000; includeSubDomains' : false,
+      strictTransportSecurity:
+        deps.config.NODE_ENV === 'production' ? 'max-age=31536000; includeSubDomains' : false,
     }),
   );
 
@@ -27,7 +28,10 @@ export function createApp(deps: Deps) {
     if (!SAFE_METHODS.has(c.req.method)) {
       const origin = c.req.header('origin');
       if (c.req.header('x-veweb') !== '1' || (origin && origin !== new URL(deps.config.PUBLIC_URL).origin)) {
-        throw ApiError.forbidden('csrf', 'La petición no viene de la web. Recarga la página y vuelve a probar.');
+        throw ApiError.forbidden(
+          'csrf',
+          'La petición no viene de la web. Recarga la página y vuelve a probar.',
+        );
       }
     }
     await next();
@@ -44,7 +48,12 @@ export function createApp(deps: Deps) {
     if (error instanceof ApiError) return c.json(errorBody(error), error.status);
     console.error(error);
     return c.json(
-      { error: { code: 'server_error', message: 'Algo ha fallado en el servidor. Vuelve a intentarlo en un momento.' } },
+      {
+        error: {
+          code: 'server_error',
+          message: 'Algo ha fallado en el servidor. Vuelve a intentarlo en un momento.',
+        },
+      },
       500,
     );
   });

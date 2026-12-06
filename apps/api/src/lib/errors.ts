@@ -46,5 +46,7 @@ export class ApiError extends Error {
 }
 
 export function errorBody(error: ApiError) {
-  return { error: { code: error.code, message: error.message, ...(error.fields ? { fields: error.fields } : {}) } };
+  return {
+    error: { code: error.code, message: error.message, ...(error.fields ? { fields: error.fields } : {}) },
+  };
 }

@@ -20,7 +20,10 @@ export const PUBLIC_URL = 'http://veweb.test';
  */
 export function useTestApi(overrides: Partial<Config> = {}) {
   const pool = createPool(TEST_DATABASE_URL ?? 'postgres://localhost/none', 2);
-  const config = { ...loadConfig({ PUBLIC_URL, DATABASE_URL: TEST_DATABASE_URL, NODE_ENV: 'test' }), ...overrides };
+  const config = {
+    ...loadConfig({ PUBLIC_URL, DATABASE_URL: TEST_DATABASE_URL, NODE_ENV: 'test' }),
+    ...overrides,
+  };
   let clock = new Date('2026-12-01T10:00:00Z');
   const deps: Deps = {
     db: createDb(pool),

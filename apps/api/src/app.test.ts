@@ -30,7 +30,7 @@ describe('API', () => {
   it('refuses writes without the site header (CSRF)', async () => {
     const res = await app.request('/auth/signin', { method: 'POST', body: '{}' });
     expect(res.status).toBe(403);
-    expect((await res.json()).error.code).toBe('csrf');
+    expect(((await res.json()) as { error: { code: string } }).error.code).toBe('csrf');
   });
 
   it('refuses writes from another origin', async () => {

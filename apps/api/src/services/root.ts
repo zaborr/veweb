@@ -56,7 +56,8 @@ export async function syncRootAdmin(deps: Deps): Promise<'none' | 'created' | 'u
       ...values,
       lockedUntil: null,
       failedSignIns: 0,
-      sessionVersion: changed || current.status === 'blocked' ? current.sessionVersion + 1 : current.sessionVersion,
+      sessionVersion:
+        changed || current.status === 'blocked' ? current.sessionVersion + 1 : current.sessionVersion,
     })
     .where(eq(accounts.id, current.id));
   return 'updated';
