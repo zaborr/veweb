@@ -375,6 +375,12 @@ export function AccountPage() {
   return (
     <>
       <h1 className="m-0 text-[26px] tracking-tight">Mi cuenta</h1>
+      {me.data?.isAdmin && (
+        <Link to="/staff" className={`${buttonClass('secondary')} justify-between`}>
+          <span>Ir a la administración</span>
+          <span aria-hidden="true">→</span>
+        </Link>
+      )}
       <Card>
         <h2 className="m-0 text-[17px]">Tu correo</h2>
         <p className="m-0">{account.email ?? 'Todavía no has añadido un correo.'}</p>

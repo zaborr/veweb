@@ -14,6 +14,12 @@ const icon = {
     </>
   ),
   orders: <path d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8" />,
+  inbox: (
+    <>
+      <rect x="3" y="5" width="18" height="14" rx="2" />
+      <path d="M3 7l9 6 9-6" />
+    </>
+  ),
   account: (
     <>
       <circle cx="12" cy="8" r="4" />
@@ -44,6 +50,7 @@ const tabs = [
   { to: '/', label: 'Inicio', icon: 'home' },
   { to: '/carrito', label: 'Carrito', icon: 'cart' },
   { to: '/pedidos', label: 'Pedidos', icon: 'orders' },
+  { to: '/buzon', label: 'Mensajes', icon: 'inbox' },
   { to: '/cuenta', label: 'Cuenta', icon: 'account' },
 ] as const;
 
@@ -74,15 +81,9 @@ export function CustomerShell({ children }: { children: ReactNode }) {
                 activeOptions={{ exact: tab.to === '/' }}
               >
                 {tab.label}
+                {tab.to === '/buzon' && unread > 0 ? ` (${unread})` : ''}
               </Link>
             ))}
-            <Link
-              to="/buzon"
-              className="rounded-[10px] px-3.5 py-2.5 font-medium text-ink-soft no-underline hover:bg-page"
-              activeProps={{ className: 'bg-action-soft text-action font-bold' }}
-            >
-              Mensajes{unread > 0 ? ` (${unread})` : ''}
-            </Link>
             {me.data?.isAdmin && (
               <Link
                 to="/staff"
@@ -131,8 +132,16 @@ export function CustomerShell({ children }: { children: ReactNode }) {
             activeProps={{ className: 'text-action font-bold' }}
             activeOptions={{ exact: tab.to === '/' }}
           >
-            <Icon name={tab.icon} />
+            <span className="relative">
+              <Icon name={tab.icon} />
+              {tab.to === '/buzon' && unread > 0 && (
+                <span className="absolute -top-1.5 -right-2.5 min-w-5 rounded-full bg-danger px-1 text-center text-[11px] leading-5 font-bold text-white">
+                  {unread}
+                </span>
+              )}
+            </span>
             {tab.label}
+            {tab.to === '/buzon' && unread > 0 && <span className="sr-only"> ({unread} sin leer)</span>}
           </Link>
         ))}
       </nav>
