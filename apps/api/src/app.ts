@@ -34,13 +34,20 @@ export function createApp(deps: Deps) {
     }),
   );
 
+  // The site's own addresses: its domain and, with Tor, its onion address.
+  const ownOrigins = new Set(
+    [deps.config.PUBLIC_URL, deps.config.ONION_URL]
+      .filter((u): u is string => Boolean(u))
+      .map((u) => new URL(u).origin),
+  );
+
   app.use('*', async (c, next) => {
     c.set('deps', deps);
     // CSRF: a write must carry the header our site adds, which a form or an
     // image on another site cannot send, and come from our own origin.
     if (!SAFE_METHODS.has(c.req.method)) {
       const origin = c.req.header('origin');
-      if (c.req.header('x-veweb') !== '1' || (origin && origin !== new URL(deps.config.PUBLIC_URL).origin)) {
+      if (c.req.header('x-veweb') !== '1' || (origin && !ownOrigins.has(origin))) {
         throw ApiError.forbidden(
           'csrf',
           'La petición no viene de la web. Recarga la página y vuelve a probar.',

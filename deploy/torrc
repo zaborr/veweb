@@ -1,0 +1,7 @@
+# The web as an onion service: the .onion address is in deploy/tor/veweb/hostname.
+DataDirectory /var/lib/tor/data
+HiddenServiceDir /var/lib/tor/veweb
+HiddenServicePort 80 web:8081
+# Only a service: no proxy for anyone.
+SocksPort 0
+Log notice stdout

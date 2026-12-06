@@ -24,7 +24,7 @@ before going live checked.
 ## Requests
 
 - CSRF: every write needs the `x-veweb: 1` header and, when the browser sends
-  one, our own `Origin`.
+  one, our own `Origin` (the domain, or the onion address when Tor is on).
 - Every body is validated with zod; JSON bodies over 256 KB are refused before
   reading; uploads have their own limits (images 5 MB, reports 20 MB) and are
   checked by their first bytes, not by their name.

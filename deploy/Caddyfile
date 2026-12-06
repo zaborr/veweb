@@ -12,7 +12,8 @@
 # Other sites on this server (the bot while it runs: compose.gbbot.yml).
 import /etc/caddy/sites/*.caddy
 
-{$SITE_ADDRESS::80} {
+# The site: the same on the domain and on the onion address.
+(site) {
 	encode zstd gzip
 
 	# The largest upload is a 20 MB lab report; anything bigger stops here.
@@ -21,7 +22,6 @@ import /etc/caddy/sites/*.caddy
 	}
 
 	header {
-		Strict-Transport-Security "max-age=31536000"
 		X-Content-Type-Options "nosniff"
 		X-Frame-Options "DENY"
 		Referrer-Policy "same-origin"
@@ -47,4 +47,15 @@ import /etc/caddy/sites/*.caddy
 		try_files {path} /index.html
 		file_server
 	}
+}
+
+{$SITE_ADDRESS::80} {
+	header Strict-Transport-Security "max-age=31536000"
+	import site
+}
+
+# For the onion service (compose.tor.yml): plain HTTP inside Docker, never
+# published. Tor already encrypts and authenticates the connection.
+http://:8081 {
+	import site
 }

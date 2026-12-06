@@ -63,6 +63,27 @@ seconds.
 `GBBOT_*` lines and `BOT_DATABASE_URL`, and `docker compose up -d
 --remove-orphans`.
 
+## Also on Tor (optional)
+
+The web can also be an onion service, for people who use Tor Browser. The
+same site, at an address like `http://abc…xyz.onion`:
+
+```sh
+cd /path/to/veweb/deploy
+# In .env: COMPOSE_FILE=compose.yml:compose.tor.yml
+#          (compose.yml:compose.gbbot.yml:compose.tor.yml while the bot runs)
+docker compose up -d --build
+sudo cat tor/veweb/hostname          # the address, after a few seconds
+# In .env: ONION_URL=http://<that address>   then:
+docker compose up -d
+```
+
+Without `ONION_URL` the pages open but every form is refused (the API only
+accepts requests from its own addresses). The onion keys live in
+`deploy/tor/`: they go in the encrypted B2 copy, so the address survives a new
+server. Visitors through Tor all arrive from the same address, so the limit
+on sign-in attempts is shared among them.
+
 ## The bot's data
 
 The worker can refuse transaction hashes the bot already accepted, and the
