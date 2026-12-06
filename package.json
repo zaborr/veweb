@@ -5,7 +5,7 @@
   "description": "Group buys on the web: email accounts, GB catalogues, orders and stablecoin payments checked on-chain.",
   "type": "module",
   "engines": {
-    "node": ">=24"
+    "node": ">=26"
   },
   "workspaces": [
     "packages/*",
@@ -33,7 +33,7 @@
     "@types/node": "^24.0.0",
     "eslint": "^9.18.0",
     "eslint-plugin-react-hooks": "^7.1.1",
-    "globals": "^16.0.0",
+    "globals": "^17.15.0",
     "prettier": "^3.4.2",
     "typescript": "^5.7.3",
     "typescript-eslint": "^8.61.1",

@@ -1,6 +1,6 @@
 # The site: the built React app served by Caddy, which also passes /api to the API.
 # Build from the repository root:  docker build -f deploy/Dockerfile.web .
-FROM node:24-slim AS build
+FROM node:26-slim AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 COPY apps/api/package.json apps/api/

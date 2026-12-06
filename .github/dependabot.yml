@@ -1,19 +1,33 @@
-# Weekly pull requests for security fixes and updates.
+# Weekly pull requests to keep dependencies up to date: one per ecosystem,
+# minor and patch versions grouped together, major ones in a separate group.
 version: 2
 updates:
   - package-ecosystem: npm
     directory: /
     schedule:
       interval: weekly
-    open-pull-requests-limit: 5
+    open-pull-requests-limit: 3
     groups:
       minor-and-patch:
         update-types: [minor, patch]
+      major:
+        update-types: [major]
+    ignore:
+      # A rewrite that does not build yet; moved by hand when ready.
+      - dependency-name: typescript
+        update-types: [version-update:semver-major]
   - package-ecosystem: docker
     directory: /deploy
     schedule:
-      interval: weekly
+      interval: monthly
+    ignore:
+      # Node moves with .nvmrc and CI, by hand, to the next LTS.
+      - dependency-name: node
+        update-types: [version-update:semver-major]
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: weekly
+      interval: monthly
+    groups:
+      actions:
+        patterns: ['*']

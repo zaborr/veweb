@@ -1,6 +1,6 @@
 # API and worker (same image, different command). Build from the repository root:
 #   docker build -f deploy/Dockerfile.app .
-FROM node:24-slim
+FROM node:26-slim
 WORKDIR /app
 ENV NODE_ENV=production
 
