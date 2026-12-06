@@ -404,7 +404,8 @@ function AccountSettings({
 }) {
   const [phrase, setPhrase] = useState(securityPhrase ?? '');
   const save = useMutation({
-    mutationFn: (body: { emailNotifications?: boolean; securityPhrase?: string | null }) => testingsApi.updateAccount(body),
+    mutationFn: (body: { emailNotifications?: boolean; securityPhrase?: string | null }) =>
+      testingsApi.updateAccount(body),
     onSuccess: onSaved,
   });
   return (
@@ -426,7 +427,12 @@ function AccountSettings({
         onChange={(e) => setPhrase(e.target.value)}
       />
       {save.isError && <Notice tone="danger">{errorMessage(save.error)}</Notice>}
-      <Button tone="secondary" busy={save.isPending} className="self-start" onClick={() => save.mutate({ securityPhrase: phrase.trim() || null })}>
+      <Button
+        tone="secondary"
+        busy={save.isPending}
+        className="self-start"
+        onClick={() => save.mutate({ securityPhrase: phrase.trim() || null })}
+      >
         Guardar la frase
       </Button>
     </Card>

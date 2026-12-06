@@ -37,7 +37,15 @@ export interface StaffTesting {
   covered: number;
   missingCents: number;
   draw: { blockHash: string; candidates: string[]; winner: string; at: string } | null;
-  entries: { id: string; email: string | null; orderNumber: number; paid: boolean; amountCents: number; volunteer: boolean; winner: boolean }[];
+  entries: {
+    id: string;
+    email: string | null;
+    orderNumber: number;
+    paid: boolean;
+    amountCents: number;
+    volunteer: boolean;
+    winner: boolean;
+  }[];
   reports: { id: string; fileId: string; createdAt: string }[];
 }
 
@@ -63,7 +71,10 @@ export interface InboxMessage {
 export const customerTestingsQuery = (slug: string) =>
   queryOptions({
     queryKey: ['gb', slug, 'testings'],
-    queryFn: () => api<{ testings: CustomerTesting[] }>(`/gbs/${encodeURIComponent(slug)}/testings`).then((r) => r.testings),
+    queryFn: () =>
+      api<{ testings: CustomerTesting[] }>(`/gbs/${encodeURIComponent(slug)}/testings`).then(
+        (r) => r.testings,
+      ),
   });
 
 export const staffTestingsQuery = (gbId: string) =>
@@ -94,7 +105,8 @@ export const testingsApi = {
     api(`/staff/gbs/${gbId}/testings/${id}`, { method: 'PATCH', body: { status } }),
   draw: (gbId: string, id: string, blockHash: string) =>
     api(`/staff/gbs/${gbId}/testings/${id}/draw`, { body: { blockHash } }),
-  uploadReport: (gbId: string, id: string, file: File) => apiUpload(`/staff/gbs/${gbId}/testings/${id}/reports`, file),
+  uploadReport: (gbId: string, id: string, file: File) =>
+    apiUpload(`/staff/gbs/${gbId}/testings/${id}/reports`, file),
   broadcast: (gbId: string, body: { title: string; body: string; audience: 'buyers' | 'paid' }) =>
     api<{ broadcast: { recipients: number } }>(`/staff/gbs/${gbId}/broadcasts`, { body }),
   markRead: () => api('/inbox/read', { method: 'POST' }),

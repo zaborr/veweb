@@ -103,8 +103,8 @@ export function CustomerShell({ children }: { children: ReactNode }) {
       <main className="mx-auto flex w-full max-w-[1200px] flex-1 flex-col gap-4 px-4 py-4 pb-24 md:px-6 md:py-7 md:pb-12">
         {phrase && (
           <p className="m-0 text-sm text-ink-muted">
-            Tu frase de seguridad: <strong className="text-ink">{phrase}</strong>. Si no la ves, no estás en la web
-            buena.
+            Tu frase de seguridad: <strong className="text-ink">{phrase}</strong>. Si no la ves, no estás en
+            la web buena.
           </p>
         )}
         {unread > 0 && (

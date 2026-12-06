@@ -144,7 +144,12 @@ export function AdminPage() {
           onChange={(e) => setRetention(e.target.value.replace(/\D/g, ''))}
         />
         {saveSettings.isError && <Notice tone="danger">{errorMessage(saveSettings.error)}</Notice>}
-        <Button tone="secondary" busy={saveSettings.isPending} className="self-start" onClick={() => saveSettings.mutate()}>
+        <Button
+          tone="secondary"
+          busy={saveSettings.isPending}
+          className="self-start"
+          onClick={() => saveSettings.mutate()}
+        >
           Guardar
         </Button>
       </Card>
