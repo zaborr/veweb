@@ -13,7 +13,6 @@ type Payment = typeof payments.$inferSelect;
 
 const PAYABLE = ['awaiting_payment', 'payment_review'];
 
-
 /**
  * A customer says they paid. Crypto: the hash is stored in its canonical
  * spelling and reserved at once, so the same transaction cannot pay two
@@ -134,7 +133,9 @@ export async function acceptPayment(deps: Deps, actor: Account, paymentId: strin
   });
   const covered = order.paidCents + amount >= order.totalCents;
   await notify(deps, [order.accountId], {
-    title: covered ? `Pago confirmado del pedido #${order.number}` : `Hemos recibido parte del pago del pedido #${order.number}`,
+    title: covered
+      ? `Pago confirmado del pedido #${order.number}`
+      : `Hemos recibido parte del pago del pedido #${order.number}`,
     body: covered ? 'Lo enviaremos cuando llegue el material.' : 'Entra en el pedido para ver lo que falta.',
     link: `/pedidos/${order.id}`,
   });

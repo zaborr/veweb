@@ -1,12 +1,4 @@
-import {
-  accounts,
-  gbs,
-  orderItems,
-  orders,
-  testingEntries,
-  testingReports,
-  testings,
-} from '@veweb/db';
+import { accounts, gbs, orderItems, orders, testingEntries, testingReports, testings } from '@veweb/db';
 import { coveredTiers, drawWinner, missingForNextTier, BLOCK_HASH } from '@veweb/domain';
 import { and, asc, desc, eq, inArray, sql } from 'drizzle-orm';
 import { z } from 'zod';

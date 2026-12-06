@@ -120,17 +120,30 @@ export function staffBroadcastRoutes() {
       .where(
         and(
           eq(orders.gbId, gb.id),
-          body.audience === 'paid' ? inArray(orders.status, ['paid', 'shipped']) : ne(orders.status, 'cancelled'),
+          body.audience === 'paid'
+            ? inArray(orders.status, ['paid', 'shipped'])
+            : ne(orders.status, 'cancelled'),
         ),
       );
     const recipients = rows.map((r) => r.accountId);
-    if (recipients.length === 0) throw ApiError.badRequest('no_recipients', 'Este GB todavía no tiene compradores a quienes escribir.');
-    const sent = await notify(deps, recipients, { title: `${gb.name}: ${body.title}`, body: body.body }, true);
+    if (recipients.length === 0)
+      throw ApiError.badRequest('no_recipients', 'Este GB todavía no tiene compradores a quienes escribir.');
+    const sent = await notify(
+      deps,
+      recipients,
+      { title: `${gb.name}: ${body.title}`, body: body.body },
+      true,
+    );
     const [row] = await deps.db
       .insert(broadcasts)
       .values({ gbId: gb.id, ...body, recipients: sent, sentBy: actor.isRoot ? null : actor.id })
       .returning();
-    await audit(deps, actor, 'broadcast.send', { gbId: gb.id, type: 'broadcast', id: row?.id, details: { recipients: sent } });
+    await audit(deps, actor, 'broadcast.send', {
+      gbId: gb.id,
+      type: 'broadcast',
+      id: row?.id,
+      details: { recipients: sent },
+    });
     return c.json({ broadcast: row }, 201);
   });
 

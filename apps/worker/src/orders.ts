@@ -3,6 +3,7 @@ import {
   emailOutbox,
   gbAdmins,
   gbs,
+  notifications,
   orderItems,
   orders,
   payments,
@@ -67,7 +68,12 @@ export async function cancelUnpaidOrders(db: Database, now: Date): Promise<numbe
     });
     if (done) {
       cancelled += 1;
-      await inbox(db, order.accountId, `El pedido #${order.number} se ha cancelado por falta de pago`, `/pedidos/${order.id}`);
+      await inbox(
+        db,
+        order.accountId,
+        `El pedido #${order.number} se ha cancelado por falta de pago`,
+        `/pedidos/${order.id}`,
+      );
       await newsTo(db, [order.accountId], 'news');
     }
   }
@@ -87,7 +93,8 @@ export async function remindUnpaidOrders(db: Database, now: Date): Promise<numbe
       ),
     )
     .returning({ id: orders.id, accountId: orders.accountId, number: orders.number });
-  for (const o of due) await inbox(db, o.accountId, `Recuerda pagar el pedido #${o.number}`, `/pedidos/${o.id}`);
+  for (const o of due)
+    await inbox(db, o.accountId, `Recuerda pagar el pedido #${o.number}`, `/pedidos/${o.id}`);
   await newsTo(db, [...new Set(due.map((o) => o.accountId))], 'news');
   return due.length;
 }
