@@ -16,7 +16,8 @@ const BATCH = 20;
 const GIVE_UP_MS = 24 * 60 * 60 * 1000;
 
 /** The stablecoin that matches a GB's currency. */
-const tokenFor = (currency: string): Token | null => (currency === 'USD' ? 'USDC' : currency === 'EUR' ? 'EURC' : null);
+const tokenFor = (currency: string): Token | null =>
+  currency === 'USD' ? 'USDC' : currency === 'EUR' ? 'EURC' : null;
 
 /**
  * Checks the reported crypto payments that are due: did the right token reach
@@ -48,7 +49,14 @@ export async function checkDuePayments(deps: PaymentCheckDeps): Promise<number> 
       continue;
     }
     try {
-      const result = await checkTransfer(deps.rpc, chain, token, payment.txHash, method.address, deps.fetchImpl);
+      const result = await checkTransfer(
+        deps.rpc,
+        chain,
+        token,
+        payment.txHash,
+        method.address,
+        deps.fetchImpl,
+      );
       if (result.state === 'pending') {
         const tooOld = now.getTime() - payment.createdAt.getTime() > GIVE_UP_MS;
         await set(
@@ -66,12 +74,22 @@ export async function checkDuePayments(deps: PaymentCheckDeps): Promise<number> 
         continue;
       }
       const expected = centsToUnits(payment.expectedCents);
-      const check = result.amount === 0n ? 'failed' : result.amount < expected ? 'short' : result.amount > expected ? 'over' : 'ok';
+      const check =
+        result.amount === 0n
+          ? 'failed'
+          : result.amount < expected
+            ? 'short'
+            : result.amount > expected
+              ? 'over'
+              : 'ok';
       await set({ check, receivedUnits: result.amount.toString(), checkAttempts: payment.checkAttempts + 1 });
     } catch (error) {
       // The node did not answer: try again in a few minutes.
       console.warn(`Payment ${payment.id}: ${error instanceof Error ? error.message : String(error)}`);
-      await set({ checkAttempts: payment.checkAttempts + 1, nextCheckAt: new Date(now.getTime() + 5 * 60_000) });
+      await set({
+        checkAttempts: payment.checkAttempts + 1,
+        nextCheckAt: new Date(now.getTime() + 5 * 60_000),
+      });
     }
   }
   return due.length;

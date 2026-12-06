@@ -596,10 +596,7 @@ export const payments = pgTable(
     note: text(),
     createdAt: createdAt(),
   },
-  (t) => [
-    index('payments_order_idx').on(t.orderId),
-    index('payments_check_idx').on(t.check, t.nextCheckAt),
-  ],
+  (t) => [index('payments_order_idx').on(t.orderId), index('payments_check_idx').on(t.check, t.nextCheckAt)],
 );
 
 /** Every transaction ever used to pay: one hash pays one order, once. */

@@ -19,7 +19,13 @@ function node(units: bigint | null): Fetch {
       eth_getTransactionReceipt:
         units === null
           ? null
-          : { status: '0x1', blockNumber: '0x10', logs: [{ address: USDC_BASE, topics: [TRANSFER, topic, topic], data: `0x${units.toString(16)}` }] },
+          : {
+              status: '0x1',
+              blockNumber: '0x10',
+              logs: [
+                { address: USDC_BASE, topics: [TRANSFER, topic, topic], data: `0x${units.toString(16)}` },
+              ],
+            },
       eth_blockNumber: '0x40',
       eth_getBlockByNumber: { timestamp: '0x6750a000' },
     };
@@ -49,7 +55,13 @@ describe.skipIf(!url)('payment checks', () => {
       .returning();
     const [order] = await db
       .insert(orders)
-      .values({ gbId: gb!.id, currency: 'USD', itemsCents: expectedCents, totalCents: expectedCents, status: 'payment_review' })
+      .values({
+        gbId: gb!.id,
+        currency: 'USD',
+        itemsCents: expectedCents,
+        totalCents: expectedCents,
+        status: 'payment_review',
+      })
       .returning();
     const [payment] = await db
       .insert(payments)
@@ -79,7 +91,7 @@ describe.skipIf(!url)('payment checks', () => {
     const p = await pendingPayment();
     await checkDuePayments({ db, rpc, now: () => now, fetchImpl: node(44_000_000n) });
     expect((await result(p.id))?.check).toBe('short');
-    await pool.query("update payments set \"check\" = 'pending'");
+    await pool.query('update payments set "check" = \'pending\'');
     await checkDuePayments({ db, rpc, now: () => now, fetchImpl: node(46_000_000n) });
     expect((await result(p.id))?.check).toBe('over');
   });

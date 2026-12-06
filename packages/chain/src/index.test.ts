@@ -20,9 +20,17 @@ describe('checkEvmTransfer', () => {
     status,
     blockNumber: '0x64',
     logs: [
-      { address: USDC_BASE.toLowerCase(), topics: [TRANSFER, topicFor(WALLET), topicFor(WALLET)], data: '0x2aea540' },
+      {
+        address: USDC_BASE.toLowerCase(),
+        topics: [TRANSFER, topicFor(WALLET), topicFor(WALLET)],
+        data: '0x2aea540',
+      },
       // Another token to the same wallet: not counted.
-      { address: '0xdeadbeef00000000000000000000000000000000', topics: [TRANSFER, topicFor(WALLET), topicFor(WALLET)], data: '0x1' },
+      {
+        address: '0xdeadbeef00000000000000000000000000000000',
+        topics: [TRANSFER, topicFor(WALLET), topicFor(WALLET)],
+        data: '0x1',
+      },
     ],
   });
 
@@ -38,11 +46,17 @@ describe('checkEvmTransfer', () => {
 
   it('waits for confirmations and reports failures', async () => {
     const young = rpc({ eth_getTransactionReceipt: receipt(), eth_blockNumber: '0x65' });
-    expect(await checkEvmTransfer('http://rpc', '0xabc', USDC_BASE, WALLET, 10, young)).toEqual({ state: 'pending' });
+    expect(await checkEvmTransfer('http://rpc', '0xabc', USDC_BASE, WALLET, 10, young)).toEqual({
+      state: 'pending',
+    });
     const missing = rpc({});
-    expect(await checkEvmTransfer('http://rpc', '0xabc', USDC_BASE, WALLET, 10, missing)).toEqual({ state: 'pending' });
+    expect(await checkEvmTransfer('http://rpc', '0xabc', USDC_BASE, WALLET, 10, missing)).toEqual({
+      state: 'pending',
+    });
     const reverted = rpc({ eth_getTransactionReceipt: receipt('0x0') });
-    expect(await checkEvmTransfer('http://rpc', '0xabc', USDC_BASE, WALLET, 10, reverted)).toEqual({ state: 'failed' });
+    expect(await checkEvmTransfer('http://rpc', '0xabc', USDC_BASE, WALLET, 10, reverted)).toEqual({
+      state: 'failed',
+    });
   });
 });
 
@@ -70,7 +84,9 @@ describe('checkSolanaTransfer', () => {
 
   it('reports a failed transaction', async () => {
     const fetchImpl = rpc({ getTransaction: { blockTime: 1, meta: { err: { InstructionError: [] } } } });
-    expect(await checkSolanaTransfer('http://rpc', 'sig', mint, owner, fetchImpl)).toEqual({ state: 'failed' });
+    expect(await checkSolanaTransfer('http://rpc', 'sig', mint, owner, fetchImpl)).toEqual({
+      state: 'failed',
+    });
   });
 });
 

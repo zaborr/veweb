@@ -18,9 +18,15 @@ describe.skipIf(!TEST_DATABASE_URL)('payments', () => {
       name: 'Producto A',
       variants: [{ name: '10 mg', priceCents: 4500, stock: null }],
     });
-    const variantId = (await admin.call('GET', `/staff/gbs/${gb.id}/catalog`)).body?.products[0].variants[0].id;
+    const variantId = (await admin.call('GET', `/staff/gbs/${gb.id}/catalog`)).body?.products[0].variants[0]
+      .id;
     const crypto = (
-      await admin.call('POST', `/staff/gbs/${gb.id}/methods`, { kind: 'crypto', chain: 'base', token: 'USDC', address: WALLET })
+      await admin.call('POST', `/staff/gbs/${gb.id}/methods`, {
+        kind: 'crypto',
+        chain: 'base',
+        token: 'USDC',
+        address: WALLET,
+      })
     ).body?.method.id as string;
     const manual = (
       await admin.call('POST', `/staff/gbs/${gb.id}/methods`, {
@@ -42,7 +48,10 @@ describe.skipIf(!TEST_DATABASE_URL)('payments', () => {
   it('reserves a hash in its canonical spelling, so a change of letter case cannot pay twice', async () => {
     const { ana, crypto, order } = await setup();
     const first = await order();
-    const res = await ana.call('POST', `/orders/${first}/payments`, { methodId: crypto, txHash: `  ${HASH.toUpperCase().replace('0X', '0x')} ` });
+    const res = await ana.call('POST', `/orders/${first}/payments`, {
+      methodId: crypto,
+      txHash: `  ${HASH.toUpperCase().replace('0X', '0x')} `,
+    });
     expect(res.status).toBe(201);
     expect((await ana.call('GET', `/orders/${first}`)).body?.order.status).toBe('payment_review');
     expect(await db.select().from(usedTxHashes)).toMatchObject([{ chain: 'base', hash: HASH }]);
@@ -55,7 +64,10 @@ describe.skipIf(!TEST_DATABASE_URL)('payments', () => {
 
   it('explains a code that is not a hash', async () => {
     const { ana, crypto, order } = await setup();
-    const res = await ana.call('POST', `/orders/${await order()}/payments`, { methodId: crypto, txHash: '12345' });
+    const res = await ana.call('POST', `/orders/${await order()}/payments`, {
+      methodId: crypto,
+      txHash: '12345',
+    });
     expect(res.body?.error.fields.txHash).toMatch(/empieza por 0x/);
   });
 
@@ -74,20 +86,30 @@ describe.skipIf(!TEST_DATABASE_URL)('payments', () => {
     const summary = await admin.call('GET', `/staff/gbs/${gb.id}/summary`);
     expect(summary.body).toMatchObject({ paymentsToReview: 1, orderedCents: 4500, paidCents: 0 });
 
-    expect((await admin.call('POST', `/staff/payments/${review.body?.payments[0].id}/accept`, {})).status).toBe(204);
+    expect(
+      (await admin.call('POST', `/staff/payments/${review.body?.payments[0].id}/accept`, {})).status,
+    ).toBe(204);
     const after = (await ana.call('GET', `/orders/${id}`)).body?.order;
     expect(after).toMatchObject({ status: 'paid', paidCents: 4500 });
     const emails = await db.select().from(emailOutbox);
     expect(emails.map((e) => [e.toEmail, e.template, e.params])).toEqual([['ana@example.com', 'news', {}]]);
 
-    expect((await admin.call('POST', `/staff/gbs/${gb.id}/orders/${id}/ship`, { tracking: 'PK123' })).status).toBe(204);
-    expect((await ana.call('GET', `/orders/${id}`)).body?.order).toMatchObject({ status: 'shipped', tracking: 'PK123' });
+    expect(
+      (await admin.call('POST', `/staff/gbs/${gb.id}/orders/${id}/ship`, { tracking: 'PK123' })).status,
+    ).toBe(204);
+    expect((await ana.call('GET', `/orders/${id}`)).body?.order).toMatchObject({
+      status: 'shipped',
+      tracking: 'PK123',
+    });
   });
 
   it('counts a partial payment and asks for the rest', async () => {
     const { admin, ana, manual, order } = await setup();
     const id = await order();
-    const payment = await ana.call('POST', `/orders/${id}/payments`, { methodId: manual, reference: 'Transferencia de Ana' });
+    const payment = await ana.call('POST', `/orders/${id}/payments`, {
+      methodId: manual,
+      reference: 'Transferencia de Ana',
+    });
     expect(payment.body?.payment.check).toBe('manual');
     await admin.call('POST', `/staff/payments/${payment.body?.payment.id}/accept`, { amountCents: 4000 });
     expect((await ana.call('GET', `/orders/${id}`)).body?.order).toMatchObject({
@@ -106,17 +128,24 @@ describe.skipIf(!TEST_DATABASE_URL)('payments', () => {
     expect(rejected.status).toBe(204);
     expect((await ana.call('GET', `/orders/${id}`)).body?.order.status).toBe('awaiting_payment');
     expect(await db.select().from(usedTxHashes)).toHaveLength(0);
-    expect((await ana.call('POST', `/orders/${id}/payments`, { methodId: crypto, txHash: HASH })).status).toBe(201);
+    expect(
+      (await ana.call('POST', `/orders/${id}/payments`, { methodId: crypto, txHash: HASH })).status,
+    ).toBe(201);
   });
 
   it('does not let a GB admin act on another GB', async () => {
     const { ana, crypto, order } = await setup();
-    const payment = await ana.call('POST', `/orders/${await order()}/payments`, { methodId: crypto, txHash: HASH });
+    const payment = await ana.call('POST', `/orders/${await order()}/payments`, {
+      methodId: crypto,
+      txHash: HASH,
+    });
     await createAccount(t, 'otro@example.com', { totp: true });
     const sara = await signedIn(t, 'sara@example.com', true);
     const other = (await sara.call('POST', '/admin/gbs', { name: 'Otro' })).body?.gb as { id: string };
     await sara.call('POST', `/admin/gbs/${other.id}/admins`, { email: 'otro@example.com' });
     const otro = await signedIn(t, 'otro@example.com', true);
-    expect((await otro.call('POST', `/staff/payments/${payment.body?.payment.id}/accept`, {})).status).toBe(404);
+    expect((await otro.call('POST', `/staff/payments/${payment.body?.payment.id}/accept`, {})).status).toBe(
+      404,
+    );
   });
 });

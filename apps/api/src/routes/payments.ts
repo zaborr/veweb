@@ -11,7 +11,13 @@ import { audit } from '../services/audit';
 import { managedGb } from '../services/gbs';
 import { cancelOrder, orderView, ownOrder } from '../services/orders';
 import { queueEmail } from '../services/outbox';
-import { acceptPayment, paymentsOf, paymentsToReview, rejectPayment, reportPayment } from '../services/payments';
+import {
+  acceptPayment,
+  paymentsOf,
+  paymentsToReview,
+  rejectPayment,
+  reportPayment,
+} from '../services/payments';
 
 const STATUSES = ['awaiting_payment', 'payment_review', 'paid', 'shipped', 'cancelled'] as const;
 
@@ -50,7 +56,12 @@ export function staffOrderRoutes() {
     const deps = c.get('deps');
     const gb = await managedGb(deps, requireElevated(c), idParam(c.req.param('id')));
     const rows = await deps.db
-      .select({ status: orders.status, n: count(), total: sum(orders.totalCents), paid: sum(orders.paidCents) })
+      .select({
+        status: orders.status,
+        n: count(),
+        total: sum(orders.totalCents),
+        paid: sum(orders.paidCents),
+      })
       .from(orders)
       .where(eq(orders.gbId, gb.id))
       .groupBy(orders.status);
@@ -134,7 +145,12 @@ export function staffOrderRoutes() {
       ids.length === 0
         ? []
         : await deps.db
-            .select({ id: orders.id, number: orders.number, email: accounts.email, currency: orders.currency })
+            .select({
+              id: orders.id,
+              number: orders.number,
+              email: accounts.email,
+              currency: orders.currency,
+            })
             .from(orders)
             .leftJoin(accounts, eq(accounts.id, orders.accountId))
             .where(inArray(orders.id, ids));
@@ -146,9 +162,16 @@ export function staffOrderRoutes() {
   app.post('/payments/:paymentId/accept', async (c) => {
     const body = await readBody(
       c,
-      z.object({ amountCents: z.number().int().positive('El importe tiene que ser mayor que cero.').optional() }),
+      z.object({
+        amountCents: z.number().int().positive('El importe tiene que ser mayor que cero.').optional(),
+      }),
     );
-    await acceptPayment(c.get('deps'), requireElevated(c), idParam(c.req.param('paymentId')), body.amountCents);
+    await acceptPayment(
+      c.get('deps'),
+      requireElevated(c),
+      idParam(c.req.param('paymentId')),
+      body.amountCents,
+    );
     return c.body(null, 204);
   });
 
@@ -169,7 +192,13 @@ export function staffOrderRoutes() {
     const [order] = await deps.db
       .update(orders)
       .set({ status: 'shipped', shippedAt: deps.now(), tracking: body.tracking || null })
-      .where(and(eq(orders.id, idParam(c.req.param('orderId'))), eq(orders.gbId, gb.id), eq(orders.status, 'paid')))
+      .where(
+        and(
+          eq(orders.id, idParam(c.req.param('orderId'))),
+          eq(orders.gbId, gb.id),
+          eq(orders.status, 'paid'),
+        ),
+      )
       .returning();
     if (!order) throw ApiError.conflict('not_paid', 'Solo se envían pedidos pagados.');
     await audit(deps, actor, 'order.ship', { gbId: gb.id, type: 'order', id: order.id });
@@ -184,7 +213,10 @@ export function staffOrderRoutes() {
     const deps = c.get('deps');
     const actor = requireElevated(c);
     const gb = await managedGb(deps, actor, idParam(c.req.param('id')));
-    const body = await readBody(c, z.object({ reason: z.string().trim().min(3, 'Explica el motivo.').max(300) }));
+    const body = await readBody(
+      c,
+      z.object({ reason: z.string().trim().min(3, 'Explica el motivo.').max(300) }),
+    );
     const [order] = await deps.db
       .select()
       .from(orders)

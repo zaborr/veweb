@@ -114,7 +114,12 @@ export async function acceptPayment(deps: Deps, actor: Account, paymentId: strin
   await deps.db.transaction(async (tx) => {
     await tx
       .update(payments)
-      .set({ decision: 'accepted', acceptedCents: amount, decidedBy: actor.isRoot ? null : actor.id, decidedAt: now })
+      .set({
+        decision: 'accepted',
+        acceptedCents: amount,
+        decidedBy: actor.isRoot ? null : actor.id,
+        decidedAt: now,
+      })
       .where(eq(payments.id, payment.id));
     const paid = order.paidCents + amount;
     const covered = paid >= order.totalCents;
@@ -155,7 +160,12 @@ export async function rejectPayment(deps: Deps, actor: Account, paymentId: strin
       await tx.update(orders).set({ status: 'awaiting_payment' }).where(eq(orders.id, order.id));
     }
   });
-  await audit(deps, actor, 'payment.reject', { gbId: order.gbId, type: 'payment', id: payment.id, details: { note } });
+  await audit(deps, actor, 'payment.reject', {
+    gbId: order.gbId,
+    type: 'payment',
+    id: payment.id,
+    details: { note },
+  });
   await notifyCustomer(deps, order.accountId);
 }
 

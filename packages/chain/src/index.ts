@@ -13,9 +13,18 @@ export type TxCheck =
 
 /** Official contracts (EVM) and mints (Solana) by Circle. Both tokens use 6 decimals. */
 export const TOKEN_CONTRACTS: Record<Chain, Record<Token, string>> = {
-  base: { USDC: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913', EURC: '0x60a3E35Cc302bFA44Cb288Bc5a4F316Fdb1adb42' },
-  ethereum: { USDC: '0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48', EURC: '0x1aBaEA1f7C830bD89Acc67eC4af516284b1bC33c' },
-  solana: { USDC: 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v', EURC: 'HzwqbKZw8HxMN6bF2yFZNrht3c2iXXzpKcFu7uBEDKtr' },
+  base: {
+    USDC: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913',
+    EURC: '0x60a3E35Cc302bFA44Cb288Bc5a4F316Fdb1adb42',
+  },
+  ethereum: {
+    USDC: '0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48',
+    EURC: '0x1aBaEA1f7C830bD89Acc67eC4af516284b1bC33c',
+  },
+  solana: {
+    USDC: 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v',
+    EURC: 'HzwqbKZw8HxMN6bF2yFZNrht3c2iXXzpKcFu7uBEDKtr',
+  },
 };
 export const TOKEN_DECIMALS = 6;
 
@@ -28,7 +37,12 @@ export const familyOf = (chain: Chain) => (chain === 'solana' ? 'solana' : 'evm'
 export const centsToUnits = (cents: number) => BigInt(cents) * 10n ** BigInt(TOKEN_DECIMALS - 2);
 
 /** Minimal JSON-RPC 2.0 call. Throws on transport or RPC errors. */
-export async function jsonRpc<T>(url: string, method: string, params: unknown[], fetchImpl: Fetch = fetch): Promise<T> {
+export async function jsonRpc<T>(
+  url: string,
+  method: string,
+  params: unknown[],
+  fetchImpl: Fetch = fetch,
+): Promise<T> {
   const res = await fetchImpl(url, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
@@ -115,7 +129,8 @@ export async function checkSolanaTransfer(
   );
   if (!tx?.meta || tx.blockTime === null) return { state: 'pending' };
   if (tx.meta.err !== null) return { state: 'failed' };
-  const received = balanceOf(tx.meta.postTokenBalances, mint, owner) - balanceOf(tx.meta.preTokenBalances, mint, owner);
+  const received =
+    balanceOf(tx.meta.postTokenBalances, mint, owner) - balanceOf(tx.meta.preTokenBalances, mint, owner);
   return { state: 'ok', timestamp: tx.blockTime, amount: received > 0n ? received : 0n };
 }
 
