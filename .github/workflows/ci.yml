@@ -46,33 +46,32 @@ jobs:
             npm install --no-audit --no-fund
           fi
 
-      # Without a lock file in the repo, keep the one this run resolved so it
-      # can be committed.
-      - name: Keep the resolved lock file
-        if: hashFiles('package-lock.json') != '' && github.event_name == 'pull_request'
-        uses: actions/upload-artifact@v4
-        with:
-          name: package-lock
-          path: package-lock.json
+      # Without a lock file in the repo, print the one this run resolved
+      # (gzip + base64 between markers) so it can be committed.
+      - name: Print the resolved lock file
+        if: github.event_name == 'pull_request'
+        run: |
+          if ! git ls-files --error-unmatch package-lock.json > /dev/null 2>&1; then
+            echo "LOCKFILE-BEGIN"
+            gzip -9c package-lock.json | base64 -w0
+            echo
+            echo "LOCKFILE-END"
+          fi
 
       - name: Lint
         run: npm run lint
 
-      # On failure, the formatted version is kept as a patch to apply.
+      # On failure, the fix is printed as a patch (gzip + base64) to apply.
       - name: Check formatting
         run: |
           if ! npm run format; then
             npx prettier --write . > /dev/null
-            git diff > format.patch
+            echo "FORMAT-PATCH-BEGIN"
+            git diff | gzip -9c | base64 -w0
+            echo
+            echo "FORMAT-PATCH-END"
             exit 1
           fi
-
-      - name: Keep the formatting patch
-        if: failure() && hashFiles('format.patch') != ''
-        uses: actions/upload-artifact@v4
-        with:
-          name: format-patch
-          path: format.patch
 
       - name: Typecheck
         run: npm run typecheck
