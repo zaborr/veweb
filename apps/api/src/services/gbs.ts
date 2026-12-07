@@ -1,6 +1,6 @@
-import { accessEntries, accounts, gbAdmins, gbs, orders } from '@veweb/db';
+import { accessEntries, accounts, cartItems, gbAdmins, gbs, orderItems, orders } from '@veweb/db';
 import { gbAccess, localized, slugify, type Lang } from '@veweb/domain';
-import { and, asc, eq, inArray, isNull, ne, sql } from 'drizzle-orm';
+import { and, asc, eq, inArray, isNotNull, isNull, ne, sql } from 'drizzle-orm';
 import type { Account, Deps } from '../context';
 import { ApiError } from '../lib/errors';
 import { normalizeEmail } from './accounts';
@@ -274,4 +274,36 @@ export async function teamOf(deps: Pick<Deps, 'db'>, gbId: string) {
     .innerJoin(accounts, eq(accounts.id, gbAdmins.accountId))
     .where(and(eq(gbAdmins.gbId, gbId), eq(accounts.isRoot, false)))
     .orderBy(asc(accounts.email));
+}
+
+/** Units ordered in a GB (orders that go ahead; testing fees are not units). */
+export async function unitsOrdered(deps: Pick<Deps, 'db'>, gbId: string): Promise<number> {
+  const [row] = await deps.db
+    .select({ units: sql<number>`coalesce(sum(${orderItems.quantity}), 0)::int` })
+    .from(orderItems)
+    .innerJoin(orders, eq(orders.id, orderItems.orderId))
+    .where(and(eq(orders.gbId, gbId), ne(orders.status, 'cancelled'), isNotNull(orderItems.variantId)));
+  return row?.units ?? 0;
+}
+
+/** What closing a GB leaves behind, to show before doing it. */
+export async function closePreview(deps: Pick<Deps, 'db'>, gb: Gb) {
+  const [unpaid] = await deps.db
+    .select({
+      orders: sql<number>`count(*)::int`,
+      cents: sql<number>`coalesce(sum(greatest(${orders.totalCents} - ${orders.paidCents}, 0)), 0)::int`,
+    })
+    .from(orders)
+    .where(and(eq(orders.gbId, gb.id), inArray(orders.status, ['awaiting_payment', 'payment_review'])));
+  const [carts] = await deps.db
+    .select({ people: sql<number>`count(distinct ${cartItems.accountId})::int` })
+    .from(cartItems)
+    .where(eq(cartItems.gbId, gb.id));
+  return {
+    unpaidOrders: unpaid?.orders ?? 0,
+    unpaidCents: unpaid?.cents ?? 0,
+    cartsWithItems: carts?.people ?? 0,
+    units: await unitsOrdered(deps, gb.id),
+    minUnits: gb.minUnits,
+  };
 }

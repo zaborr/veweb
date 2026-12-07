@@ -9,6 +9,7 @@ import { idParam, readBody } from '../lib/validate';
 import { audit } from '../services/audit';
 import {
   accountByEmail,
+  closePreview,
   createGb,
   teamGb,
   teamOf,
@@ -95,6 +96,13 @@ export function staffRoutes() {
     const gb = await createGb(deps, actor, body.name);
     await audit(deps, actor, 'gb.create', { gbId: gb.id, details: { name: gb.name } });
     return c.json({ gb: staffGb(gb) }, 201);
+  });
+
+  /** What closing the GB leaves behind: unpaid orders, carts, units against the minimum. */
+  app.get('/gbs/:id/close-preview', async (c) => {
+    const deps = c.get('deps');
+    const gb = await managedGb(deps, requireElevated(c), idParam(c.req.param('id')));
+    return c.json(await closePreview(deps, gb));
   });
 
   /** The GB's team: anyone running it sees it; superadmins and organisers change it. */

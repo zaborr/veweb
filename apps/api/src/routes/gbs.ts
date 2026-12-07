@@ -3,7 +3,7 @@ import { requireAccount } from '../auth/session';
 import type { AppEnv } from '../context';
 import { requestLang } from '../lib/lang';
 import { catalogOf } from '../services/catalog';
-import { gbForAccount, gbsFor, publicGb } from '../services/gbs';
+import { gbForAccount, gbsFor, publicGb, unitsOrdered } from '../services/gbs';
 
 /** What customers see: the GBs open to them. */
 export function gbRoutes() {
@@ -19,8 +19,11 @@ export function gbRoutes() {
   });
 
   app.get('/:slug', async (c) => {
-    const { gb, access } = await gbForAccount(c.get('deps'), requireAccount(c), c.req.param('slug'));
-    return c.json({ gb: publicGb(gb, access, requestLang(c)) });
+    const deps = c.get('deps');
+    const { gb, access } = await gbForAccount(deps, requireAccount(c), c.req.param('slug'));
+    // With a minimum, everyone sees how far the GB has got.
+    const units = gb.minUnits ? await unitsOrdered(deps, gb.id) : null;
+    return c.json({ gb: { ...publicGb(gb, access, requestLang(c)), units } });
   });
 
   app.get('/:slug/catalog', async (c) => {

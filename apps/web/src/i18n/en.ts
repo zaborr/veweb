@@ -778,4 +778,11 @@ export const en: Record<string, string> = {
   'Comprobar otra vez en la blockchain': 'Check again on the blockchain',
   '¿Borrar el pedido #{number} para siempre?': 'Delete order #{number} for good?',
   'Borrar el pedido…': 'Delete the order…',
+  "Mínimo alcanzado": "Minimum reached",
+  "Mínimo para que salga": "Minimum for it to go ahead",
+  "{units} de {goal} unidades": "{units} of {goal} units",
+  "Pedidos sin pagar: {n} ({a})": "Unpaid orders: {n} ({a})",
+  "Personas con algo en el carrito: {n}": "People with something in their cart: {n}",
+  "Unidades: {units} de {goal} mínimas": "Units: {units} of a minimum of {goal}",
+  "Cerrar ahora": "Close now",
 };

@@ -22,7 +22,7 @@ import {
   type ProductInput,
   type StaffGb,
 } from '../features/gbs/api';
-import { errorMessage } from '../lib/api';
+import { api, errorMessage } from '../lib/api';
 import { SummaryTiles } from './staffOrders';
 import { day, money } from '../lib/format';
 import { t } from '../i18n';
@@ -167,6 +167,56 @@ const STATUS_ACTIONS: Record<
   finished: [],
 };
 
+/** Before closing: what is left unpaid, who has a cart, and the minimum. */
+function ClosePreview({
+  gbId,
+  currency,
+  busy,
+  onClose,
+  onCancel,
+}: {
+  gbId: string;
+  currency: string;
+  busy: boolean;
+  onClose: () => void;
+  onCancel: () => void;
+}) {
+  const preview = useQuery({
+    queryKey: ['staff', 'gb', gbId, 'close-preview'],
+    queryFn: () =>
+      api<{ unpaidOrders: number; unpaidCents: number; cartsWithItems: number; units: number; minUnits: number | null }>(
+        `/staff/gbs/${gbId}/close-preview`,
+      ),
+  });
+  const p = preview.data;
+  return (
+    <div className="flex flex-col gap-3 rounded-[12px] border border-warn-line bg-warn-soft p-4 text-warn-ink">
+      <strong>{t('¿Cerrar el GB? No se aceptarán más pedidos.')}</strong>
+      {p && (
+        <ul className="m-0 flex flex-col gap-1 pl-5">
+          <li>
+            {t('Pedidos sin pagar: {n} ({a})', { n: p.unpaidOrders, a: money(p.unpaidCents, currency) })}
+          </li>
+          <li>{t('Personas con algo en el carrito: {n}', { n: p.cartsWithItems })}</li>
+          {p.minUnits !== null && (
+            <li>
+              {t('Unidades: {units} de {goal} mínimas', { units: p.units, goal: p.minUnits })}
+            </li>
+          )}
+        </ul>
+      )}
+      <div className="flex flex-wrap gap-2">
+        <Button busy={busy} onClick={onClose}>
+          {t('Cerrar ahora')}
+        </Button>
+        <Button tone="secondary" onClick={onCancel}>
+          {t('Volver')}
+        </Button>
+      </div>
+    </div>
+  );
+}
+
 export function StaffGbPage() {
   const { id, gb } = useStaffGb();
   const queryClient = useQueryClient();
@@ -174,6 +224,7 @@ export function StaffGbPage() {
     mutationFn: (action: 'open' | 'close' | 'finish') => staffApi.setStatus(id, action),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['staff'] }),
   });
+  const [closing, setClosing] = useState(false);
 
   if (gb.isError) return <Notice tone="danger">{errorMessage(gb.error)}</Notice>;
   if (!gb.data) return <p className="m-0 text-ink-muted">{t('Cargando…')}</p>;
@@ -197,11 +248,10 @@ export function StaffGbPage() {
                 tone={a.action === 'open' ? 'primary' : 'secondary'}
                 busy={status.isPending}
                 onClick={() => {
-                  if (
-                    a.action === 'close' &&
-                    !window.confirm(t('¿Cerrar el GB? No se aceptarán más pedidos.'))
-                  )
+                  if (a.action === 'close') {
+                    setClosing(true);
                     return;
+                  }
                   status.mutate(a.action);
                 }}
               >
@@ -212,6 +262,15 @@ export function StaffGbPage() {
           ))}
           {data.status === 'finished' && <p className="m-0 text-ink-muted">{t('Este GB está terminado.')}</p>}
         </div>
+        {closing && data.status === 'open' && (
+          <ClosePreview
+            gbId={id}
+            currency={data.currency}
+            busy={status.isPending}
+            onClose={() => status.mutate('close', { onSuccess: () => setClosing(false) })}
+            onCancel={() => setClosing(false)}
+          />
+        )}
       </Card>
       <SettingsForm gb={data} />
       <TeamCard gbId={data.id} />
