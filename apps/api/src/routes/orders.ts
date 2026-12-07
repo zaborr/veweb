@@ -222,7 +222,10 @@ export function customerOrderRoutes() {
       await deps.db.update(orders).set({ labelFileId: row.id }).where(eq(orders.id, order.id));
       const [gb] = await deps.db.select().from(gbs).where(eq(gbs.id, order.gbId));
       await notify(deps, await gbManagers(deps, order.gbId), {
-        title: msg('{gb}: ya está la etiqueta del pedido #{number}', { gb: gb?.name ?? '', number: order.number }),
+        title: msg('{gb}: ya está la etiqueta del pedido #{number}', {
+          gb: gb?.name ?? '',
+          number: order.number,
+        }),
         link: `/staff/gb/${order.gbId}/pedido/${order.id}`,
       });
       return c.body(null, 204);

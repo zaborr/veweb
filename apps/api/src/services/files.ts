@@ -55,7 +55,8 @@ export function saveLabel(deps: Deps, actor: Account, gbId: string, bytes: Uint8
     throw ApiError.badRequest('file_too_big', 'El archivo pesa demasiado: el máximo son 20 MB.');
   }
   const type = pdfType(bytes) ?? imageType(bytes);
-  if (bytes.length > 0 && !type) throw ApiError.badRequest('bad_file', 'Sube la etiqueta en PDF o como foto.');
+  if (bytes.length > 0 && !type)
+    throw ApiError.badRequest('bad_file', 'Sube la etiqueta en PDF o como foto.');
   return saveFile(deps, actor, gbId, 'label', bytes, type);
 }
 

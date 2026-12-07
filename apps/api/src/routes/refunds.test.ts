@@ -88,7 +88,9 @@ describe.skipIf(!TEST_DATABASE_URL)('refunds', () => {
       });
     };
     expect((await upload()).status).toBe(409);
-    expect((await admin.call('POST', `/staff/gbs/${gb.id}/orders/${order.id}/label-request`, {})).status).toBe(204);
+    expect(
+      (await admin.call('POST', `/staff/gbs/${gb.id}/orders/${order.id}/label-request`, {})).status,
+    ).toBe(204);
     expect((await ana.call('GET', `/orders/${order.id}`)).body?.order).toMatchObject({
       labelRequested: true,
       hasLabel: false,
