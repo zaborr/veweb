@@ -242,4 +242,7 @@ export const en: Record<string, string> = {
   'Pago por revisar': 'Payment to review',
   Enviado: 'Shipped',
   Cancelado: 'Cancelled',
+  "Este pedido no tiene nada que devolver.": "This order has nothing to refund.",
+  "El pedido acaba de cambiar. Vuelve a intentarlo.": "The order has just changed. Try again.",
+  "Te hemos devuelto {amount} {currency} del pedido #{number}": "We have refunded {amount} {currency} of order #{number}",
 };

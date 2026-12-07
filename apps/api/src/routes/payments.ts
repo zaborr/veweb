@@ -1,5 +1,6 @@
 import { isLang, msg } from '@veweb/domain';
 import { EXPORT_SCOPES, exportOrders } from '../services/export';
+import { markRefunded, refundsOf } from '../services/refunds';
 import { accounts, orders } from '@veweb/db';
 import { and, count, desc, eq, inArray, lt, sql, sum } from 'drizzle-orm';
 import { Hono } from 'hono';
@@ -86,6 +87,7 @@ export function staffOrderRoutes() {
       orderedCents: live.reduce((s, r) => s + Number(r.total ?? 0), 0),
       paidCents: live.reduce((s, r) => s + Number(r.paid ?? 0), 0),
       unpaidOver48h: old?.n ?? 0,
+      toRefund: (await refundsOf(deps, gb)).length,
     });
   });
 
@@ -122,6 +124,22 @@ export function staffOrderRoutes() {
         createdAt: order.createdAt,
       })),
     });
+  });
+
+  /** Money to give back: cancelled after paying, or paid too much. */
+  app.get('/gbs/:id/refunds', async (c) => {
+    const deps = c.get('deps');
+    const gb = await managedGb(deps, requireElevated(c), idParam(c.req.param('id')));
+    return c.json({ refunds: await refundsOf(deps, gb) });
+  });
+
+  app.post('/gbs/:id/orders/:orderId/refund', async (c) => {
+    const deps = c.get('deps');
+    const actor = requireElevated(c);
+    const gb = await managedGb(deps, actor, idParam(c.req.param('id')));
+    const body = await readBody(c, z.object({ amountCents: z.number().int().positive().optional() }));
+    await markRefunded(deps, actor, gb, idParam(c.req.param('orderId')), body.amountCents);
+    return c.body(null, 204);
   });
 
   /** The orders as a file (Excel, CSV) or as text to paste into a spreadsheet. */

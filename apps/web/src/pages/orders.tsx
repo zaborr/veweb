@@ -759,6 +759,11 @@ export function OrderPage() {
             {t('Pagado hasta ahora:')} {money(o.paidCents, o.currency)}
           </p>
         )}
+        {o.refundedCents > 0 && (
+          <p className="m-0 text-sm text-ink-muted">
+            {t('Te hemos devuelto {a}.', { a: money(o.refundedCents, o.currency) })}
+          </p>
+        )}
       </Card>
       {o.status === 'awaiting_payment' && (
         <Button
