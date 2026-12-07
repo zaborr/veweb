@@ -1,6 +1,6 @@
 import { parseCents } from '@veweb/domain';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { getRouteApi, Link } from '@tanstack/react-router';
+import { getRouteApi, Link, useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 import { GbTabs } from '../components/StaffShell';
 import { Badge, Button, buttonClass, Card, Field, Notice } from '../components/ui';
@@ -238,10 +238,12 @@ function PaymentReview({
   const [amount, setAmount] = useState('');
   const [note, setNote] = useState('');
   const act = useMutation({
-    mutationFn: (kind: 'accept' | 'partial' | 'reject') =>
-      kind === 'reject'
-        ? ordersApi.reject(payment.id, note)
-        : ordersApi.accept(payment.id, kind === 'partial' ? (parseCents(amount) ?? undefined) : undefined),
+    mutationFn: (kind: 'accept' | 'partial' | 'reject' | 'recheck') =>
+      kind === 'recheck'
+        ? api(`/staff/payments/${payment.id}/recheck`, { body: {} })
+        : kind === 'reject'
+          ? ordersApi.reject(payment.id, note)
+          : ordersApi.accept(payment.id, kind === 'partial' ? (parseCents(amount) ?? undefined) : undefined),
     onSuccess: onDone,
   });
   const check = CHECK_TEXT[payment.check];
@@ -271,6 +273,18 @@ function PaymentReview({
         {!payment.txHash && payment.kind === 'crypto' && (
           <span>{t('El cliente no encontró el hash: búscalo por importe y hora.')}</span>
         )}
+        {payment.kind === 'crypto' &&
+          payment.txHash &&
+          ['failed', 'short', 'over', 'manual'].includes(payment.check) && (
+            <button
+              type="button"
+              className="min-h-11 self-start font-semibold underline"
+              disabled={act.isPending}
+              onClick={() => act.mutate('recheck')}
+            >
+              {t('Comprobar otra vez en la blockchain')}
+            </button>
+          )}
       </div>
       {act.isError && <Notice tone="danger">{errorMessage(act.error)}</Notice>}
       {mode === 'idle' && (
@@ -343,6 +357,14 @@ export function StaffOrderPage() {
   const cancel = useMutation({
     mutationFn: (reason: string) => ordersApi.staffCancel(id, orderId, reason),
     onSuccess: refresh,
+  });
+  const navigate = useNavigate();
+  const remove = useMutation({
+    mutationFn: () => api(`/staff/gbs/${id}/orders/${orderId}`, { method: 'DELETE' }),
+    onSuccess: async () => {
+      await refresh();
+      await navigate({ to: '/staff/gb/$id/pedidos', params: { id } });
+    },
   });
   if (data.isError) return <Notice tone="danger">{errorMessage(data.error)}</Notice>;
   if (!data.data) return <p className="m-0 text-ink-muted">{t('Cargando…')}</p>;
@@ -434,6 +456,21 @@ export function StaffOrderPage() {
             >
               {t('Cancelar el pedido…')}
             </Button>
+          )}
+          {o.status === 'cancelled' && o.paidCents <= o.refundedCents && (
+            <>
+              {remove.isError && <Notice tone="danger">{errorMessage(remove.error)}</Notice>}
+              <Button
+                tone="danger"
+                busy={remove.isPending}
+                onClick={() => {
+                  if (window.confirm(t('¿Borrar el pedido #{number} para siempre?', { number: o.number })))
+                    remove.mutate();
+                }}
+              >
+                {t('Borrar el pedido…')}
+              </Button>
+            </>
           )}
         </div>
         <aside className="flex flex-[1_1_300px] flex-col gap-4">

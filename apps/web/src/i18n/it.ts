@@ -781,4 +781,7 @@ export const it: Record<string, string> = {
   'Sin envío (entrega en mano)': 'Senza spedizione (consegna a mano)',
   'quedan {n}': 'restano {n}',
   'Crear el pedido': "Crea l'ordine",
+  'Comprobar otra vez en la blockchain': 'Verifica di nuovo sulla blockchain',
+  '¿Borrar el pedido #{number} para siempre?': "Eliminare l'ordine #{number} per sempre?",
+  'Borrar el pedido…': "Elimina l'ordine…",
 };

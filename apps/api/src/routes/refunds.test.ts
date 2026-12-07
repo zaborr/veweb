@@ -53,4 +53,23 @@ describe.skipIf(!TEST_DATABASE_URL)('refunds', () => {
     // Nothing left: a second time is refused.
     expect((await admin.call('POST', `/staff/gbs/${gb.id}/orders/${order.id}/refund`, {})).status).toBe(409);
   });
+
+  it('deletes a cancelled order only when no money is left in it', async () => {
+    const { admin, gb, ana, order } = await setup();
+    const del = () => admin.call('DELETE', `/staff/gbs/${gb.id}/orders/${order.id}`);
+    expect((await del()).status).toBe(409);
+    await ana.call('POST', `/orders/${order.id}/cancel`, {});
+    expect((await del()).status).toBe(204);
+    expect((await ana.call('GET', `/orders/${order.id}`)).status).toBe(404);
+  });
+
+  it('checks a crypto payment again only when it needs it', async () => {
+    const { admin, ana, order } = await setup();
+    const manual = await ana.call('POST', `/orders/${order.id}/payments`, {
+      methodId: (await ana.call('GET', `/orders/${order.id}`)).body?.order.paymentMethods[0].id,
+    });
+    expect((await admin.call('POST', `/staff/payments/${manual.body?.payment.id}/recheck`, {})).status).toBe(
+      409,
+    );
+  });
 });

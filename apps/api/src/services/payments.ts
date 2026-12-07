@@ -99,6 +99,26 @@ async function managedPayment(deps: Deps, actor: Account, paymentId: string) {
  * An admin accepts a payment, counting `acceptedCents` (by default what was
  * expected). The order is paid once the payments cover its total.
  */
+/**
+ * Checks a crypto payment on the blockchain again (the worker does it within
+ * a minute), for one that came out wrong or was left for a person: a
+ * transfer that was still on its way, or a node that answered badly.
+ */
+export async function recheckPayment(deps: Deps, actor: Account, paymentId: string) {
+  const { payment } = await managedPayment(deps, actor, paymentId);
+  if (payment.decision) throw ApiError.conflict('decided', 'Este pago ya está revisado.');
+  if (payment.kind !== 'crypto' || !payment.txHash) {
+    throw ApiError.conflict('not_crypto', 'Solo se comprueban de nuevo los pagos en cripto.');
+  }
+  if (!['failed', 'short', 'over', 'manual'].includes(payment.check)) {
+    throw ApiError.conflict('not_rechecked', 'Este pago no hace falta comprobarlo de nuevo.');
+  }
+  await deps.db
+    .update(payments)
+    .set({ check: 'pending', checkAttempts: 0, nextCheckAt: deps.now() })
+    .where(and(eq(payments.id, payment.id), isNull(payments.decision)));
+}
+
 export async function acceptPayment(deps: Deps, actor: Account, paymentId: string, acceptedCents?: number) {
   const { payment, order } = await managedPayment(deps, actor, paymentId);
   if (payment.decision) throw ApiError.conflict('decided', 'Este pago ya está revisado.');

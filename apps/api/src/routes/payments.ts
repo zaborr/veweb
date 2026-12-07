@@ -13,12 +13,13 @@ import { requestLang } from '../lib/lang';
 import { idParam, readBody } from '../lib/validate';
 import { audit } from '../services/audit';
 import { accountByEmail, managedGb } from '../services/gbs';
-import { cancelOrder, createOrderFor, orderView, ownOrder } from '../services/orders';
+import { cancelOrder, createOrderFor, deleteOrder, orderView, ownOrder } from '../services/orders';
 import { notify } from '../services/notify';
 import {
   acceptPayment,
   paymentsOf,
   paymentsToReview,
+  recheckPayment,
   rejectPayment,
   reportPayment,
 } from '../services/payments';
@@ -226,6 +227,25 @@ export function staffOrderRoutes() {
     return c.json({
       payments: list.map((p) => ({ ...p, order: info.find((o) => o.id === p.orderId) ?? null })),
     });
+  });
+
+  app.post('/payments/:paymentId/recheck', async (c) => {
+    await recheckPayment(c.get('deps'), requireElevated(c), idParam(c.req.param('paymentId')));
+    return c.body(null, 204);
+  });
+
+  app.delete('/gbs/:id/orders/:orderId', async (c) => {
+    const deps = c.get('deps');
+    const actor = requireElevated(c);
+    const gb = await managedGb(deps, actor, idParam(c.req.param('id')));
+    const order = await deleteOrder(deps, gb, idParam(c.req.param('orderId')));
+    await audit(deps, actor, 'order.delete', {
+      gbId: gb.id,
+      type: 'order',
+      id: order.id,
+      details: { number: order.number },
+    });
+    return c.body(null, 204);
   });
 
   app.post('/payments/:paymentId/accept', async (c) => {

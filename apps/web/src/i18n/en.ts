@@ -775,4 +775,7 @@ export const en: Record<string, string> = {
   'Sin envío (entrega en mano)': 'No shipping (hand delivery)',
   'quedan {n}': '{n} left',
   'Crear el pedido': 'Create the order',
+  'Comprobar otra vez en la blockchain': 'Check again on the blockchain',
+  '¿Borrar el pedido #{number} para siempre?': 'Delete order #{number} for good?',
+  'Borrar el pedido…': 'Delete the order…',
 };
