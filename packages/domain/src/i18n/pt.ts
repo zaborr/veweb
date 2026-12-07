@@ -202,5 +202,5 @@ export const pt: Record<string, string> = {
   'Ya hay una tarea en marcha. Espera a que termine.': 'Já há uma tarefa em curso. Espera que termine.',
   'Esta categoría no existe.': 'Esta categoria não existe.',
   'Esta parte es solo para administradores.': 'Esta parte é só para administradores.',
-  "{name} se ha cerrado: ha llegado su fecha de cierre.": "{name} fechou: chegou a data de fecho.",
+  '{name} se ha cerrado: ha llegado su fecha de cierre.': '{name} fechou: chegou a data de fecho.',
 };

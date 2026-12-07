@@ -111,7 +111,12 @@ export async function closeDueGbs(db: Database, now: Date): Promise<number> {
   for (const gb of closed) {
     const admins = await db.select({ id: gbAdmins.accountId }).from(gbAdmins).where(eq(gbAdmins.gbId, gb.id));
     for (const admin of admins) {
-      await inbox(db, admin.id, msg('{name} se ha cerrado: ha llegado su fecha de cierre.', { name: gb.name }), `/staff/gb/${gb.id}`);
+      await inbox(
+        db,
+        admin.id,
+        msg('{name} se ha cerrado: ha llegado su fecha de cierre.', { name: gb.name }),
+        `/staff/gb/${gb.id}`,
+      );
     }
   }
   return closed.length;
