@@ -68,6 +68,8 @@ describe.skipIf(!TEST_DATABASE_URL)('refunds', () => {
     const manual = await ana.call('POST', `/orders/${order.id}/payments`, {
       methodId: (await ana.call('GET', `/orders/${order.id}`)).body?.order.paymentMethods[0].id,
     });
-    expect((await admin.call('POST', `/staff/payments/${manual.body?.payment.id}/recheck`, {})).status).toBe(409);
+    expect((await admin.call('POST', `/staff/payments/${manual.body?.payment.id}/recheck`, {})).status).toBe(
+      409,
+    );
   });
 });

@@ -242,8 +242,8 @@ function PaymentReview({
       kind === 'recheck'
         ? api(`/staff/payments/${payment.id}/recheck`, { body: {} })
         : kind === 'reject'
-        ? ordersApi.reject(payment.id, note)
-        : ordersApi.accept(payment.id, kind === 'partial' ? (parseCents(amount) ?? undefined) : undefined),
+          ? ordersApi.reject(payment.id, note)
+          : ordersApi.accept(payment.id, kind === 'partial' ? (parseCents(amount) ?? undefined) : undefined),
     onSuccess: onDone,
   });
   const check = CHECK_TEXT[payment.check];

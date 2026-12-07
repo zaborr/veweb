@@ -239,7 +239,12 @@ export function staffOrderRoutes() {
     const actor = requireElevated(c);
     const gb = await managedGb(deps, actor, idParam(c.req.param('id')));
     const order = await deleteOrder(deps, gb, idParam(c.req.param('orderId')));
-    await audit(deps, actor, 'order.delete', { gbId: gb.id, type: 'order', id: order.id, details: { number: order.number } });
+    await audit(deps, actor, 'order.delete', {
+      gbId: gb.id,
+      type: 'order',
+      id: order.id,
+      details: { number: order.number },
+    });
     return c.body(null, 204);
   });
 
