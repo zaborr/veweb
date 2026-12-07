@@ -786,4 +786,7 @@ export const pt: Record<string, string> = {
   'Personas con algo en el carrito: {n}': 'Pessoas com algo no carrinho: {n}',
   'Unidades: {units} de {goal} mínimas': 'Unidades: {units} de um mínimo de {goal}',
   'Cerrar ahora': 'Fechar agora',
+  'Transportista (opcional)': 'Transportadora (opcional)',
+  'Seguir el envío': 'Seguir o envio',
+  'Corregir el seguimiento': 'Corrigir o seguimento',
 };

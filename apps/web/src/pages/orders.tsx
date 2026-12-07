@@ -776,8 +776,23 @@ export function OrderPage() {
                       {s.key === 'placed'
                         ? day(o.createdAt)
                         : s.key === 'shipped' && o.tracking
-                          ? t('Seguimiento: {tracking}', { tracking: o.tracking })
+                          ? t('Seguimiento: {tracking}', {
+                              tracking: [o.carrier, o.tracking].filter(Boolean).join(' '),
+                            })
                           : s.sub}
+                      {s.key === 'shipped' && o.trackingUrl && (
+                        <>
+                          {' · '}
+                          <a
+                            href={o.trackingUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="font-semibold text-action"
+                          >
+                            {t('Seguir el envío')}
+                          </a>
+                        </>
+                      )}
                     </span>
                   </div>
                 </li>

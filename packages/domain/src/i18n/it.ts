@@ -261,4 +261,6 @@ export const it: Record<string, string> = {
   'Este pago no hace falta comprobarlo de nuevo.': 'Questo pagamento non va verificato di nuovo.',
   'Solo se borran pedidos cancelados sin dinero pendiente de devolver.':
     'Si eliminano solo ordini annullati senza soldi da restituire.',
+  'Solo se corrige el seguimiento de pedidos enviados.':
+    'Si corregge solo il tracciamento degli ordini spediti.',
 };

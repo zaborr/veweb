@@ -100,6 +100,21 @@ describe.skipIf(!TEST_DATABASE_URL)('payments', () => {
     expect((await ana.call('GET', `/orders/${id}`)).body?.order).toMatchObject({
       status: 'shipped',
       tracking: 'PK123',
+      trackingUrl: 'https://t.17track.net/en#nums=PK123',
+    });
+    // The carrier and number can be corrected after shipping.
+    expect(
+      (
+        await admin.call('PUT', `/staff/gbs/${gb.id}/orders/${id}/tracking`, {
+          carrier: 'Correos',
+          tracking: 'PQ9',
+        })
+      ).status,
+    ).toBe(204);
+    expect((await ana.call('GET', `/orders/${id}`)).body?.order).toMatchObject({
+      carrier: 'Correos',
+      tracking: 'PQ9',
+      trackingUrl: expect.stringContaining('correos.es'),
     });
   });
 

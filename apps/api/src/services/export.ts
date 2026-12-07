@@ -115,7 +115,7 @@ function ordersSheet(rows: Row[], lang: Lang): Sheet {
         money(order.shippingCents),
         money(order.totalCents),
         money(order.paidCents),
-        text(order.tracking),
+        text([order.carrier, order.tracking].filter(Boolean).join(' ')),
       ]),
     ],
   };

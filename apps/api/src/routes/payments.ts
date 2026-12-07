@@ -277,10 +277,21 @@ export function staffOrderRoutes() {
     const deps = c.get('deps');
     const actor = requireElevated(c);
     const gb = await managedGb(deps, actor, idParam(c.req.param('id')));
-    const body = await readBody(c, z.object({ tracking: z.string().trim().max(100).optional() }));
+    const body = await readBody(
+      c,
+      z.object({
+        tracking: z.string().trim().max(100).optional(),
+        carrier: z.string().trim().max(60).optional(),
+      }),
+    );
     const [order] = await deps.db
       .update(orders)
-      .set({ status: 'shipped', shippedAt: deps.now(), tracking: body.tracking || null })
+      .set({
+        status: 'shipped',
+        shippedAt: deps.now(),
+        tracking: body.tracking || null,
+        carrier: body.carrier || null,
+      })
       .where(
         and(
           eq(orders.id, idParam(c.req.param('orderId'))),
@@ -296,6 +307,31 @@ export function staffOrderRoutes() {
       body: order.tracking ? msg('Número de seguimiento: {tracking}', { tracking: order.tracking }) : '',
       link: `/pedidos/${order.id}`,
     });
+    return c.body(null, 204);
+  });
+
+  /** Corrects the carrier or tracking number of a shipped order. */
+  app.put('/gbs/:id/orders/:orderId/tracking', async (c) => {
+    const deps = c.get('deps');
+    const actor = requireElevated(c);
+    const gb = await managedGb(deps, actor, idParam(c.req.param('id')));
+    const body = await readBody(
+      c,
+      z.object({ tracking: z.string().trim().max(100), carrier: z.string().trim().max(60) }),
+    );
+    const [order] = await deps.db
+      .update(orders)
+      .set({ tracking: body.tracking || null, carrier: body.carrier || null })
+      .where(
+        and(
+          eq(orders.id, idParam(c.req.param('orderId'))),
+          eq(orders.gbId, gb.id),
+          eq(orders.status, 'shipped'),
+        ),
+      )
+      .returning({ id: orders.id });
+    if (!order) throw ApiError.conflict('not_shipped', 'Solo se corrige el seguimiento de pedidos enviados.');
+    await audit(deps, actor, 'order.tracking', { gbId: gb.id, type: 'order', id: order.id, details: body });
     return c.body(null, 204);
   });
 

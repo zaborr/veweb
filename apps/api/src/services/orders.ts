@@ -9,7 +9,7 @@ import {
   termsAcceptances,
   testingEntries,
 } from '@veweb/db';
-import { localized, orderTotals, takesOrders, tr, type Lang } from '@veweb/domain';
+import { localized, orderTotals, takesOrders, tr, trackingUrl, type Lang } from '@veweb/domain';
 import { and, asc, desc, eq, inArray, isNull, or, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import type { Account, Deps } from '../context';
@@ -364,6 +364,8 @@ export async function orderView(deps: Deps, order: OrderRow, withPaymentMethods:
       ? (JSON.parse(decryptText(deps.dataKey, order.addressData)) as AddressData)
       : null,
     tracking: order.tracking,
+    carrier: order.carrier,
+    trackingUrl: trackingUrl(order.carrier, order.tracking),
     // Reasons written by the system are translated; an organiser's stays as written.
     cancelReason: order.cancelReason === null ? null : tr(lang, order.cancelReason),
     createdAt: order.createdAt,
