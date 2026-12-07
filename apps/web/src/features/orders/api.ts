@@ -60,6 +60,8 @@ export interface Order {
   paidCents: number;
   refundedCents: number;
   needsAddress: boolean;
+  labelRequested: boolean;
+  hasLabel: boolean;
   gbSlug: string | null;
   changeable: boolean;
   change: {

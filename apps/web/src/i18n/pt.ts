@@ -808,4 +808,12 @@ export const pt: Record<string, string> = {
   'Aprobar el cambio': 'Aprovar a alteração',
   '¿Por qué no? (lo verá el cliente)': 'Porque não? (o cliente vai ver)',
   'Rechazar el cambio…': 'Rejeitar a alteração…',
+  "Tu etiqueta de envío": "A tua etiqueta de envio",
+  "Ya la tenemos. Si te has equivocado, sube otra.": "Já a temos. Se te enganaste, carrega outra.",
+  "El organizador te pide la etiqueta de envío. Súbela en PDF o como foto.": "O organizador pede-te a etiqueta de envio. Carrega-a em PDF ou como foto.",
+  "Subir otra": "Carregar outra",
+  "Subir la etiqueta": "Carregar a etiqueta",
+  "Descargar la etiqueta del cliente": "Descarregar a etiqueta do cliente",
+  "Esperando la etiqueta del cliente.": "À espera da etiqueta do cliente.",
+  "Pedir la etiqueta de envío al cliente": "Pedir a etiqueta de envio ao cliente",
 };

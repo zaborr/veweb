@@ -1,4 +1,6 @@
-import { addresses, cartItems, gbs, paymentMethods, shippingZones } from '@veweb/db';
+import { addresses, cartItems, gbs, orders, paymentMethods, shippingZones } from '@veweb/db';
+import { bodyLimit } from 'hono/body-limit';
+import { saveLabel } from '../services/files';
 import { and, count, eq, sum } from 'drizzle-orm';
 import { Hono } from 'hono';
 import { z } from 'zod';
@@ -196,6 +198,36 @@ export function customerOrderRoutes() {
     await withdrawChange(deps, order);
     return c.body(null, 204);
   });
+
+  /** The customer's own shipping label, when the organisers asked for it. */
+  app.post(
+    '/orders/:id/label',
+    bodyLimit({
+      maxSize: 21 * 1024 * 1024,
+      onError: () => {
+        throw ApiError.badRequest('file_too_big', 'El archivo pesa demasiado: el máximo son 20 MB.');
+      },
+    }),
+    async (c) => {
+      const deps = c.get('deps');
+      const account = requireAccount(c);
+      const order = await ownOrder(deps, account, idParam(c.req.param('id')));
+      if (!order.labelRequestedAt || order.status === 'shipped' || order.status === 'cancelled') {
+        throw ApiError.conflict('no_label', 'Este pedido no necesita etiqueta.');
+      }
+      const form = await c.req.parseBody().catch(() => ({}) as Record<string, unknown>);
+      const file = form.file;
+      if (!(file instanceof File)) throw ApiError.badRequest('no_file', 'Elige el archivo de la etiqueta.');
+      const row = await saveLabel(deps, account, order.gbId, new Uint8Array(await file.arrayBuffer()));
+      await deps.db.update(orders).set({ labelFileId: row.id }).where(eq(orders.id, order.id));
+      const [gb] = await deps.db.select().from(gbs).where(eq(gbs.id, order.gbId));
+      await notify(deps, await gbManagers(deps, order.gbId), {
+        title: msg('{gb}: ya está la etiqueta del pedido #{number}', { gb: gb?.name ?? '', number: order.number }),
+        link: `/staff/gb/${order.gbId}/pedido/${order.id}`,
+      });
+      return c.body(null, 204);
+    },
+  );
 
   app.put('/orders/:id/address', async (c) => {
     const deps = c.get('deps');

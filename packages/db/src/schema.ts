@@ -518,6 +518,9 @@ export const orders = pgTable(
     tracking: text(),
     carrier: text(),
     /** What the customer asked to change the products to; an admin approves or rejects it. */
+    /** The organisers asked the customer for their own shipping label, and the file they uploaded. */
+    labelRequestedAt: timestamp({ withTimezone: true }),
+    labelFileId: uuid(),
     changeRequest: jsonb().$type<{ items: { variantId: string; quantity: number }[]; requestedAt: string }>(),
     /** Money sent back to the customer (paid too much, or cancelled after paying). */
     refundedCents: integer().notNull().default(0),

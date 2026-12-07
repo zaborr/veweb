@@ -274,4 +274,10 @@ export const it: Record<string, string> = {
   'Te devolveremos lo que pagaste de más.': 'Ti restituiremo quanto hai pagato in più.',
   'No tienes que hacer nada más.': 'Non devi fare altro.',
   'No hemos podido cambiar tu pedido #{number}': 'Non abbiamo potuto cambiare il tuo ordine #{number}',
+  "Este pedido no necesita etiqueta.": "Questo ordine non ha bisogno di etichetta.",
+  "Elige el archivo de la etiqueta.": "Scegli il file dell'etichetta.",
+  "Sube la etiqueta en PDF o como foto.": "Carica l'etichetta in PDF o come foto.",
+  "{gb}: ya está la etiqueta del pedido #{number}": "{gb}: è arrivata l'etichetta dell'ordine #{number}",
+  "Este pedido ya está enviado o cancelado.": "Questo ordine è già spedito o annullato.",
+  "Sube tu etiqueta de envío para el pedido #{number}": "Carica la tua etichetta di spedizione per l'ordine #{number}",
 };

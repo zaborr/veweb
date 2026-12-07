@@ -49,16 +49,26 @@ export function saveReport(deps: Deps, actor: Account, gbId: string, bytes: Uint
   return saveFile(deps, actor, gbId, 'report', bytes, type);
 }
 
+/** Saves a shipping label a customer uploads: a PDF or a photo, up to 20 MB. */
+export function saveLabel(deps: Deps, actor: Account, gbId: string, bytes: Uint8Array) {
+  if (bytes.length > MAX_REPORT_BYTES) {
+    throw ApiError.badRequest('file_too_big', 'El archivo pesa demasiado: el máximo son 20 MB.');
+  }
+  const type = pdfType(bytes) ?? imageType(bytes);
+  if (bytes.length > 0 && !type) throw ApiError.badRequest('bad_file', 'Sube la etiqueta en PDF o como foto.');
+  return saveFile(deps, actor, gbId, 'label', bytes, type);
+}
+
 async function saveFile(
   deps: Deps,
   actor: Account,
   gbId: string,
-  kind: 'image' | 'report',
+  kind: 'image' | 'report' | 'label',
   bytes: Uint8Array,
   type: { mime: string; ext: string } | null,
 ) {
   if (bytes.length === 0 || !type) throw ApiError.badRequest('empty_file', 'El archivo está vacío.');
-  const folder = kind === 'image' ? 'images' : 'reports';
+  const folder = kind === 'image' ? 'images' : kind === 'label' ? 'labels' : 'reports';
   const storageKey = join(folder, `${randomUUID()}.${type.ext}`);
   const root = resolve(deps.config.UPLOADS_DIR);
   await mkdir(join(root, folder), { recursive: true });
@@ -85,7 +95,7 @@ export function readImage(deps: Deps, id: string) {
 }
 
 /** A stored file of one kind and its bytes, or a 404. */
-export async function readFileOfKind(deps: Deps, id: string, kind: 'image' | 'report') {
+export async function readFileOfKind(deps: Deps, id: string, kind: 'image' | 'report' | 'label') {
   const [row] = await deps.db.select().from(files).where(eq(files.id, id));
   if (!row || row.kind !== kind) throw ApiError.notFound();
   const root = resolve(deps.config.UPLOADS_DIR);

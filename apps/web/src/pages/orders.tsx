@@ -28,7 +28,7 @@ import {
   type Order,
   type PaymentMethodView,
 } from '../features/orders/api';
-import { api, errorMessage } from '../lib/api';
+import { api, apiUpload, errorMessage } from '../lib/api';
 import { day, money } from '../lib/format';
 import { t } from '../i18n';
 
@@ -664,6 +664,39 @@ const NOW_TEXT: Record<
   cancelled: { title: t('Cancelado'), text: t('Este pedido ya no sigue adelante.'), tone: 'danger' },
 };
 
+/** The organisers asked for the customer's own shipping label. */
+function LabelCard({ orderId, hasLabel }: { orderId: string; hasLabel: boolean }) {
+  const queryClient = useQueryClient();
+  const upload = useMutation({
+    mutationFn: (file: File) => apiUpload(`/orders/${orderId}/label`, file),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['order', orderId] }),
+  });
+  return (
+    <Card>
+      <h2 className="m-0 text-[17px]">{t('Tu etiqueta de envío')}</h2>
+      <p className="m-0">
+        {hasLabel
+          ? t('Ya la tenemos. Si te has equivocado, sube otra.')
+          : t('El organizador te pide la etiqueta de envío. Súbela en PDF o como foto.')}
+      </p>
+      {upload.isError && <Notice tone="danger">{errorMessage(upload.error)}</Notice>}
+      <label className={buttonClass(hasLabel ? 'secondary' : 'primary')}>
+        {upload.isPending ? t('Subiendo…') : hasLabel ? t('Subir otra') : t('Subir la etiqueta')}
+        <input
+          type="file"
+          accept="application/pdf,image/*"
+          className="sr-only"
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            if (file) upload.mutate(file);
+            e.target.value = '';
+          }}
+        />
+      </label>
+    </Card>
+  );
+}
+
 /** The change the customer asked for, waiting for the organisers. */
 function ChangeCard({ order: o }: { order: Order }) {
   const queryClient = useQueryClient();
@@ -774,6 +807,9 @@ export function OrderPage() {
         {o.status === 'cancelled' && o.cancelReason ? o.cancelReason : now.text}
       </Notice>
       {o.needsAddress && <OrderAddressCard orderId={o.id} />}
+      {o.labelRequested && o.status !== 'shipped' && o.status !== 'cancelled' && (
+        <LabelCard orderId={o.id} hasLabel={o.hasLabel} />
+      )}
       {o.change ? (
         <ChangeCard order={o} />
       ) : (

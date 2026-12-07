@@ -270,4 +270,10 @@ export const en: Record<string, string> = {
   'Te devolveremos lo que pagaste de más.': 'We will refund what you paid too much.',
   'No tienes que hacer nada más.': 'You do not need to do anything else.',
   'No hemos podido cambiar tu pedido #{number}': 'We could not change your order #{number}',
+  "Este pedido no necesita etiqueta.": "This order needs no label.",
+  "Elige el archivo de la etiqueta.": "Choose the label file.",
+  "Sube la etiqueta en PDF o como foto.": "Upload the label as a PDF or a photo.",
+  "{gb}: ya está la etiqueta del pedido #{number}": "{gb}: the label of order #{number} is in",
+  "Este pedido ya está enviado o cancelado.": "This order is already shipped or cancelled.",
+  "Sube tu etiqueta de envío para el pedido #{number}": "Upload your shipping label for order #{number}",
 };
