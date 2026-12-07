@@ -533,3 +533,21 @@ export async function setOrderAddress(deps: Deps, account: Account, order: Order
     .set({ addressData: data })
     .where(and(eq(orders.id, order.id), isNull(orders.addressData)));
 }
+
+/**
+ * Removes an order for good: only a cancelled one with no money left in it
+ * (nothing paid, or all returned). Its payments go with it; the hashes stay
+ * used.
+ */
+export async function deleteOrder(deps: Deps, gb: Gb, orderId: string) {
+  const [order] = await deps.db.select().from(orders).where(and(eq(orders.id, orderId), eq(orders.gbId, gb.id)));
+  if (!order) throw ApiError.notFound('Este pedido no existe.');
+  if (order.status !== 'cancelled' || order.paidCents > order.refundedCents) {
+    throw ApiError.conflict(
+      'not_deletable',
+      'Solo se borran pedidos cancelados sin dinero pendiente de devolver.',
+    );
+  }
+  await deps.db.delete(orders).where(eq(orders.id, order.id));
+  return order;
+}

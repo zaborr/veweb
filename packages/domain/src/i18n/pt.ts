@@ -251,4 +251,7 @@ export const pt: Record<string, string> = {
   'Este pedido no necesita dirección.': 'Esta encomenda não precisa de morada.',
   '{gb}: te han preparado el pedido #{number}': '{gb}: prepararam-te a encomenda #{number}',
   'Revísalo y págalo como siempre.': 'Revê-a e paga-a como sempre.',
+  "Solo se comprueban de nuevo los pagos en cripto.": "Só os pagamentos em cripto se verificam de novo.",
+  "Este pago no hace falta comprobarlo de nuevo.": "Este pagamento não precisa de ser verificado de novo.",
+  "Solo se borran pedidos cancelados sin dinero pendiente de devolver.": "Só se apagam encomendas canceladas sem dinheiro por devolver.",
 };
