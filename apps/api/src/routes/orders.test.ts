@@ -158,7 +158,10 @@ describe.skipIf(!TEST_DATABASE_URL)('carts and orders', () => {
   it('takes no orders when the GB is closed', async () => {
     const { admin, gb, ana, variantId } = await setup();
     await ana.call('PUT', `/gbs/diciembre/cart/${variantId}`, { quantity: 1 });
+    expect((await ana.call('POST', '/gbs/diciembre/orders', {})).status).toBe(201);
+    await ana.call('PUT', `/gbs/diciembre/cart/${variantId}`, { quantity: 1 });
     await admin.call('POST', `/staff/gbs/${gb.id}/status`, { action: 'close' });
+    // Ana has an order, so she still sees the GB; it takes no more.
     expect((await ana.call('POST', '/gbs/diciembre/orders', {})).body?.error.code).toBe('gb_closed');
   });
 
