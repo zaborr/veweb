@@ -257,7 +257,10 @@ function GoalBar({ units, goal }: { units: number; goal: number }) {
         aria-valuemin={0}
         aria-valuemax={goal}
       >
-        <div className={`h-full rounded-full ${reached ? 'bg-ok' : 'bg-action'}`} style={{ width: `${pct}%` }} />
+        <div
+          className={`h-full rounded-full ${reached ? 'bg-ok' : 'bg-action'}`}
+          style={{ width: `${pct}%` }}
+        />
       </div>
     </div>
   );

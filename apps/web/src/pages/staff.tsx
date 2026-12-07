@@ -184,9 +184,13 @@ function ClosePreview({
   const preview = useQuery({
     queryKey: ['staff', 'gb', gbId, 'close-preview'],
     queryFn: () =>
-      api<{ unpaidOrders: number; unpaidCents: number; cartsWithItems: number; units: number; minUnits: number | null }>(
-        `/staff/gbs/${gbId}/close-preview`,
-      ),
+      api<{
+        unpaidOrders: number;
+        unpaidCents: number;
+        cartsWithItems: number;
+        units: number;
+        minUnits: number | null;
+      }>(`/staff/gbs/${gbId}/close-preview`),
   });
   const p = preview.data;
   return (
@@ -199,9 +203,7 @@ function ClosePreview({
           </li>
           <li>{t('Personas con algo en el carrito: {n}', { n: p.cartsWithItems })}</li>
           {p.minUnits !== null && (
-            <li>
-              {t('Unidades: {units} de {goal} mínimas', { units: p.units, goal: p.minUnits })}
-            </li>
+            <li>{t('Unidades: {units} de {goal} mínimas', { units: p.units, goal: p.minUnits })}</li>
           )}
         </ul>
       )}
