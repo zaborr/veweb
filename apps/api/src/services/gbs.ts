@@ -1,6 +1,6 @@
-import { accessEntries, accounts, gbAdmins, gbs } from '@veweb/db';
+import { accessEntries, accounts, gbAdmins, gbs, orders } from '@veweb/db';
 import { gbAccess, localized, slugify, type Lang } from '@veweb/domain';
-import { and, asc, eq, inArray, isNull, sql } from 'drizzle-orm';
+import { and, asc, eq, inArray, isNull, ne, sql } from 'drizzle-orm';
 import type { Account, Deps } from '../context';
 import { ApiError } from '../lib/errors';
 import { normalizeEmail } from './accounts';
@@ -49,12 +49,43 @@ export async function administersAnyGb(deps: Deps, accountId: string): Promise<b
   return (await adminGbIds(deps, accountId)).size > 0;
 }
 
+/** The GBs where the account has an order that goes ahead. */
+async function orderedGbIds(deps: Deps, accountId: string): Promise<Set<string>> {
+  const rows = await deps.db
+    .selectDistinct({ gbId: orders.gbId })
+    .from(orders)
+    .where(and(eq(orders.accountId, accountId), ne(orders.status, 'cancelled')));
+  return new Set(rows.map((r) => r.gbId));
+}
+
+/**
+ * What the account may do in a GB. Once a GB stops taking orders, customers
+ * without an order in it no longer see it; its admins always do.
+ */
+function accessNow(
+  gb: Gb,
+  account: Account,
+  adminOf: Set<string>,
+  entries: Awaited<ReturnType<typeof entriesOf>>,
+  ordered: Set<string>,
+) {
+  const access = accessFor(gb, account, adminOf, entries);
+  if (access === 'view' && (gb.status === 'closed' || gb.status === 'finished') && !ordered.has(gb.id)) {
+    return 'none' as const;
+  }
+  return access;
+}
+
 /** The GBs an account can see, with what it may do in each. */
 export async function gbsFor(deps: Deps, account: Account) {
-  const [adminOf, entries] = await Promise.all([adminGbIds(deps, account.id), entriesOf(deps, account.id)]);
+  const [adminOf, entries, ordered] = await Promise.all([
+    adminGbIds(deps, account.id),
+    entriesOf(deps, account.id),
+    orderedGbIds(deps, account.id),
+  ]);
   const rows = await deps.db.select().from(gbs).orderBy(asc(gbs.position), asc(gbs.closesAt), asc(gbs.name));
   return rows
-    .map((gb) => ({ gb, access: accessFor(gb, account, adminOf, entries) }))
+    .map((gb) => ({ gb, access: accessNow(gb, account, adminOf, entries, ordered) }))
     .filter((r) => r.access !== 'none');
 }
 
@@ -62,8 +93,12 @@ export async function gbsFor(deps: Deps, account: Account) {
 export async function gbForAccount(deps: Deps, account: Account, slug: string) {
   const [gb] = await deps.db.select().from(gbs).where(eq(gbs.slug, slug));
   if (!gb) throw ApiError.notFound('Este GB no existe o no tienes acceso.');
-  const [adminOf, entries] = await Promise.all([adminGbIds(deps, account.id), entriesOf(deps, account.id)]);
-  const access = accessFor(gb, account, adminOf, entries);
+  const [adminOf, entries, ordered] = await Promise.all([
+    adminGbIds(deps, account.id),
+    entriesOf(deps, account.id),
+    orderedGbIds(deps, account.id),
+  ]);
+  const access = accessNow(gb, account, adminOf, entries, ordered);
   if (access === 'none') throw ApiError.notFound('Este GB no existe o no tienes acceso.');
   return { gb, access };
 }
