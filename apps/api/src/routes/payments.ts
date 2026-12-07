@@ -1,4 +1,5 @@
-import { msg } from '@veweb/domain';
+import { isLang, msg } from '@veweb/domain';
+import { EXPORT_SCOPES, exportOrders } from '../services/export';
 import { accounts, orders } from '@veweb/db';
 import { and, count, desc, eq, inArray, lt, sql, sum } from 'drizzle-orm';
 import { Hono } from 'hono';
@@ -120,6 +121,23 @@ export function staffOrderRoutes() {
         currency: order.currency,
         createdAt: order.createdAt,
       })),
+    });
+  });
+
+  /** The orders as a file (Excel, CSV) or as text to paste into a spreadsheet. */
+  app.get('/gbs/:id/export', async (c) => {
+    const deps = c.get('deps');
+    const gb = await managedGb(deps, requireElevated(c), idParam(c.req.param('id')));
+    const scope = EXPORT_SCOPES.find((s) => s === c.req.query('que')) ?? 'todos';
+    const format = (['xlsx', 'csv', 'tsv'] as const).find((f) => f === c.req.query('formato')) ?? 'xlsx';
+    const asked = c.req.query('idioma');
+    const lang = isLang(asked) ? asked : requestLang(c);
+    const file = await exportOrders(deps, gb, scope, format, lang);
+    await audit(deps, requireElevated(c), 'orders.export', { gbId: gb.id, details: { scope, format } });
+    return c.body(new Uint8Array(file.body), 200, {
+      'content-type': file.type,
+      'content-disposition': `attachment; filename="${file.filename}"`,
+      'cache-control': 'no-store',
     });
   });
 

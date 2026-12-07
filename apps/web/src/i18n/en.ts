@@ -731,4 +731,15 @@ export const en: Record<string, string> = {
   'Pueden crear GB y los llevan con su equipo. No ven el resto de la plataforma.':
     'They can create GBs and run them with their team. They do not see the rest of the platform.',
   'Añadir organizador por correo': 'Add organiser by email',
+  "1 pedido copiado.": "1 order copied.",
+  "{n} pedidos copiados.": "{n} orders copied.",
+  "No se ha podido copiar. Descarga el archivo.": "Could not copy. Download the file.",
+  "Exportar pedidos": "Export orders",
+  "Qué pedidos": "Which orders",
+  "Pagados, por enviar": "Paid, to ship",
+  "Enviados": "Shipped",
+  "Todos menos los cancelados": "All but the cancelled ones",
+  "Descargar Excel": "Download Excel",
+  "Descargar CSV": "Download CSV",
+  "Copiar para pegar en una hoja": "Copy to paste into a sheet",
 };

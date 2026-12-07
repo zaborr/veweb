@@ -283,7 +283,7 @@ export function CatalogPage() {
       </div>
 
       {(catalog.data?.categories.length ?? 0) > 0 && (
-        <div className="flex gap-2 overflow-x-auto" role="group" aria-label={t('Categorías')}>
+        <div className="flex flex-wrap gap-2" role="group" aria-label={t('Categorías')}>
           {[{ id: null, name: t('Todo') }, ...(catalog.data?.categories ?? [])].map((c) => (
             <button
               key={c.id ?? 'all'}
