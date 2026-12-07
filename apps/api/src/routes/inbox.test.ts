@@ -54,6 +54,29 @@ describe.skipIf(!TEST_DATABASE_URL)('inbox, broadcasts and site', () => {
     expect((await ana.call('GET', '/inbox')).body?.unread).toBe(0);
   });
 
+  it('lists the buyers, shows one, and writes to them alone', async () => {
+    const { admin, gb, ana, order } = await setup();
+    const list = await admin.call('GET', `/staff/gbs/${gb.id}/buyers`);
+    expect(list.body?.buyers).toEqual([
+      expect.objectContaining({ email: 'ana@example.com', orders: 1, units: 1, dueCents: 1000, paidCents: 0 }),
+    ]);
+    const accountId = list.body?.buyers[0].accountId as string;
+    const one = await admin.call('GET', `/staff/gbs/${gb.id}/buyers/${accountId}`);
+    expect(one.body?.orders).toEqual([expect.objectContaining({ number: order.number, status: 'awaiting_payment' })]);
+    const sent = await admin.call('POST', `/staff/gbs/${gb.id}/buyers/${accountId}/message`, {
+      title: 'Tu pedido',
+      body: '¿Te falta algo?',
+    });
+    expect(sent.status).toBe(204);
+    expect((await ana.call('GET', '/inbox')).body?.messages[0]).toMatchObject({
+      title: 'Diciembre: Tu pedido',
+      body: '¿Te falta algo?',
+    });
+    // Someone with nothing in the GB is not a buyer to write to.
+    const other = await createAccount(t, 'luis@example.com');
+    expect((await admin.call('GET', `/staff/gbs/${gb.id}/buyers/${other.id}`)).status).toBe(404);
+  });
+
   it('sends no email to someone who turned notices off, but keeps the inbox', async () => {
     const { admin, gb, ana } = await setup();
     await ana.call('PATCH', '/account', { emailNotifications: false });

@@ -13,6 +13,7 @@ import { ServerPage } from './pages/server';
 import { UserPage, UsersPage } from './pages/users';
 import { InboxPage, StaffBroadcastPage, StaffTestingsPage, TestingsPage } from './pages/phase5';
 import { StaffOrderPage, StaffOrdersPage, StaffPaymentsPage, StaffSetupPage } from './pages/staffOrders';
+import { BuyerPage, BuyersPage } from './pages/buyers';
 import {
   ProductEditorPage,
   StaffGbPage,
@@ -230,6 +231,16 @@ const staffOrderRoute = createRoute({
   path: '/staff/gb/$id/pedido/$orderId',
   component: StaffOrderPage,
 });
+const staffBuyersRoute = createRoute({
+  getParentRoute: () => staffLayout,
+  path: '/staff/gb/$id/compradores',
+  component: BuyersPage,
+});
+const staffBuyerRoute = createRoute({
+  getParentRoute: () => staffLayout,
+  path: '/staff/gb/$id/comprador/$accountId',
+  component: BuyerPage,
+});
 const staffPaymentsRoute = createRoute({
   getParentRoute: () => staffLayout,
   path: '/staff/gb/$id/pagos',
@@ -311,6 +322,8 @@ const routeTree = rootRoute.addChildren([
     staffOrdersRoute,
     staffOrderRoute,
     staffPaymentsRoute,
+    staffBuyersRoute,
+    staffBuyerRoute,
     staffSetupRoute,
     staffTestingsRoute,
     staffBroadcastRoute,
