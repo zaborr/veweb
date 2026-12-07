@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { getRouteApi, Link } from '@tanstack/react-router';
 import { useState } from 'react';
 import { GbTabs } from '../components/StaffShell';
-import { Badge, Button, Card, Field, Notice } from '../components/ui';
+import { Badge, Button, buttonClass, Card, Field, Notice } from '../components/ui';
 import { staffGbQuery } from '../features/gbs/api';
 import {
   CHECK_TEXT,
@@ -18,7 +18,7 @@ import {
 } from '../features/orders/api';
 import { api, errorMessage } from '../lib/api';
 import { day, money } from '../lib/format';
-import { t } from '../i18n';
+import { lang, t } from '../i18n';
 
 /** The tiles on top of a GB's panel: what needs doing first. */
 export function SummaryTiles({ gbId, currency }: { gbId: string; currency: string }) {
@@ -68,6 +68,64 @@ export function SummaryTiles({ gbId, currency }: { gbId: string; currency: strin
 
 const ordersRoute = getRouteApi('/staff/staff/gb/$id/pedidos');
 
+type Scope = 'todos' | 'por-enviar' | 'enviados';
+
+/** The orders to a spreadsheet: as a file, or copied to paste. */
+function ExportCard({ gbId }: { gbId: string }) {
+  const [scope, setScope] = useState<Scope>('por-enviar');
+  const [copied, setCopied] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const url = (format: string) =>
+    `/api/staff/gbs/${gbId}/export?que=${scope}&formato=${format}&idioma=${lang()}`;
+  const copy = async () => {
+    setError(null);
+    setCopied(null);
+    try {
+      const res = await fetch(url('tsv'), { credentials: 'same-origin' });
+      if (!res.ok) throw new Error(String(res.status));
+      const text = await res.text();
+      await navigator.clipboard.writeText(text);
+      const n = Math.max(0, text.split('\n').length - 1);
+      setCopied(n === 1 ? t('1 pedido copiado.') : t('{n} pedidos copiados.', { n }));
+    } catch {
+      setError(t('No se ha podido copiar. Descarga el archivo.'));
+    }
+  };
+  return (
+    <Card>
+      <h2 className="m-0 text-lg">{t('Exportar pedidos')}</h2>
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor="export-scope" className="text-[15px] font-semibold">
+          {t('Qué pedidos')}
+        </label>
+        <select
+          id="export-scope"
+          className="min-h-12 rounded-[var(--radius-control)] border border-[#9ca3af] bg-surface px-3 text-base"
+          value={scope}
+          onChange={(e) => setScope(e.target.value as Scope)}
+        >
+          <option value="por-enviar">{t('Pagados, por enviar')}</option>
+          <option value="enviados">{t('Enviados')}</option>
+          <option value="todos">{t('Todos menos los cancelados')}</option>
+        </select>
+      </div>
+      {copied && <Notice tone="ok">{copied}</Notice>}
+      {error && <Notice tone="danger">{error}</Notice>}
+      <div className="flex flex-wrap gap-2">
+        <a className={buttonClass('primary')} href={url('xlsx')} download>
+          {t('Descargar Excel')}
+        </a>
+        <a className={buttonClass('secondary')} href={url('csv')} download>
+          {t('Descargar CSV')}
+        </a>
+        <Button tone="secondary" onClick={() => void copy()}>
+          {t('Copiar para pegar en una hoja')}
+        </Button>
+      </div>
+    </Card>
+  );
+}
+
 export function StaffOrdersPage() {
   const { id } = ordersRoute.useParams();
   const { estado = '' } = ordersRoute.useSearch();
@@ -80,6 +138,7 @@ export function StaffOrdersPage() {
     <>
       <h1 className="m-0 text-[28px] tracking-tight">{gb.data?.name ?? 'GB'}</h1>
       <GbTabs id={id} />
+      <ExportCard gbId={id} />
       <Card>
         <div className="flex flex-wrap items-end gap-3">
           <Field
