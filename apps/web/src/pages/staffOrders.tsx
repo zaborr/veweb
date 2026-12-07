@@ -57,6 +57,18 @@ export function SummaryTiles({ gbId, currency }: { gbId: string; currency: strin
           {t('de {a} pedidos', { a: money(s.orderedCents, currency) })}
         </span>
       </div>
+      {s.toRefund > 0 && (
+        <Link
+          to="/staff/gb/$id/pagos"
+          params={{ id: gbId }}
+          hash="devoluciones"
+          className={`${tile} border-2 border-warn-line bg-warn-soft text-warn-ink`}
+        >
+          <strong className="text-[34px]">{s.toRefund}</strong>
+          <span className="font-semibold">{t('Por devolver')}</span>
+          <span className="text-sm">{t('Ver devoluciones →')}</span>
+        </Link>
+      )}
       <div className={`${tile} border border-line bg-surface`}>
         <strong className="text-[34px]">{s.unpaidOver48h}</strong>
         <span className="font-semibold text-ink-soft">{t('Sin pagar hace +48 h')}</span>
@@ -440,6 +452,16 @@ export function StaffOrderPage() {
               <span>{t('Total')}</span>
               <span>{money(o.totalCents, o.currency)}</span>
             </div>
+            <div className="flex justify-between text-[15px] text-ink-muted">
+              <span>{t('Pagado')}</span>
+              <span>{money(o.paidCents, o.currency)}</span>
+            </div>
+            {o.refundedCents > 0 && (
+              <div className="flex justify-between text-[15px] text-ink-muted">
+                <span>{t('Devuelto')}</span>
+                <span>{money(o.refundedCents, o.currency)}</span>
+              </div>
+            )}
           </Card>
           {address && (
             <Card>
@@ -460,6 +482,81 @@ export function StaffOrderPage() {
 
 const paymentsRoute = getRouteApi('/staff/staff/gb/$id/pagos');
 
+interface Refund {
+  orderId: string;
+  number: number;
+  email: string | null;
+  reason: 'cancelled' | 'overpaid';
+  owedCents: number;
+  currency: string;
+}
+
+/** Orders with money to give back; marking one tells the customer. */
+function RefundsCard({ gbId }: { gbId: string }) {
+  const queryClient = useQueryClient();
+  const refunds = useQuery({
+    queryKey: ['staff', 'gb', gbId, 'refunds'],
+    queryFn: () => api<{ refunds: Refund[] }>(`/staff/gbs/${gbId}/refunds`).then((r) => r.refunds),
+  });
+  const mark = useMutation({
+    mutationFn: (orderId: string) => api(`/staff/gbs/${gbId}/orders/${orderId}/refund`, { body: {} }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['staff', 'gb', gbId] }),
+  });
+  if (!refunds.data || refunds.data.length === 0) return null;
+  return (
+    <Card>
+      <h2 id="devoluciones" className="m-0 text-lg">
+        {t('Por devolver')}
+      </h2>
+      <p className="m-0 text-sm text-ink-muted">
+        {t('Envía el dinero por fuera y márcalo aquí: al cliente le llega un aviso.')}
+      </p>
+      {mark.isError && <Notice tone="danger">{errorMessage(mark.error)}</Notice>}
+      <ul className="m-0 flex list-none flex-col gap-2 p-0">
+        {refunds.data.map((r) => (
+          <li
+            key={r.orderId}
+            className="flex flex-wrap items-center justify-between gap-2 rounded-[12px] border border-line p-3"
+          >
+            <span className="flex min-w-0 flex-col">
+              <Link
+                to="/staff/gb/$id/pedido/$orderId"
+                params={{ id: gbId, orderId: r.orderId }}
+                className="font-bold text-ink"
+              >
+                {t('Pedido #{number}', { number: r.number })}
+              </Link>
+              <span className="break-all text-sm text-ink-muted">
+                {r.email} · {r.reason === 'cancelled' ? t('cancelado después de pagar') : t('pagó de más')}
+              </span>
+            </span>
+            <span className="flex items-center gap-3">
+              <strong>{money(r.owedCents, r.currency)}</strong>
+              <Button
+                tone="secondary"
+                busy={mark.isPending && mark.variables === r.orderId}
+                onClick={() => {
+                  if (
+                    window.confirm(
+                      t('¿Has devuelto {a} del pedido #{number}?', {
+                        a: money(r.owedCents, r.currency),
+                        number: r.number,
+                      }),
+                    )
+                  )
+                    mark.mutate(r.orderId);
+                }}
+              >
+                {t('Marcar como devuelto')}
+              </Button>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </Card>
+  );
+}
+
 export function StaffPaymentsPage() {
   const { id } = paymentsRoute.useParams();
   const gb = useQuery(staffGbQuery(id));
@@ -470,6 +567,7 @@ export function StaffPaymentsPage() {
     <>
       <h1 className="m-0 text-[28px] tracking-tight">{gb.data?.name ?? 'GB'}</h1>
       <GbTabs id={id} />
+      <RefundsCard gbId={id} />
       <h2 className="m-0 text-lg">{t('Pagos por revisar')}</h2>
       {payments.data?.length === 0 && (
         <Notice tone="ok" title={t('Todo al día')}>

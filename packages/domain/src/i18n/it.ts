@@ -246,4 +246,8 @@ export const it: Record<string, string> = {
   'Pago por revisar': 'Pagamento da verificare',
   Enviado: 'Spedito',
   Cancelado: 'Annullato',
+  'Este pedido no tiene nada que devolver.': 'Questo ordine non ha nulla da restituire.',
+  'El pedido acaba de cambiar. Vuelve a intentarlo.': "L'ordine è appena cambiato. Riprova.",
+  'Te hemos devuelto {amount} {currency} del pedido #{number}':
+    "Ti abbiamo restituito {amount} {currency} dell'ordine #{number}",
 };

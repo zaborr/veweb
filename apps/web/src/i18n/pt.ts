@@ -755,4 +755,14 @@ export const pt: Record<string, string> = {
   'Le llega al buzón de la web, y un aviso por correo si los tiene activados.':
     'Chega-lhe à caixa da web, e um aviso por email se os tiver ativos.',
   'Enviado.': 'Enviado.',
+  'Te hemos devuelto {a}.': 'Devolvemos-te {a}.',
+  'Por devolver': 'Por devolver',
+  'Ver devoluciones →': 'Ver devoluções →',
+  'Envía el dinero por fuera y márcalo aquí: al cliente le llega un aviso.':
+    'Envia o dinheiro por fora e marca-o aqui: o cliente recebe um aviso.',
+  'cancelado después de pagar': 'cancelada depois de pagar',
+  'pagó de más': 'pagou a mais',
+  '¿Has devuelto {a} del pedido #{number}?': 'Devolveste {a} da encomenda #{number}?',
+  'Marcar como devuelto': 'Marcar como devolvido',
+  Devuelto: 'Devolvido',
 };

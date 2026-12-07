@@ -58,6 +58,7 @@ export interface Order {
   shippingCents: number;
   totalCents: number;
   paidCents: number;
+  refundedCents: number;
   zoneName: string | null;
   address: AddressInput | null;
   tracking: string | null;
@@ -165,6 +166,7 @@ export const staffSummaryQuery = (gbId: string) =>
         orderedCents: number;
         paidCents: number;
         unpaidOver48h: number;
+        toRefund: number;
       }>(`/staff/gbs/${gbId}/summary`),
   });
 

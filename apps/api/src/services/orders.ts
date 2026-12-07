@@ -352,6 +352,7 @@ export async function orderView(deps: Deps, order: OrderRow, withPaymentMethods:
     shippingCents: order.shippingCents,
     totalCents: order.totalCents,
     paidCents: order.paidCents,
+    refundedCents: order.refundedCents,
     zoneName: order.zoneName,
     address: order.addressData
       ? (JSON.parse(decryptText(deps.dataKey, order.addressData)) as AddressData)
