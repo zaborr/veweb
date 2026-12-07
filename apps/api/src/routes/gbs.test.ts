@@ -97,6 +97,15 @@ describe.skipIf(!TEST_DATABASE_URL)('GBs, admins and access', () => {
       const luis = await signedIn(t, 'luis@example.com');
       await ana.call('PUT', `/gbs/${gb.slug}/cart/${variantId}`, { quantity: 1 });
       expect((await ana.call('POST', `/gbs/${gb.slug}/orders`, {})).status).toBe(201);
+      await admin.call('PATCH', `/staff/gbs/${gb.id}`, { minUnits: 10 });
+      expect((await luis.call('GET', `/gbs/${gb.slug}`)).body?.gb).toMatchObject({ minUnits: 10, units: 1 });
+      expect((await admin.call('GET', `/staff/gbs/${gb.id}/close-preview`)).body).toEqual({
+        unpaidOrders: 1,
+        unpaidCents: 1000,
+        cartsWithItems: 0,
+        units: 1,
+        minUnits: 10,
+      });
       expect((await admin.call('POST', `/staff/gbs/${gb.id}/status`, { action: 'close' })).status).toBe(200);
 
       const slugs = async (who: typeof ana) =>

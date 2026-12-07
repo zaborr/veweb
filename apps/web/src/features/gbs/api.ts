@@ -14,6 +14,8 @@ export interface PublicGb {
   status: GbStatus;
   closesAt: string | null;
   minUnits: number | null;
+  /** Units ordered so far, when there is a minimum. */
+  units?: number | null;
   isAdmin: boolean;
 }
 

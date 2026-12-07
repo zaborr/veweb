@@ -240,6 +240,32 @@ function ProductCard({
   );
 }
 
+/** How far the GB is from its minimum of units. */
+function GoalBar({ units, goal }: { units: number; goal: number }) {
+  const pct = Math.min(100, Math.round((units / goal) * 100));
+  const reached = units >= goal;
+  return (
+    <div className="flex flex-col gap-1.5 rounded-[12px] border border-line bg-surface p-3">
+      <div className="flex justify-between text-[15px]">
+        <strong>{reached ? t('Mínimo alcanzado') : t('Mínimo para que salga')}</strong>
+        <span>{t('{units} de {goal} unidades', { units, goal })}</span>
+      </div>
+      <div
+        className="h-2.5 overflow-hidden rounded-full bg-line"
+        role="progressbar"
+        aria-valuenow={units}
+        aria-valuemin={0}
+        aria-valuemax={goal}
+      >
+        <div
+          className={`h-full rounded-full ${reached ? 'bg-ok' : 'bg-action'}`}
+          style={{ width: `${pct}%` }}
+        />
+      </div>
+    </div>
+  );
+}
+
 export function CatalogPage() {
   const { slug } = catalogRoute.useParams();
   const gb = useQuery(customerGbQuery(slug));
@@ -277,6 +303,9 @@ export function CatalogPage() {
             : ''}
         </span>
         {gb.data.description && <p className="m-0 text-ink-muted">{gb.data.description}</p>}
+        {gb.data.minUnits && typeof gb.data.units === 'number' && (
+          <GoalBar units={gb.data.units} goal={gb.data.minUnits} />
+        )}
         <Link to="/gb/$slug/testings" params={{ slug }} className="text-[15px] font-semibold text-action">
           {t('Testings de laboratorio →')}
         </Link>
