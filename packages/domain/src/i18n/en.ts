@@ -246,4 +246,11 @@ export const en: Record<string, string> = {
   'El pedido acaba de cambiar. Vuelve a intentarlo.': 'The order has just changed. Try again.',
   'Te hemos devuelto {amount} {currency} del pedido #{number}':
     'We have refunded {amount} {currency} of order #{number}',
+  'Añade al menos un producto.': 'Add at least one product.',
+  'Cada versión solo puede ir una vez; suma las unidades.':
+    'Each version can only go once; add up the units.',
+  'Algún producto ya no está.': 'A product is no longer available.',
+  'Este pedido no necesita dirección.': 'This order needs no address.',
+  '{gb}: te han preparado el pedido #{number}': '{gb}: order #{number} has been made for you',
+  'Revísalo y págalo como siempre.': 'Check it and pay it as usual.',
 };

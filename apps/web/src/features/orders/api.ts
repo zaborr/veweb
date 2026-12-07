@@ -59,6 +59,7 @@ export interface Order {
   totalCents: number;
   paidCents: number;
   refundedCents: number;
+  needsAddress: boolean;
   zoneName: string | null;
   address: AddressInput | null;
   tracking: string | null;

@@ -353,6 +353,12 @@ export async function orderView(deps: Deps, order: OrderRow, withPaymentMethods:
     totalCents: order.totalCents,
     paidCents: order.paidCents,
     refundedCents: order.refundedCents,
+    /** It ships and nobody gave the address yet (an order made by the organisers). */
+    needsAddress:
+      Boolean(order.zoneName) &&
+      !order.addressData &&
+      order.status !== 'shipped' &&
+      order.status !== 'cancelled',
     zoneName: order.zoneName,
     address: order.addressData
       ? (JSON.parse(decryptText(deps.dataKey, order.addressData)) as AddressData)
@@ -415,4 +421,115 @@ export async function cancelOrder(deps: Deps, order: OrderRow, reason: string) {
         .where(and(eq(productVariants.id, item.variantId), sql`${productVariants.stock} is not null`));
     }
   });
+}
+
+export interface ManualOrderInput {
+  email: string;
+  items: { variantId: string; quantity: number }[];
+  zoneId?: string | null | undefined;
+}
+
+/**
+ * An order the organisers make for someone (agreed by other means): priced
+ * like any other, stock taken, waiting for payment. The customer is told and
+ * pays it as usual; if it ships, they add the address on the order.
+ */
+export async function createOrderFor(deps: Deps, gb: Gb, account: Account, input: ManualOrderInput) {
+  if (input.items.length === 0) throw ApiError.badRequest('empty_order', 'Añade al menos un producto.');
+  const ids = [...new Set(input.items.map((i) => i.variantId))];
+  if (ids.length !== input.items.length) {
+    throw ApiError.badRequest('duplicate_variant', 'Cada versión solo puede ir una vez; suma las unidades.');
+  }
+  const rows = await deps.db
+    .select({ variant: productVariants, product: products })
+    .from(productVariants)
+    .innerJoin(products, eq(products.id, productVariants.productId))
+    .where(and(inArray(productVariants.id, ids), eq(products.gbId, gb.id), eq(productVariants.active, true)));
+  if (rows.length !== ids.length) throw ApiError.badRequest('bad_variant', 'Algún producto ya no está.');
+  const tiers = await deps.db.select().from(priceTiers).where(inArray(priceTiers.variantId, ids));
+  const lines = input.items.map((item) => {
+    const row = rows.find((r) => r.variant.id === item.variantId)!;
+    return { ...row, quantity: item.quantity };
+  });
+  const totals = orderTotals(
+    lines.map((l) => ({
+      quantity: l.quantity,
+      basePrice: l.variant.priceCents,
+      tiers: tiers
+        .filter((t) => t.variantId === l.variant.id)
+        .map((t) => ({ minQuantity: t.minQuantity, unitPrice: t.unitPriceCents })),
+    })),
+    null,
+  );
+  const zone = input.zoneId ? await zoneOfGb(deps, gb.id, input.zoneId) : null;
+  const shipping =
+    zone && !(zone.freeFromCents !== null && totals.items >= zone.freeFromCents) ? zone.priceCents : 0;
+
+  return deps.db.transaction(async (tx) => {
+    for (const l of lines) {
+      const taken = await tx
+        .update(productVariants)
+        .set({ stock: sql`${productVariants.stock} - ${l.quantity}` })
+        .where(
+          and(
+            eq(productVariants.id, l.variant.id),
+            or(isNull(productVariants.stock), sql`${productVariants.stock} >= ${l.quantity}`),
+          ),
+        )
+        .returning({ id: productVariants.id });
+      if (taken.length === 0) {
+        throw ApiError.conflict('out_of_stock', 'Solo quedan {stock} unidades de {name}.', {
+          stock: l.variant.stock ?? 0,
+          name: `${l.product.name} (${l.variant.name})`,
+        });
+      }
+    }
+    const [order] = await tx
+      .insert(orders)
+      .values({
+        gbId: gb.id,
+        accountId: account.id,
+        currency: gb.currency,
+        itemsCents: totals.items,
+        shippingCents: shipping,
+        totalCents: totals.items + shipping,
+        zoneName: zone?.name ?? null,
+        createdAt: deps.now(),
+      })
+      .returning();
+    if (!order) throw new Error('Order not created');
+    await tx.insert(orderItems).values(
+      lines.map((l, i) => ({
+        orderId: order.id,
+        variantId: l.variant.id,
+        productName: l.product.name,
+        productNameEn: l.product.nameEn,
+        variantName: l.variant.name,
+        quantity: l.quantity,
+        unitPriceCents: totals.lines[i]?.unitPrice ?? l.variant.priceCents,
+        lineCents: totals.lines[i]?.total ?? 0,
+      })),
+    );
+    return order;
+  });
+}
+
+/**
+ * The customer gives the address of an order that ships and has none (one
+ * the organisers made for them), while it has not been sent.
+ */
+export async function setOrderAddress(deps: Deps, account: Account, order: OrderRow, addressId: string) {
+  if (!order.zoneName || order.addressData || order.status === 'shipped' || order.status === 'cancelled') {
+    throw ApiError.conflict('address_set', 'Este pedido no necesita dirección.');
+  }
+  const [address] = await deps.db
+    .select()
+    .from(addresses)
+    .where(and(eq(addresses.id, addressId), eq(addresses.accountId, account.id)));
+  if (!address) throw ApiError.badRequest('address_required', 'Esa dirección no existe. Elige otra.');
+  const data = encryptText(deps.dataKey, decryptText(deps.dataKey, address.data));
+  await deps.db
+    .update(orders)
+    .set({ addressData: data })
+    .where(and(eq(orders.id, order.id), isNull(orders.addressData)));
 }
