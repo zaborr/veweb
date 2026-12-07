@@ -3,7 +3,7 @@ import { createDb, createPool } from '@veweb/db';
 import { brevoTransport, smtpTransport } from '@veweb/mail';
 import { botHashChecker } from './botHashes';
 import { cleanUp } from './cleanup';
-import { cancelUnpaidOrders, remindAdmins, remindUnpaidOrders } from './orders';
+import { cancelUnpaidOrders, closeDueGbs, remindAdmins, remindUnpaidOrders } from './orders';
 import { sendDueEmails } from './outbox';
 import { eraseOldAddresses } from './retention';
 import { checkDuePayments } from './payments';
@@ -53,6 +53,7 @@ every('cleanup', 60 * 60 * 1000, async () => {
 
 every('orders', 5 * 60_000, async () => {
   const now = new Date();
+  await closeDueGbs(db, now);
   await cancelUnpaidOrders(db, now);
   await remindUnpaidOrders(db, now);
   await remindAdmins(db, now);

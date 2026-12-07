@@ -36,7 +36,9 @@ export function gbAccess(input: GbAccessInput): 'admin' | 'view' | 'none' {
 }
 
 /** Orders are taken only while the GB is open. */
-export const takesOrders = (status: GbStatus) => status === 'open';
+/** Open, and its closing date (if any) not reached yet. */
+export const takesOrders = (status: GbStatus, closesAt: Date | null = null, now: Date = new Date()) =>
+  status === 'open' && (closesAt === null || closesAt.getTime() > now.getTime());
 
 /** "Mi GB de Diciembre" → "mi-gb-de-diciembre". */
 export function slugify(name: string): string {

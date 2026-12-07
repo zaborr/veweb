@@ -120,7 +120,12 @@ export function staffRoutes() {
     }
     const [updated] = await deps.db
       .update(gbs)
-      .set({ status: rule.to, updatedAt: deps.now() })
+      .set({
+        status: rule.to,
+        // Reopened after its closing date: the old date would close it again at once.
+        ...(rule.to === 'open' && gb.closesAt && gb.closesAt <= deps.now() ? { closesAt: null } : {}),
+        updatedAt: deps.now(),
+      })
       .where(eq(gbs.id, gb.id))
       .returning();
     await audit(deps, actor, `gb.${body.action}`, { gbId: gb.id });
