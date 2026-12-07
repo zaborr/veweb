@@ -256,4 +256,13 @@ export const pt: Record<string, string> = {
   'Solo se borran pedidos cancelados sin dinero pendiente de devolver.':
     'Só se apagam encomendas canceladas sem dinheiro por devolver.',
   'Solo se corrige el seguimiento de pedidos enviados.': 'Só se corrige o seguimento de encomendas enviadas.',
+  "Este pedido ya no se puede cambiar. Escribe al organizador.": "Esta encomenda já não se pode mudar. Escreve ao organizador.",
+  "Añade al menos un producto. Para quitarlo todo, cancela el pedido.": "Adiciona pelo menos um produto. Para retirar tudo, cancela a encomenda.",
+  "{gb}: piden cambiar el pedido #{number}": "{gb}: pedem para mudar a encomenda #{number}",
+  "Este pedido no tiene ningún cambio pendiente.": "Esta encomenda não tem nenhuma alteração pendente.",
+  "Hemos cambiado tu pedido #{number}": "Mudámos a tua encomenda #{number}",
+  "Paga la diferencia para que cuente.": "Paga a diferença para que conte.",
+  "Te devolveremos lo que pagaste de más.": "Vamos devolver-te o que pagaste a mais.",
+  "No tienes que hacer nada más.": "Não tens de fazer mais nada.",
+  "No hemos podido cambiar tu pedido #{number}": "Não conseguimos mudar a tua encomenda #{number}",
 };

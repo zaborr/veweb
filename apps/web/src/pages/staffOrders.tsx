@@ -370,6 +370,14 @@ export function StaffOrderPage() {
     mutationFn: (reason: string) => ordersApi.staffCancel(id, orderId, reason),
     onSuccess: refresh,
   });
+  const approve = useMutation({
+    mutationFn: () => api(`/staff/gbs/${id}/orders/${orderId}/change/approve`, { body: {} }),
+    onSuccess: refresh,
+  });
+  const reject = useMutation({
+    mutationFn: (note: string) => api(`/staff/gbs/${id}/orders/${orderId}/change/reject`, { body: { note } }),
+    onSuccess: refresh,
+  });
   const navigate = useNavigate();
   const remove = useMutation({
     mutationFn: () => api(`/staff/gbs/${id}/orders/${orderId}`, { method: 'DELETE' }),
@@ -430,6 +438,47 @@ export function StaffOrderPage() {
                 </p>
               ))}
           </Card>
+          {o.change && (
+            <Card className="border-2 border-warn-line">
+              <h2 className="m-0 text-lg">{t('El cliente pide cambiar el pedido')}</h2>
+              <ul className="m-0 flex list-none flex-col gap-1 p-0">
+                {o.change.items.map((i) => (
+                  <li key={i.variantId}>
+                    {i.quantity} × {i.productName} · {i.variantName} · {money(i.lineCents, o.currency)}
+                  </li>
+                ))}
+              </ul>
+              {o.change.totalCents === null ? (
+                <Notice tone="warn">{t('Algún producto ya no está: solo se puede rechazar.')}</Notice>
+              ) : (
+                <p className="m-0 font-semibold">
+                  {t('Total ahora: {a} → nuevo: {b}', {
+                    a: money(o.totalCents, o.currency),
+                    b: money(o.change.totalCents, o.currency),
+                  })}
+                </p>
+              )}
+              {approve.isError && <Notice tone="danger">{errorMessage(approve.error)}</Notice>}
+              {reject.isError && <Notice tone="danger">{errorMessage(reject.error)}</Notice>}
+              <div className="flex flex-wrap gap-2">
+                {o.change.totalCents !== null && (
+                  <Button tone="success" busy={approve.isPending} onClick={() => approve.mutate()}>
+                    {t('Aprobar el cambio')}
+                  </Button>
+                )}
+                <Button
+                  tone="secondary"
+                  busy={reject.isPending}
+                  onClick={() => {
+                    const note = window.prompt(t('¿Por qué no? (lo verá el cliente)'));
+                    if (note && note.trim().length >= 3) reject.mutate(note.trim());
+                  }}
+                >
+                  {t('Rechazar el cambio…')}
+                </Button>
+              </div>
+            </Card>
+          )}
           <Card className={o.status === 'paid' || o.status === 'shipped' ? '' : 'opacity-80'}>
             <h2 className="m-0 text-lg">{t('2 · Envío')}</h2>
             {o.status === 'paid' || (o.status === 'shipped' && editingTracking) ? (

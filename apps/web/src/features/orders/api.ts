@@ -60,6 +60,13 @@ export interface Order {
   paidCents: number;
   refundedCents: number;
   needsAddress: boolean;
+  gbSlug: string | null;
+  changeable: boolean;
+  change: {
+    requestedAt: string;
+    items: { variantId: string; productName: string; variantName: string; quantity: number; lineCents: number }[];
+    totalCents: number | null;
+  } | null;
   zoneName: string | null;
   address: AddressInput | null;
   tracking: string | null;
@@ -70,6 +77,7 @@ export interface Order {
   paidAt: string | null;
   shippedAt: string | null;
   items: {
+    variantId: string | null;
     productName: string;
     variantName: string;
     quantity: number;

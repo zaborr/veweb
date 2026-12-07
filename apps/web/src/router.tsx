@@ -8,6 +8,7 @@ import { meQuery } from './features/auth/session';
 import { AdminPage } from './pages/admin';
 import { CatalogPage, HomePage } from './pages/customer';
 import { CartsPage, CheckoutPage, OrderPage, OrdersPage, PayPage } from './pages/orders';
+import { OrderChangePage } from './pages/orderChange';
 import { InvitationsPage } from './pages/invitations';
 import { ServerPage } from './pages/server';
 import { UserPage, UsersPage } from './pages/users';
@@ -156,6 +157,11 @@ const payRoute = createRoute({
   getParentRoute: () => appLayout,
   path: '/pedidos/$id/pagar',
   component: PayPage,
+});
+const orderChangeRoute = createRoute({
+  getParentRoute: () => appLayout,
+  path: '/pedidos/$id/cambiar',
+  component: OrderChangePage,
 });
 const testingsRoute = createRoute({
   getParentRoute: () => appLayout,
@@ -315,6 +321,7 @@ const routeTree = rootRoute.addChildren([
     ordersRoute,
     orderRoute,
     payRoute,
+    orderChangeRoute,
     testingsRoute,
     inboxRoute,
     accountRoute,

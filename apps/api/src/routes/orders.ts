@@ -27,6 +27,7 @@ import {
   setCartQuantity,
 } from '../services/orders';
 import { methodBody, methodsOf, zoneBody, zonesOf } from '../services/setup';
+import { requestChange, withdrawChange } from '../services/changes';
 
 /** Addresses, carts and orders of the signed-in customer. */
 /**
@@ -159,6 +160,34 @@ export function customerOrderRoutes() {
         createdAt: o.createdAt,
       })),
     });
+  });
+
+  /** The customer asks to change the products; an admin approves or rejects it. */
+  app.post('/orders/:id/change', async (c) => {
+    const deps = c.get('deps');
+    const account = requireAccount(c);
+    const order = await ownOrder(deps, account, idParam(c.req.param('id')));
+    const body = await readBody(
+      c,
+      z.object({
+        items: z
+          .array(z.object({ variantId: z.uuid(), quantity: z.number().int().min(1).max(1000, 'Como mucho 1000 unidades.') }))
+          .max(100),
+      }),
+    );
+    const [gb] = await deps.db.select().from(gbs).where(eq(gbs.id, order.gbId));
+    if (!gb) throw ApiError.notFound('Este GB no existe o no tienes acceso.');
+    await requestChange(deps, gb, order, body.items);
+    const updated = await ownOrder(deps, account, order.id);
+    return c.json({ order: await orderView(deps, updated, updated.status === 'awaiting_payment', requestLang(c)) });
+  });
+
+  app.delete('/orders/:id/change', async (c) => {
+    const deps = c.get('deps');
+    const account = requireAccount(c);
+    const order = await ownOrder(deps, account, idParam(c.req.param('id')));
+    await withdrawChange(deps, order);
+    return c.body(null, 204);
   });
 
   app.put('/orders/:id/address', async (c) => {
