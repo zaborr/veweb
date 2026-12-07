@@ -279,7 +279,10 @@ export function staffOrderRoutes() {
     const gb = await managedGb(deps, actor, idParam(c.req.param('id')));
     const body = await readBody(
       c,
-      z.object({ tracking: z.string().trim().max(100).optional(), carrier: z.string().trim().max(60).optional() }),
+      z.object({
+        tracking: z.string().trim().max(100).optional(),
+        carrier: z.string().trim().max(60).optional(),
+      }),
     );
     const [order] = await deps.db
       .update(orders)

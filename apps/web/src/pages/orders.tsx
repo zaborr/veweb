@@ -783,7 +783,12 @@ export function OrderPage() {
                       {s.key === 'shipped' && o.trackingUrl && (
                         <>
                           {' · '}
-                          <a href={o.trackingUrl} target="_blank" rel="noreferrer" className="font-semibold text-action">
+                          <a
+                            href={o.trackingUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="font-semibold text-action"
+                          >
                             {t('Seguir el envío')}
                           </a>
                         </>

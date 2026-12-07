@@ -791,7 +791,7 @@ export const it: Record<string, string> = {
   'Personas con algo en el carrito: {n}': 'Persone con qualcosa nel carrello: {n}',
   'Unidades: {units} de {goal} mínimas': 'Unità: {units} su un minimo di {goal}',
   'Cerrar ahora': 'Chiudi ora',
-  "Transportista (opcional)": "Corriere (facoltativo)",
-  "Seguir el envío": "Segui la spedizione",
-  "Corregir el seguimiento": "Correggi il tracciamento",
+  'Transportista (opcional)': 'Corriere (facoltativo)',
+  'Seguir el envío': 'Segui la spedizione',
+  'Corregir el seguimiento': 'Correggi il tracciamento',
 };

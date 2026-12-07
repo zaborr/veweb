@@ -104,8 +104,12 @@ describe.skipIf(!TEST_DATABASE_URL)('payments', () => {
     });
     // The carrier and number can be corrected after shipping.
     expect(
-      (await admin.call('PUT', `/staff/gbs/${gb.id}/orders/${id}/tracking`, { carrier: 'Correos', tracking: 'PQ9' }))
-        .status,
+      (
+        await admin.call('PUT', `/staff/gbs/${gb.id}/orders/${id}/tracking`, {
+          carrier: 'Correos',
+          tracking: 'PQ9',
+        })
+      ).status,
     ).toBe(204);
     expect((await ana.call('GET', `/orders/${id}`)).body?.order).toMatchObject({
       carrier: 'Correos',

@@ -362,7 +362,10 @@ export function StaffOrderPage() {
     },
   });
   const refresh = () => queryClient.invalidateQueries({ queryKey: ['staff', 'gb', id] });
-  const ship = useMutation({ mutationFn: () => ordersApi.ship(id, orderId, tracking, carrier), onSuccess: refresh });
+  const ship = useMutation({
+    mutationFn: () => ordersApi.ship(id, orderId, tracking, carrier),
+    onSuccess: refresh,
+  });
   const cancel = useMutation({
     mutationFn: (reason: string) => ordersApi.staffCancel(id, orderId, reason),
     onSuccess: refresh,
@@ -474,7 +477,12 @@ export function StaffOrderPage() {
                   })}
                 </p>
                 {o.trackingUrl && (
-                  <a href={o.trackingUrl} target="_blank" rel="noreferrer" className="font-semibold text-action">
+                  <a
+                    href={o.trackingUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="font-semibold text-action"
+                  >
                     {t('Seguir el envío')}
                   </a>
                 )}
