@@ -1,9 +1,12 @@
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { createAccount, signedIn } from '../test/accounts';
-import { TEST_DATABASE_URL, useTestApi } from '../test/helpers';
+import { PUBLIC_URL, TEST_DATABASE_URL, useTestApi } from '../test/helpers';
 
 describe.skipIf(!TEST_DATABASE_URL)('refunds', () => {
-  const t = useTestApi();
+  const t = useTestApi({ UPLOADS_DIR: mkdtempSync(join(tmpdir(), 'veweb-labels-')) });
 
   async function setup() {
     await createAccount(t, 'sara@example.com', { superadmin: true });
@@ -71,5 +74,32 @@ describe.skipIf(!TEST_DATABASE_URL)('refunds', () => {
     expect((await admin.call('POST', `/staff/payments/${manual.body?.payment.id}/recheck`, {})).status).toBe(
       409,
     );
+  });
+
+  it('asks the customer for a shipping label, which they upload and the admins download', async () => {
+    const { admin, gb, ana, order } = await setup();
+    const upload = () => {
+      const form = new FormData();
+      form.append('file', new Blob([new TextEncoder().encode('%PDF-1.4 etiqueta')]), 'etiqueta.pdf');
+      return t.app.request(`/orders/${order.id}/label`, {
+        method: 'POST',
+        headers: { 'x-veweb': '1', origin: PUBLIC_URL, cookie: ana.cookie },
+        body: form,
+      });
+    };
+    expect((await upload()).status).toBe(409);
+    expect(
+      (await admin.call('POST', `/staff/gbs/${gb.id}/orders/${order.id}/label-request`, {})).status,
+    ).toBe(204);
+    expect((await ana.call('GET', `/orders/${order.id}`)).body?.order).toMatchObject({
+      labelRequested: true,
+      hasLabel: false,
+    });
+    expect((await upload()).status).toBe(204);
+    const file = await t.app.request(`/staff/gbs/${gb.id}/orders/${order.id}/label`, {
+      headers: { cookie: admin.cookie },
+    });
+    expect(file.headers.get('content-type')).toBe('application/pdf');
+    expect(await file.text()).toBe('%PDF-1.4 etiqueta');
   });
 });

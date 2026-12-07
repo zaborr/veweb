@@ -2,6 +2,7 @@ import { isLang, msg } from '@veweb/domain';
 import { EXPORT_SCOPES, exportOrders } from '../services/export';
 import { markRefunded, refundsOf } from '../services/refunds';
 import { approveChange, rejectChange } from '../services/changes';
+import { readFileOfKind } from '../services/files';
 import { accounts, orders } from '@veweb/db';
 import { and, count, desc, eq, inArray, lt, sql, sum } from 'drizzle-orm';
 import { Hono } from 'hono';
@@ -248,6 +249,47 @@ export function staffOrderRoutes() {
     );
     await rejectChange(deps, actor, gb, idParam(c.req.param('orderId')), body.note);
     return c.body(null, 204);
+  });
+
+  /** Asks the customer for their own shipping label; they upload it on the order. */
+  app.post('/gbs/:id/orders/:orderId/label-request', async (c) => {
+    const deps = c.get('deps');
+    const actor = requireElevated(c);
+    const gb = await managedGb(deps, actor, idParam(c.req.param('id')));
+    const [order] = await deps.db
+      .update(orders)
+      .set({ labelRequestedAt: deps.now() })
+      .where(
+        and(
+          eq(orders.id, idParam(c.req.param('orderId'))),
+          eq(orders.gbId, gb.id),
+          inArray(orders.status, ['awaiting_payment', 'payment_review', 'paid']),
+        ),
+      )
+      .returning();
+    if (!order) throw ApiError.conflict('not_open', 'Este pedido ya está enviado o cancelado.');
+    await audit(deps, actor, 'order.label.request', { gbId: gb.id, type: 'order', id: order.id });
+    await notify(deps, [order.accountId], {
+      title: msg('Sube tu etiqueta de envío para el pedido #{number}', { number: order.number }),
+      link: `/pedidos/${order.id}`,
+    });
+    return c.body(null, 204);
+  });
+
+  app.get('/gbs/:id/orders/:orderId/label', async (c) => {
+    const deps = c.get('deps');
+    const gb = await managedGb(deps, requireElevated(c), idParam(c.req.param('id')));
+    const [order] = await deps.db
+      .select()
+      .from(orders)
+      .where(and(eq(orders.id, idParam(c.req.param('orderId'))), eq(orders.gbId, gb.id)));
+    if (!order?.labelFileId) throw ApiError.notFound();
+    const { row, bytes } = await readFileOfKind(deps, order.labelFileId, 'label');
+    return c.body(new Uint8Array(bytes), 200, {
+      'content-type': row.mime,
+      'content-disposition': `attachment; filename="etiqueta-${order.number}.${row.mime === 'application/pdf' ? 'pdf' : 'jpg'}"`,
+      'cache-control': 'private, no-store',
+    });
   });
 
   app.post('/payments/:paymentId/recheck', async (c) => {

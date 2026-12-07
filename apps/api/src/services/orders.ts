@@ -372,6 +372,8 @@ export async function orderView(deps: Deps, order: OrderRow, withPaymentMethods:
     address: order.addressData
       ? (JSON.parse(decryptText(deps.dataKey, order.addressData)) as AddressData)
       : null,
+    labelRequested: order.labelRequestedAt !== null,
+    hasLabel: order.labelFileId !== null,
     tracking: order.tracking,
     carrier: order.carrier,
     trackingUrl: trackingUrl(order.carrier, order.tracking),

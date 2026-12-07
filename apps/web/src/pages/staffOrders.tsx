@@ -370,6 +370,10 @@ export function StaffOrderPage() {
     mutationFn: (reason: string) => ordersApi.staffCancel(id, orderId, reason),
     onSuccess: refresh,
   });
+  const askLabel = useMutation({
+    mutationFn: () => api(`/staff/gbs/${id}/orders/${orderId}/label-request`, { body: {} }),
+    onSuccess: refresh,
+  });
   const approve = useMutation({
     mutationFn: () => api(`/staff/gbs/${id}/orders/${orderId}/change/approve`, { body: {} }),
     onSuccess: refresh,
@@ -481,6 +485,31 @@ export function StaffOrderPage() {
           )}
           <Card className={o.status === 'paid' || o.status === 'shipped' ? '' : 'opacity-80'}>
             <h2 className="m-0 text-lg">{t('2 · Envío')}</h2>
+            {o.status !== 'shipped' && o.status !== 'cancelled' && (
+              <div className="flex flex-wrap items-center gap-2 text-[15px]">
+                {o.hasLabel ? (
+                  <a
+                    href={`/api/staff/gbs/${id}/orders/${orderId}/label`}
+                    className="font-semibold text-action"
+                    download
+                  >
+                    {t('Descargar la etiqueta del cliente')}
+                  </a>
+                ) : o.labelRequested ? (
+                  <span className="text-ink-muted">{t('Esperando la etiqueta del cliente.')}</span>
+                ) : (
+                  <button
+                    type="button"
+                    className="min-h-11 font-semibold text-action"
+                    disabled={askLabel.isPending}
+                    onClick={() => askLabel.mutate()}
+                  >
+                    {t('Pedir la etiqueta de envío al cliente')}
+                  </button>
+                )}
+                {askLabel.isError && <Notice tone="danger">{errorMessage(askLabel.error)}</Notice>}
+              </div>
+            )}
             {o.status === 'paid' || (o.status === 'shipped' && editingTracking) ? (
               <>
                 <Field
