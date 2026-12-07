@@ -320,6 +320,7 @@ export function publicAccount(account: Account) {
     emailVerified: account.emailVerifiedAt !== null,
     needsEmail: account.email === null,
     isSuperadmin: account.isSuperadmin,
+    isOrganizer: account.isOrganizer,
     isRoot: account.isRoot,
     hasTotp: account.totpSecret !== null,
     securityPhrase: account.securityPhrase,

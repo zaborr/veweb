@@ -174,11 +174,14 @@ export const staffApi = {
 };
 
 export const adminApi = {
-  createGb: (name: string) => api<{ gb: StaffGb }>('/admin/gbs', { body: { name } }),
-  admins: (gbId: string) => api<{ admins: { id: string; email: string }[] }>(`/admin/gbs/${gbId}/admins`),
-  addAdmin: (gbId: string, email: string) => api(`/admin/gbs/${gbId}/admins`, { body: { email } }),
+  createGb: (name: string) => api<{ gb: StaffGb }>('/staff/gbs', { body: { name } }),
+  admins: (gbId: string) => api<{ admins: { id: string; email: string }[] }>(`/staff/gbs/${gbId}/team`),
+  addAdmin: (gbId: string, email: string) => api(`/staff/gbs/${gbId}/team`, { body: { email } }),
   removeAdmin: (gbId: string, accountId: string) =>
-    api(`/admin/gbs/${gbId}/admins/${accountId}`, { method: 'DELETE' }),
+    api(`/staff/gbs/${gbId}/team/${accountId}`, { method: 'DELETE' }),
+  organizers: () => api<{ organizers: { id: string; email: string }[] }>('/admin/organizers'),
+  addOrganizer: (email: string) => api('/admin/organizers', { body: { email } }),
+  removeOrganizer: (accountId: string) => api(`/admin/organizers/${accountId}`, { method: 'DELETE' }),
   superadmins: () => api<{ superadmins: { id: string; email: string }[] }>('/admin/superadmins'),
   addSuperadmin: (email: string) => api('/admin/superadmins', { body: { email } }),
   removeSuperadmin: (accountId: string) => api(`/admin/superadmins/${accountId}`, { method: 'DELETE' }),

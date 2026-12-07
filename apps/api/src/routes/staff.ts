@@ -1,13 +1,17 @@
-import { gbs } from '@veweb/db';
-import { eq } from 'drizzle-orm';
+import { gbAdmins, gbs } from '@veweb/db';
+import { and, eq } from 'drizzle-orm';
 import { Hono } from 'hono';
 import { z } from 'zod';
-import { requireElevated } from '../auth/guards';
+import { requireCreator, requireElevated } from '../auth/guards';
 import type { AppEnv } from '../context';
 import { ApiError } from '../lib/errors';
 import { idParam, readBody } from '../lib/validate';
 import { audit } from '../services/audit';
 import {
+  accountByEmail,
+  createGb,
+  teamGb,
+  teamOf,
   addEntry,
   listEntries,
   managedGb,
@@ -78,6 +82,53 @@ export function staffRoutes() {
   app.get('/gbs', async (c) => {
     const list = await managedGbs(c.get('deps'), requireElevated(c));
     return c.json({ gbs: list.map(staffGb) });
+  });
+
+  /** A new GB, by a superadmin or an organiser. */
+  app.post('/gbs', async (c) => {
+    const deps = c.get('deps');
+    const actor = requireCreator(c);
+    const body = await readBody(
+      c,
+      z.object({ name: z.string().trim().min(2, 'Escribe un nombre de al menos 2 letras.').max(80) }),
+    );
+    const gb = await createGb(deps, actor, body.name);
+    await audit(deps, actor, 'gb.create', { gbId: gb.id, details: { name: gb.name } });
+    return c.json({ gb: staffGb(gb) }, 201);
+  });
+
+  /** The GB's team: anyone running it sees it; superadmins and organisers change it. */
+  app.get('/gbs/:id/team', async (c) => {
+    const deps = c.get('deps');
+    const gb = await managedGb(deps, requireElevated(c), idParam(c.req.param('id')));
+    return c.json({ admins: await teamOf(deps, gb.id) });
+  });
+
+  app.post('/gbs/:id/team', async (c) => {
+    const deps = c.get('deps');
+    const actor = requireElevated(c);
+    const gb = await teamGb(deps, actor, idParam(c.req.param('id')));
+    const body = await readBody(c, z.object({ email }));
+    const account = await accountByEmail(deps, body.email);
+    await deps.db
+      .insert(gbAdmins)
+      .values({ gbId: gb.id, accountId: account.id, addedBy: actor.isRoot ? null : actor.id })
+      .onConflictDoNothing();
+    await audit(deps, actor, 'gb.admin.add', { gbId: gb.id, type: 'account', id: account.id });
+    return c.json({ admin: { id: account.id, email: account.email } }, 201);
+  });
+
+  app.delete('/gbs/:id/team/:accountId', async (c) => {
+    const deps = c.get('deps');
+    const actor = requireElevated(c);
+    const gb = await teamGb(deps, actor, idParam(c.req.param('id')));
+    const accountId = idParam(c.req.param('accountId'));
+    if (accountId === actor.id && !actor.isSuperadmin) {
+      throw ApiError.conflict('self', 'No puedes quitarte a ti mismo del equipo.');
+    }
+    await deps.db.delete(gbAdmins).where(and(eq(gbAdmins.gbId, gb.id), eq(gbAdmins.accountId, accountId)));
+    await audit(deps, actor, 'gb.admin.remove', { gbId: gb.id, type: 'account', id: accountId });
+    return c.body(null, 204);
   });
 
   app.get('/gbs/:id', async (c) => {

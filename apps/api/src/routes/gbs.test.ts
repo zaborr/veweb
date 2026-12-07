@@ -1,4 +1,4 @@
-import { accessEntries, accounts, auditLog, gbs } from '@veweb/db';
+import { accessEntries, accounts, auditLog, gbs, notifications } from '@veweb/db';
 import { eq } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
 import { createAccount, signedIn, TEST_PASSWORD } from '../test/accounts';
@@ -18,6 +18,58 @@ describe.skipIf(!TEST_DATABASE_URL)('GBs, admins and access', () => {
     expect(res.status).toBe(201);
     return res.body?.gb as { id: string; slug: string };
   }
+
+  describe('organisers', () => {
+    it('lets an organiser create a GB, run it and change its team, but not others', async () => {
+      const admin = await superadmin();
+      await createAccount(t, 'olga@example.com', { totp: true });
+      expect((await admin.call('POST', '/admin/organizers', { email: 'olga@example.com' })).status).toBe(201);
+      const olga = await signedIn(t, 'olga@example.com', true);
+
+      const created = await olga.call('POST', '/staff/gbs', { name: 'De Olga' });
+      expect(created.status).toBe(201);
+      const gbId = created.body?.gb.id as string;
+      const mine = await olga.call('GET', '/staff/gbs');
+      expect(mine.body?.gbs.map((g: { id: string }) => g.id)).toEqual([gbId]);
+
+      await createAccount(t, 'pablo@example.com', { totp: true });
+      expect((await olga.call('POST', `/staff/gbs/${gbId}/team`, { email: 'pablo@example.com' })).status).toBe(201);
+      const team = await olga.call('GET', `/staff/gbs/${gbId}/team`);
+      expect(team.body?.admins.map((a: { email: string }) => a.email)).toEqual([
+        'olga@example.com',
+        'pablo@example.com',
+      ]);
+
+      // Pablo runs it, but the team is not his to change.
+      const pablo = await signedIn(t, 'pablo@example.com', true);
+      expect((await pablo.call('POST', `/staff/gbs/${gbId}/team`, { email: 'sara@example.com' })).status).toBe(403);
+      expect((await pablo.call('POST', '/staff/gbs', { name: 'Mío' })).status).toBe(403);
+
+      // Another GB is not hers, and the platform stays closed to her.
+      const other = await newGb(admin, 'Otro');
+      expect((await olga.call('POST', `/staff/gbs/${other.id}/team`, { email: 'pablo@example.com' })).status).toBe(404);
+      expect((await olga.call('GET', '/admin/gbs')).status).toBe(403);
+    });
+
+    it('tells everyone running a GB when its payment methods change', async () => {
+      const admin = await superadmin();
+      const gb = await newGb(admin, 'Con wallet');
+      const pablo = await createAccount(t, 'pablo@example.com', { totp: true });
+      await admin.call('POST', `/staff/gbs/${gb.id}/team`, { email: 'pablo@example.com' });
+      const res = await admin.call('POST', `/staff/gbs/${gb.id}/methods`, {
+        kind: 'manual',
+        name: 'Bizum',
+        instructions: 'Al 600 000 000',
+      });
+      expect(res.status).toBe(201);
+      const notes = await db.select().from(notifications);
+      expect(notes.map((n) => n.accountId).sort()).toEqual(
+        [pablo.id, (await db.select().from(accounts).where(eq(accounts.email, 'sara@example.com')))[0]!.id].sort(),
+      );
+      expect(notes[0]?.title).toBe('Cambio en las formas de pago de Con wallet');
+      expect(notes[0]?.body).toBe('sara@example.com ha añadido esta forma de pago: Bizum');
+    });
+  });
 
   describe('platform', () => {
     it('lets a superadmin with the app code create GBs with free addresses', async () => {

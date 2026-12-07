@@ -208,4 +208,11 @@ export const it: Record<string, string> = {
   'Esta parte es solo para administradores.': 'Questa parte è solo per gli amministratori.',
   '{name} se ha cerrado: ha llegado su fecha de cierre.':
     '{name} si è chiuso: è arrivata la data di chiusura.',
+  "Solo los organizadores y superadmins pueden crear GB.": "Solo gli organizzatori e i superadmin possono creare GB.",
+  "Solo los organizadores y superadmins pueden cambiar el equipo.": "Solo gli organizzatori e i superadmin possono cambiare il team.",
+  "No puedes quitarte a ti mismo del equipo.": "Non puoi toglierti dal team.",
+  "{who} ha añadido esta forma de pago: {what}": "{who} ha aggiunto questo metodo di pagamento: {what}",
+  "{who} ha activado esta forma de pago: {what}": "{who} ha attivato questo metodo di pagamento: {what}",
+  "{who} ha desactivado esta forma de pago: {what}": "{who} ha disattivato questo metodo di pagamento: {what}",
+  "Cambio en las formas de pago de {gb}": "Modifica ai metodi di pagamento di {gb}",
 };

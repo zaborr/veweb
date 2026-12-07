@@ -1,6 +1,6 @@
 import { render, isLang, type Msg } from '@veweb/domain';
-import { accounts, emailOutbox, notifications } from '@veweb/db';
-import { inArray } from 'drizzle-orm';
+import { accounts, emailOutbox, gbAdmins, notifications } from '@veweb/db';
+import { eq, inArray } from 'drizzle-orm';
 import type { Deps } from '../context';
 
 /** A plain string is shown as written (an organiser's message); a Msg in each person's language. */
@@ -43,4 +43,13 @@ export async function notify(
       .values(to.map((a) => ({ toEmail: a.email ?? '', template: 'news', priority: bulk ? 5 : 1 })));
   }
   return rows.length;
+}
+
+/** Everyone who runs a GB: its admins and every superadmin. */
+export async function gbManagers(deps: Pick<Deps, 'db'>, gbId: string): Promise<string[]> {
+  const [admins, supers] = await Promise.all([
+    deps.db.select({ id: gbAdmins.accountId }).from(gbAdmins).where(eq(gbAdmins.gbId, gbId)),
+    deps.db.select({ id: accounts.id }).from(accounts).where(eq(accounts.isSuperadmin, true)),
+  ]);
+  return [...new Set([...admins, ...supers].map((r) => r.id))];
 }

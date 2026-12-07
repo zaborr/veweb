@@ -21,8 +21,7 @@ import { mailUsage, requestServerAction, SERVER_ACTIONS, serverState } from '../
 import {
   accountByEmail,
   addEntry,
-  firstPosition,
-  freeSlug,
+  createGb,
   listEntries,
   managedGb,
   removeEntry,
@@ -63,17 +62,7 @@ export function adminRoutes() {
       c,
       z.object({ name: z.string().trim().min(2, 'Escribe un nombre de al menos 2 letras.').max(80) }),
     );
-    const slug = await freeSlug(deps, body.name);
-    const [gb] = await deps.db
-      .insert(gbs)
-      .values({
-        name: body.name,
-        slug,
-        position: await firstPosition(deps),
-        createdBy: actor.isRoot ? null : actor.id,
-      })
-      .returning();
-    if (!gb) throw new Error('GB not created');
+    const gb = await createGb(deps, actor, body.name);
     await audit(deps, actor, 'gb.create', { gbId: gb.id, details: { name: gb.name } });
     return c.json({ gb: staffGb(gb) }, 201);
   });
@@ -125,6 +114,37 @@ export function adminRoutes() {
     const accountId = idParam(c.req.param('accountId'));
     await deps.db.delete(gbAdmins).where(and(eq(gbAdmins.gbId, gb.id), eq(gbAdmins.accountId, accountId)));
     await audit(deps, actor, 'gb.admin.remove', { gbId: gb.id, type: 'account', id: accountId });
+    return c.body(null, 204);
+  });
+
+  /** Organisers: may create GBs and run them with their team. */
+  app.get('/organizers', async (c) => {
+    const rows = await c
+      .get('deps')
+      .db.select({ id: accounts.id, email: accounts.email })
+      .from(accounts)
+      .where(eq(accounts.isOrganizer, true))
+      .orderBy(asc(accounts.email));
+    return c.json({ organizers: rows });
+  });
+
+  app.post('/organizers', async (c) => {
+    const deps = c.get('deps');
+    const actor = requireSuperadmin(c);
+    const body = await readBody(c, z.object({ email }));
+    const account = await accountByEmail(deps, body.email);
+    await deps.db.update(accounts).set({ isOrganizer: true }).where(eq(accounts.id, account.id));
+    await audit(deps, actor, 'organizer.add', { type: 'account', id: account.id });
+    return c.json({ organizer: { id: account.id, email: account.email } }, 201);
+  });
+
+  /** They stop creating GBs; the ones they run stay theirs. */
+  app.delete('/organizers/:accountId', async (c) => {
+    const deps = c.get('deps');
+    const actor = requireSuperadmin(c);
+    const accountId = idParam(c.req.param('accountId'));
+    await deps.db.update(accounts).set({ isOrganizer: false }).where(eq(accounts.id, accountId));
+    await audit(deps, actor, 'organizer.remove', { type: 'account', id: accountId });
     return c.body(null, 204);
   });
 
