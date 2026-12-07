@@ -1,4 +1,4 @@
-import { categories } from '@veweb/db';
+import { categories, products } from '@veweb/db';
 import { and, eq } from 'drizzle-orm';
 import { Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
@@ -8,6 +8,7 @@ import { requireAccount } from '../auth/session';
 import type { AppEnv } from '../context';
 import { ApiError } from '../lib/errors';
 import { idParam, readBody } from '../lib/validate';
+import { orderBody } from '../lib/order';
 import { audit } from '../services/audit';
 import { catalogOf, deleteProduct, saveProduct } from '../services/catalog';
 import { readImage, saveImage } from '../services/files';
@@ -75,6 +76,27 @@ export function staffCatalogRoutes() {
     const gb = await managedGb(deps, requireElevated(c), idParam(c.req.param('id')));
     return c.json(await catalogOf(deps, gb.id, false));
   });
+
+  /** New order of the categories or the products: the ids from first to last. */
+  for (const [path, table] of [
+    ['categories', categories],
+    ['products', products],
+  ] as const) {
+    app.put(`/gbs/:id/${path}/order`, async (c) => {
+      const deps = c.get('deps');
+      const gb = await managedGb(deps, requireElevated(c), idParam(c.req.param('id')));
+      const { ids } = await readBody(c, orderBody);
+      await deps.db.transaction(async (tx) => {
+        for (const [position, id] of ids.entries()) {
+          await tx
+            .update(table)
+            .set({ position })
+            .where(and(eq(table.id, id), eq(table.gbId, gb.id)));
+        }
+      });
+      return c.body(null, 204);
+    });
+  }
 
   app.post('/gbs/:id/categories', async (c) => {
     const deps = c.get('deps');

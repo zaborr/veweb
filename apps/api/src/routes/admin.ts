@@ -7,6 +7,7 @@ import { endAllSessions } from '../auth/session';
 import type { AppEnv } from '../context';
 import { ApiError } from '../lib/errors';
 import { idParam, readBody } from '../lib/validate';
+import { orderBody } from '../lib/order';
 import { audit } from '../services/audit';
 import {
   listUsers,
@@ -20,6 +21,7 @@ import { mailUsage, requestServerAction, SERVER_ACTIONS, serverState } from '../
 import {
   accountByEmail,
   addEntry,
+  firstPosition,
   freeSlug,
   listEntries,
   managedGb,
@@ -64,11 +66,30 @@ export function adminRoutes() {
     const slug = await freeSlug(deps, body.name);
     const [gb] = await deps.db
       .insert(gbs)
-      .values({ name: body.name, slug, createdBy: actor.isRoot ? null : actor.id })
+      .values({
+        name: body.name,
+        slug,
+        position: await firstPosition(deps),
+        createdBy: actor.isRoot ? null : actor.id,
+      })
       .returning();
     if (!gb) throw new Error('GB not created');
     await audit(deps, actor, 'gb.create', { gbId: gb.id, details: { name: gb.name } });
     return c.json({ gb: staffGb(gb) }, 201);
+  });
+
+  /** The order of the GBs, for everyone: the ids from first to last. */
+  app.put('/gbs/order', async (c) => {
+    const deps = c.get('deps');
+    const actor = requireSuperadmin(c);
+    const { ids } = await readBody(c, orderBody);
+    await deps.db.transaction(async (tx) => {
+      for (const [position, id] of ids.entries()) {
+        await tx.update(gbs).set({ position }).where(eq(gbs.id, id));
+      }
+    });
+    await audit(deps, actor, 'gb.reorder', {});
+    return c.body(null, 204);
   });
 
   app.get('/gbs/:id/admins', async (c) => {

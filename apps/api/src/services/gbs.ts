@@ -1,6 +1,6 @@
 import { accessEntries, accounts, gbAdmins, gbs } from '@veweb/db';
 import { gbAccess, localized, slugify, type Lang } from '@veweb/domain';
-import { and, asc, eq, inArray, isNull } from 'drizzle-orm';
+import { and, asc, eq, inArray, isNull, sql } from 'drizzle-orm';
 import type { Account, Deps } from '../context';
 import { ApiError } from '../lib/errors';
 import { normalizeEmail } from './accounts';
@@ -52,7 +52,7 @@ export async function administersAnyGb(deps: Deps, accountId: string): Promise<b
 /** The GBs an account can see, with what it may do in each. */
 export async function gbsFor(deps: Deps, account: Account) {
   const [adminOf, entries] = await Promise.all([adminGbIds(deps, account.id), entriesOf(deps, account.id)]);
-  const rows = await deps.db.select().from(gbs).orderBy(asc(gbs.closesAt), asc(gbs.name));
+  const rows = await deps.db.select().from(gbs).orderBy(asc(gbs.position), asc(gbs.closesAt), asc(gbs.name));
   return rows
     .map((gb) => ({ gb, access: accessFor(gb, account, adminOf, entries) }))
     .filter((r) => r.access !== 'none');
@@ -83,10 +83,16 @@ export async function managedGb(deps: Deps, account: Account, gbId: string): Pro
 }
 
 export async function managedGbs(deps: Deps, account: Account): Promise<Gb[]> {
-  if (account.isSuperadmin) return deps.db.select().from(gbs).orderBy(asc(gbs.name));
+  if (account.isSuperadmin) return deps.db.select().from(gbs).orderBy(asc(gbs.position), asc(gbs.name));
   const ids = [...(await adminGbIds(deps, account.id))];
   if (ids.length === 0) return [];
-  return deps.db.select().from(gbs).where(inArray(gbs.id, ids)).orderBy(asc(gbs.name));
+  return deps.db.select().from(gbs).where(inArray(gbs.id, ids)).orderBy(asc(gbs.position), asc(gbs.name));
+}
+
+/** Position for a new GB: before all the others, so it shows first. */
+export async function firstPosition(deps: Pick<Deps, 'db'>): Promise<number> {
+  const [row] = await deps.db.select({ min: sql<number | null>`min(${gbs.position})` }).from(gbs);
+  return row?.min === null || row?.min === undefined ? 0 : Number(row.min) - 1;
 }
 
 /** A free address for a new GB: the name's slug, with -2, -3… when taken. */

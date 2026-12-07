@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { getRouteApi, Link, useNavigate, useParams } from '@tanstack/react-router';
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { GbTabs } from '../components/StaffShell';
+import { Sortable } from '../components/Sortable';
 import { Badge, Button, buttonClass, Card, Field, Notice } from '../components/ui';
 import { useSubmit } from '../features/auth/forms';
 import { meQuery } from '../features/auth/session';
@@ -27,38 +28,71 @@ import { t } from '../i18n';
 export function StaffHomePage() {
   const gbs = useQuery(staffGbsQuery);
   const me = useQuery(meQuery);
+  const queryClient = useQueryClient();
+  const [sorting, setSorting] = useState(false);
+  const reorder = useMutation({
+    mutationFn: (ids: string[]) => staffApi.orderGbs(ids),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ['staff'] }),
+  });
+  const superadmin = me.data?.account?.isSuperadmin ?? false;
+  const card = (gb: StaffGb) => (
+    <>
+      <div className="flex items-center justify-between gap-2">
+        <strong className="text-lg">{gb.name}</strong>
+        <Badge tone={gb.status === 'open' ? 'ok' : 'neutral'}>{STATUS_LABEL[gb.status]}</Badge>
+      </div>
+      <span className="text-sm text-ink-muted">{t('/gb/{slug}', { slug: gb.slug })}</span>
+    </>
+  );
+  const cardClass =
+    'flex h-full flex-col gap-2 rounded-[var(--radius-card)] border border-line bg-surface p-4 text-ink no-underline';
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="m-0 text-[28px] tracking-tight">{t('Mis GB')}</h1>
-        {me.data?.account?.isSuperadmin && (
-          <Link to="/admin" className={buttonClass('primary')}>
-            {t('+ Crear un GB')}
-          </Link>
+        {superadmin && (
+          <div className="flex gap-2">
+            {(gbs.data?.length ?? 0) > 1 && (
+              <Button tone="secondary" onClick={() => setSorting((on) => !on)}>
+                {sorting ? t('Hecho') : t('Ordenar')}
+              </Button>
+            )}
+            {!sorting && (
+              <Link to="/admin" className={buttonClass('primary')}>
+                {t('+ Crear un GB')}
+              </Link>
+            )}
+          </div>
         )}
       </div>
       {gbs.isError && <Notice tone="danger">{errorMessage(gbs.error)}</Notice>}
+      {reorder.isError && <Notice tone="danger">{errorMessage(reorder.error)}</Notice>}
       {gbs.data?.length === 0 && (
         <Card>
           <p className="m-0">{t('Todavía no administras ningún GB. Un superadmin te lo asignará.')}</p>
         </Card>
       )}
-      <div className="grid gap-3 md:grid-cols-2">
-        {gbs.data?.map((gb) => (
-          <Link
-            key={gb.id}
-            to="/staff/gb/$id"
-            params={{ id: gb.id }}
-            className="flex flex-col gap-2 rounded-[var(--radius-card)] border border-line bg-surface p-4 text-ink no-underline"
-          >
-            <div className="flex items-center justify-between gap-2">
-              <strong className="text-lg">{gb.name}</strong>
-              <Badge tone={gb.status === 'open' ? 'ok' : 'neutral'}>{STATUS_LABEL[gb.status]}</Badge>
-            </div>
-            <span className="text-sm text-ink-muted">{t('/gb/{slug}', { slug: gb.slug })}</span>
-          </Link>
-        ))}
-      </div>
+      {sorting && gbs.data ? (
+        <>
+          <p className="m-0 text-sm text-ink-muted">{t('Los clientes ven los GB en este orden.')}</p>
+          <Sortable
+            className="grid gap-3 md:grid-cols-2"
+            items={gbs.data}
+            getId={(gb) => gb.id}
+            getName={(gb) => gb.name}
+            render={(gb) => <div className={cardClass}>{card(gb)}</div>}
+            onReorder={(ids) => reorder.mutate(ids)}
+          />
+        </>
+      ) : (
+        <div className="grid gap-3 md:grid-cols-2">
+          {gbs.data?.map((gb) => (
+            <Link key={gb.id} to="/staff/gb/$id" params={{ id: gb.id }} className={cardClass}>
+              {card(gb)}
+            </Link>
+          ))}
+        </div>
+      )}
     </>
   );
 }
@@ -349,7 +383,33 @@ export function StaffProductsPage() {
     mutationFn: (categoryId: string) => staffApi.deleteCategory(id, categoryId),
     onSuccess: refresh,
   });
+  const orderProducts = useMutation({
+    mutationFn: (ids: string[]) => staffApi.orderProducts(id, ids),
+    onSettled: refresh,
+  });
+  const orderCategories = useMutation({
+    mutationFn: (ids: string[]) => staffApi.orderCategories(id, ids),
+    onSettled: refresh,
+  });
+  const [sortingProducts, setSortingProducts] = useState(false);
+  const [sortingCategories, setSortingCategories] = useState(false);
   const currency = gb.data?.currency ?? 'USD';
+  const productCard = (p: Product) => (
+    <>
+      <span className="flex flex-col gap-1">
+        <strong>{p.name}</strong>
+        <span className="text-sm text-ink-muted">
+          {p.variants
+            .filter((v) => v.active)
+            .map((v) => `${v.name} · ${money(v.priceCents, currency)}`)
+            .join('  ·  ')}
+        </span>
+      </span>
+      {!p.visible && <Badge>{t('Oculto')}</Badge>}
+    </>
+  );
+  const productClass =
+    'flex h-full items-center justify-between gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-4 text-ink no-underline';
 
   return (
     <>
@@ -359,67 +419,101 @@ export function StaffProductsPage() {
         <section className="flex min-w-0 flex-[999_1_480px] flex-col gap-3" aria-label={t('Productos')}>
           <div className="flex items-center justify-between gap-3">
             <h2 className="m-0 text-lg">{t('Productos')}</h2>
-            <Link
-              to="/staff/gb/$id/producto/$productId"
-              params={{ id, productId: 'nuevo' }}
-              className={buttonClass('primary')}
-            >
-              {t('+ Nuevo producto')}
-            </Link>
+            <div className="flex gap-2">
+              {(catalog.data?.products.length ?? 0) > 1 && (
+                <Button tone="secondary" onClick={() => setSortingProducts((on) => !on)}>
+                  {sortingProducts ? t('Hecho') : t('Ordenar')}
+                </Button>
+              )}
+              {!sortingProducts && (
+                <Link
+                  to="/staff/gb/$id/producto/$productId"
+                  params={{ id, productId: 'nuevo' }}
+                  className={buttonClass('primary')}
+                >
+                  {t('+ Nuevo producto')}
+                </Link>
+              )}
+            </div>
           </div>
           {catalog.data?.products.length === 0 && (
             <Card>
               <p className="m-0">{t('Aún no hay productos. Crea el primero.')}</p>
             </Card>
           )}
-          {catalog.data?.products.map((p) => (
-            <Link
-              key={p.id}
-              to="/staff/gb/$id/producto/$productId"
-              params={{ id, productId: p.id }}
-              className="flex items-center justify-between gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-4 text-ink no-underline"
-            >
-              <span className="flex flex-col gap-1">
-                <strong>{p.name}</strong>
-                <span className="text-sm text-ink-muted">
-                  {p.variants
-                    .filter((v) => v.active)
-                    .map((v) => `${v.name} · ${money(v.priceCents, currency)}`)
-                    .join('  ·  ')}
-                </span>
-              </span>
-              {!p.visible && <Badge>{t('Oculto')}</Badge>}
-            </Link>
-          ))}
+          {orderProducts.isError && <Notice tone="danger">{errorMessage(orderProducts.error)}</Notice>}
+          {sortingProducts && catalog.data ? (
+            <Sortable
+              className="flex flex-col gap-3"
+              items={catalog.data.products}
+              getId={(p) => p.id}
+              getName={(p) => p.name}
+              render={(p) => <div className={productClass}>{productCard(p)}</div>}
+              onReorder={(ids) => orderProducts.mutate(ids)}
+            />
+          ) : (
+            catalog.data?.products.map((p) => (
+              <Link
+                key={p.id}
+                to="/staff/gb/$id/producto/$productId"
+                params={{ id, productId: p.id }}
+                className={productClass}
+              >
+                {productCard(p)}
+              </Link>
+            ))
+          )}
         </section>
         <Card className="flex-[1_1_280px]">
-          <h2 className="m-0 text-lg">{t('Categorías')}</h2>
-          <ul className="m-0 flex list-none flex-col gap-2 p-0">
-            {catalog.data?.categories.map((c) => (
-              <li key={c.id} className="flex items-center justify-between gap-2">
-                <span>
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="m-0 text-lg">{t('Categorías')}</h2>
+            {(catalog.data?.categories.length ?? 0) > 1 && (
+              <Button tone="secondary" onClick={() => setSortingCategories((on) => !on)}>
+                {sortingCategories ? t('Hecho') : t('Ordenar')}
+              </Button>
+            )}
+          </div>
+          {sortingCategories && catalog.data ? (
+            <Sortable
+              className="flex flex-col gap-2"
+              items={catalog.data.categories}
+              getId={(c) => c.id}
+              getName={(c) => c.name}
+              render={(c) => (
+                <span className="flex min-h-11 items-center rounded-[12px] border border-line px-3">
                   {c.name}
-                  {c.nameEn && <span className="text-ink-muted"> · {c.nameEn}</span>}
                 </span>
-                <button
-                  type="button"
-                  className="min-h-11 px-2 text-sm font-semibold text-danger"
-                  onClick={() => {
-                    if (
-                      window.confirm(
-                        t('¿Quitar la categoría «{name}»? Sus productos se quedan sin categoría.', {
-                          name: c.name,
-                        }),
+              )}
+              onReorder={(ids) => orderCategories.mutate(ids)}
+            />
+          ) : (
+            <ul className="m-0 flex list-none flex-col gap-2 p-0">
+              {catalog.data?.categories.map((c) => (
+                <li key={c.id} className="flex items-center justify-between gap-2">
+                  <span>
+                    {c.name}
+                    {c.nameEn && <span className="text-ink-muted"> · {c.nameEn}</span>}
+                  </span>
+                  <button
+                    type="button"
+                    className="min-h-11 px-2 text-sm font-semibold text-danger"
+                    onClick={() => {
+                      if (
+                        window.confirm(
+                          t('¿Quitar la categoría «{name}»? Sus productos se quedan sin categoría.', {
+                            name: c.name,
+                          }),
+                        )
                       )
-                    )
-                      removeCategory.mutate(c.id);
-                  }}
-                >
-                  {t('Quitar')}
-                </button>
-              </li>
-            ))}
-          </ul>
+                        removeCategory.mutate(c.id);
+                    }}
+                  >
+                    {t('Quitar')}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
           <form
             className="flex flex-col gap-2"
             onSubmit={(e) => {

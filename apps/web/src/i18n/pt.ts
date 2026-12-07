@@ -722,4 +722,9 @@ export const pt: Record<string, string> = {
   '{n} o más: {price}': '{n} ou mais: {price}',
   'En el carrito: {list}': 'No carrinho: {list}',
   'Descuento por cantidad': 'Desconto por quantidade',
+  Ordenar: 'Ordenar',
+  'Los clientes ven los GB en este orden.': 'Os clientes veem os GB por esta ordem.',
+  'Subir {name}': 'Subir {name}',
+  'Bajar {name}': 'Descer {name}',
+  'Arrastrar {name}': 'Arrastar {name}',
 };
