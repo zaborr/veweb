@@ -760,13 +760,14 @@ export const it: Record<string, string> = {
   'Le llega al buzón de la web, y un aviso por correo si los tiene activados.':
     'Arriva nella sua casella sulla web, e un avviso per email se li ha attivi.',
   'Enviado.': 'Inviato.',
-  "Te hemos devuelto {a}.": "Ti abbiamo restituito {a}.",
-  "Por devolver": "Da restituire",
-  "Ver devoluciones →": "Vedi rimborsi →",
-  "Envía el dinero por fuera y márcalo aquí: al cliente le llega un aviso.": "Invia i soldi fuori dalla web e segnalo qui: al cliente arriva un avviso.",
-  "cancelado después de pagar": "annullato dopo il pagamento",
-  "pagó de más": "ha pagato di più",
-  "¿Has devuelto {a} del pedido #{number}?": "Hai restituito {a} dell'ordine #{number}?",
-  "Marcar como devuelto": "Segna come restituito",
-  "Devuelto": "Restituito",
+  'Te hemos devuelto {a}.': 'Ti abbiamo restituito {a}.',
+  'Por devolver': 'Da restituire',
+  'Ver devoluciones →': 'Vedi rimborsi →',
+  'Envía el dinero por fuera y márcalo aquí: al cliente le llega un aviso.':
+    'Invia i soldi fuori dalla web e segnalo qui: al cliente arriva un avviso.',
+  'cancelado después de pagar': 'annullato dopo il pagamento',
+  'pagó de más': 'ha pagato di più',
+  '¿Has devuelto {a} del pedido #{number}?': "Hai restituito {a} dell'ordine #{number}?",
+  'Marcar como devuelto': 'Segna come restituito',
+  Devuelto: 'Restituito',
 };

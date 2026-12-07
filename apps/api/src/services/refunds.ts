@@ -13,8 +13,11 @@ type OrderRow = typeof orders.$inferSelect;
  * What is owed back on an order: all that was paid if it was cancelled,
  * otherwise what was paid beyond its total; less what was already returned.
  */
-export function owedBack(order: Pick<OrderRow, 'status' | 'paidCents' | 'totalCents' | 'refundedCents'>): number {
-  const extra = order.status === 'cancelled' ? order.paidCents : Math.max(order.paidCents - order.totalCents, 0);
+export function owedBack(
+  order: Pick<OrderRow, 'status' | 'paidCents' | 'totalCents' | 'refundedCents'>,
+): number {
+  const extra =
+    order.status === 'cancelled' ? order.paidCents : Math.max(order.paidCents - order.totalCents, 0);
   return Math.max(extra - order.refundedCents, 0);
 }
 
@@ -45,8 +48,17 @@ export async function refundsOf(deps: Deps, gb: Gb) {
 }
 
 /** The admin sent money back: it is noted on the order and the customer is told. */
-export async function markRefunded(deps: Deps, actor: Account, gb: Gb, orderId: string, amountCents?: number) {
-  const [order] = await deps.db.select().from(orders).where(and(eq(orders.id, orderId), eq(orders.gbId, gb.id)));
+export async function markRefunded(
+  deps: Deps,
+  actor: Account,
+  gb: Gb,
+  orderId: string,
+  amountCents?: number,
+) {
+  const [order] = await deps.db
+    .select()
+    .from(orders)
+    .where(and(eq(orders.id, orderId), eq(orders.gbId, gb.id)));
   if (!order) throw ApiError.notFound('Este pedido no existe.');
   const owed = owedBack(order);
   if (owed === 0) throw ApiError.conflict('nothing_owed', 'Este pedido no tiene nada que devolver.');

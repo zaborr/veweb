@@ -13,15 +13,23 @@ describe.skipIf(!TEST_DATABASE_URL)('refunds', () => {
       name: 'Producto A',
       variants: [{ name: 'V', priceCents: 1000 }],
     });
-    const variantId = (await admin.call('GET', `/staff/gbs/${gb.id}/catalog`)).body?.products[0].variants[0].id;
+    const variantId = (await admin.call('GET', `/staff/gbs/${gb.id}/catalog`)).body?.products[0].variants[0]
+      .id;
     const method = (
-      await admin.call('POST', `/staff/gbs/${gb.id}/methods`, { kind: 'manual', name: 'Bizum', instructions: 'Así.' })
+      await admin.call('POST', `/staff/gbs/${gb.id}/methods`, {
+        kind: 'manual',
+        name: 'Bizum',
+        instructions: 'Así.',
+      })
     ).body?.method.id as string;
     await admin.call('POST', `/staff/gbs/${gb.id}/status`, { action: 'open' });
     await createAccount(t, 'ana@example.com');
     const ana = await signedIn(t, 'ana@example.com');
     await ana.call('PUT', `/gbs/diciembre/cart/${variantId}`, { quantity: 1 });
-    const order = (await ana.call('POST', '/gbs/diciembre/orders', {})).body?.order as { id: string; number: number };
+    const order = (await ana.call('POST', '/gbs/diciembre/orders', {})).body?.order as {
+      id: string;
+      number: number;
+    };
     return { admin, gb, ana, order, method };
   }
 

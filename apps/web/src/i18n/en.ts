@@ -754,13 +754,14 @@ export const en: Record<string, string> = {
   'Le llega al buzón de la web, y un aviso por correo si los tiene activados.':
     'It reaches their inbox on the web, and an email notice if they have them on.',
   'Enviado.': 'Sent.',
-  "Te hemos devuelto {a}.": "We have refunded {a}.",
-  "Por devolver": "To refund",
-  "Ver devoluciones →": "See refunds →",
-  "Envía el dinero por fuera y márcalo aquí: al cliente le llega un aviso.": "Send the money back outside the web and mark it here: the customer gets a notice.",
-  "cancelado después de pagar": "cancelled after paying",
-  "pagó de más": "paid too much",
-  "¿Has devuelto {a} del pedido #{number}?": "Have you refunded {a} of order #{number}?",
-  "Marcar como devuelto": "Mark as refunded",
-  "Devuelto": "Refunded",
+  'Te hemos devuelto {a}.': 'We have refunded {a}.',
+  'Por devolver': 'To refund',
+  'Ver devoluciones →': 'See refunds →',
+  'Envía el dinero por fuera y márcalo aquí: al cliente le llega un aviso.':
+    'Send the money back outside the web and mark it here: the customer gets a notice.',
+  'cancelado después de pagar': 'cancelled after paying',
+  'pagó de más': 'paid too much',
+  '¿Has devuelto {a} del pedido #{number}?': 'Have you refunded {a} of order #{number}?',
+  'Marcar como devuelto': 'Mark as refunded',
+  Devuelto: 'Refunded',
 };
