@@ -4,10 +4,12 @@ import { getRouteApi, Link, useNavigate, useParams } from '@tanstack/react-route
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { GbTabs } from '../components/StaffShell';
 import { Sortable } from '../components/Sortable';
+import { GbAdmins } from '../components/Team';
 import { Badge, Button, buttonClass, Card, Field, Notice } from '../components/ui';
 import { useSubmit } from '../features/auth/forms';
 import { meQuery } from '../features/auth/session';
 import {
+  adminApi,
   LIST_LABEL,
   staffApi,
   staffCatalogQuery,
@@ -35,6 +37,19 @@ export function StaffHomePage() {
     onSettled: () => queryClient.invalidateQueries({ queryKey: ['staff'] }),
   });
   const superadmin = me.data?.account?.isSuperadmin ?? false;
+  const creator = superadmin || (me.data?.account?.isOrganizer ?? false);
+  const [creating, setCreating] = useState(false);
+  const [newName, setNewName] = useState('');
+  const navigate = useNavigate();
+  const create = useMutation({
+    mutationFn: () => adminApi.createGb(newName),
+    onSuccess: async (res) => {
+      setNewName('');
+      setCreating(false);
+      await queryClient.invalidateQueries({ queryKey: ['staff'] });
+      await navigate({ to: '/staff/gb/$id', params: { id: res.gb.id } });
+    },
+  });
   const card = (gb: StaffGb) => (
     <>
       <div className="flex items-center justify-between gap-2">
@@ -50,21 +65,45 @@ export function StaffHomePage() {
     <>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="m-0 text-[28px] tracking-tight">{t('Mis GB')}</h1>
-        {superadmin && (
-          <div className="flex gap-2">
-            {(gbs.data?.length ?? 0) > 1 && (
-              <Button tone="secondary" onClick={() => setSorting((on) => !on)}>
-                {sorting ? t('Hecho') : t('Ordenar')}
-              </Button>
-            )}
-            {!sorting && (
-              <Link to="/admin" className={buttonClass('primary')}>
-                {t('+ Crear un GB')}
-              </Link>
-            )}
-          </div>
-        )}
+        <div className="flex gap-2">
+          {superadmin && (gbs.data?.length ?? 0) > 1 && (
+            <Button tone="secondary" onClick={() => setSorting((on) => !on)}>
+              {sorting ? t('Hecho') : t('Ordenar')}
+            </Button>
+          )}
+          {creator && !sorting && !creating && (
+            <Button onClick={() => setCreating(true)}>{t('+ Crear un GB')}</Button>
+          )}
+        </div>
       </div>
+      {creating && (
+        <Card>
+          <form
+            className="flex flex-col gap-3"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (newName.trim()) create.mutate();
+            }}
+          >
+            <Field
+              label={t('Nombre del GB')}
+              help={t('Se crea como borrador: nadie lo ve hasta que lo abráis.')}
+              value={newName}
+              onChange={(e) => setNewName(e.target.value)}
+              autoFocus
+            />
+            {create.isError && <Notice tone="danger">{errorMessage(create.error)}</Notice>}
+            <div className="flex gap-2">
+              <Button type="submit" busy={create.isPending}>
+                {t('Crear GB')}
+              </Button>
+              <Button tone="secondary" onClick={() => setCreating(false)}>
+                {t('Cancelar')}
+              </Button>
+            </div>
+          </form>
+        </Card>
+      )}
       {gbs.isError && <Notice tone="danger">{errorMessage(gbs.error)}</Notice>}
       {reorder.isError && <Notice tone="danger">{errorMessage(reorder.error)}</Notice>}
       {gbs.data?.length === 0 && (
@@ -175,7 +214,20 @@ export function StaffGbPage() {
         </div>
       </Card>
       <SettingsForm gb={data} />
+      <TeamCard gbId={data.id} />
     </>
+  );
+}
+
+/** Who runs the GB; superadmins and organisers change it. */
+function TeamCard({ gbId }: { gbId: string }) {
+  const me = useQuery(meQuery);
+  const account = me.data?.account;
+  return (
+    <Card>
+      <h2 className="m-0 text-lg">{t('Equipo')}</h2>
+      <GbAdmins gbId={gbId} canEdit={Boolean(account?.isSuperadmin || account?.isOrganizer)} />
+    </Card>
   );
 }
 

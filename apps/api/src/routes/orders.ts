@@ -4,13 +4,14 @@ import { Hono } from 'hono';
 import { z } from 'zod';
 import { requireElevated } from '../auth/guards';
 import { requireAccount } from '../auth/session';
-import type { AppEnv } from '../context';
+import type { Account, AppEnv, Deps } from '../context';
+import { gbManagers, notify } from '../services/notify';
 import { ApiError } from '../lib/errors';
 import { requestLang } from '../lib/lang';
-import { localized } from '@veweb/domain';
+import { localized, msg } from '@veweb/domain';
 import { idParam, readBody } from '../lib/validate';
 import { audit } from '../services/audit';
-import { gbForAccount, managedGb } from '../services/gbs';
+import { gbForAccount, managedGb, type Gb } from '../services/gbs';
 import {
   addressBody,
   addressesOf,
@@ -27,6 +28,33 @@ import {
 import { methodBody, methodsOf, zoneBody, zonesOf } from '../services/setup';
 
 /** Addresses, carts and orders of the signed-in customer. */
+/**
+ * Every change to where the money goes reaches everyone who runs the GB:
+ * its admins and the superadmins, in their inbox (and the usual email notice).
+ */
+async function tellManagers(
+  deps: Deps,
+  gb: Gb,
+  actor: Account,
+  change: 'added' | 'on' | 'off',
+  method: typeof paymentMethods.$inferSelect,
+) {
+  const what =
+    method.kind === 'crypto'
+      ? `${method.token ?? ''} · ${method.chain ?? ''} · ${method.address ?? ''}`
+      : (method.name ?? '');
+  const body = {
+    added: msg('{who} ha añadido esta forma de pago: {what}', { who: actor.email ?? '', what }),
+    on: msg('{who} ha activado esta forma de pago: {what}', { who: actor.email ?? '', what }),
+    off: msg('{who} ha desactivado esta forma de pago: {what}', { who: actor.email ?? '', what }),
+  }[change];
+  await notify(deps, await gbManagers(deps, gb.id), {
+    title: msg('Cambio en las formas de pago de {gb}', { gb: gb.name }),
+    body,
+    link: `/staff/gb/${gb.id}/envio-y-pagos`,
+  });
+}
+
 export function customerOrderRoutes() {
   const app = new Hono<AppEnv>();
 
@@ -221,6 +249,7 @@ export function staffSetupRoutes() {
       .returning();
     // A wallet change is the first thing to check if money goes missing.
     await audit(deps, actor, 'method.create', { gbId: gb.id, type: 'method', id: method?.id, details: body });
+    if (method) await tellManagers(deps, gb, actor, 'added', method);
     return c.json({ method }, 201);
   });
 
@@ -236,6 +265,7 @@ export function staffSetupRoutes() {
       .returning();
     if (!method) throw ApiError.notFound('Esta forma de pago no existe.');
     await audit(deps, actor, 'method.update', { gbId: gb.id, type: 'method', id: method.id, details: body });
+    await tellManagers(deps, gb, actor, body.active ? 'on' : 'off', method);
     return c.json({ method });
   });
 

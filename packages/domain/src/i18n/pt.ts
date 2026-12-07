@@ -203,4 +203,13 @@ export const pt: Record<string, string> = {
   'Esta categoría no existe.': 'Esta categoria não existe.',
   'Esta parte es solo para administradores.': 'Esta parte é só para administradores.',
   '{name} se ha cerrado: ha llegado su fecha de cierre.': '{name} fechou: chegou a data de fecho.',
+  'Solo los organizadores y superadmins pueden crear GB.':
+    'Só os organizadores e superadmins podem criar GB.',
+  'Solo los organizadores y superadmins pueden cambiar el equipo.':
+    'Só os organizadores e superadmins podem mudar a equipa.',
+  'No puedes quitarte a ti mismo del equipo.': 'Não te podes retirar da equipa.',
+  '{who} ha añadido esta forma de pago: {what}': '{who} adicionou esta forma de pagamento: {what}',
+  '{who} ha activado esta forma de pago: {what}': '{who} ativou esta forma de pagamento: {what}',
+  '{who} ha desactivado esta forma de pago: {what}': '{who} desativou esta forma de pagamento: {what}',
+  'Cambio en las formas de pago de {gb}': 'Alteração nas formas de pagamento de {gb}',
 };

@@ -198,3 +198,45 @@ export function publicGb(gb: Gb, access: 'admin' | 'view', lang: Lang = 'es') {
 export function staffGb(gb: Gb) {
   return { ...gb };
 }
+
+/**
+ * A new GB, as a draft. An organiser who creates it becomes its admin, so it
+ * shows among theirs; superadmins already reach every GB.
+ */
+export async function createGb(deps: Deps, actor: Account, name: string): Promise<Gb> {
+  const slug = await freeSlug(deps, name);
+  const position = await firstPosition(deps);
+  return deps.db.transaction(async (tx) => {
+    const [gb] = await tx
+      .insert(gbs)
+      .values({ name, slug, position, createdBy: actor.isRoot ? null : actor.id })
+      .returning();
+    if (!gb) throw new Error('GB not created');
+    if (!actor.isSuperadmin) {
+      await tx.insert(gbAdmins).values({ gbId: gb.id, accountId: actor.id, addedBy: actor.id });
+    }
+    return gb;
+  });
+}
+
+/** Who may change a GB's team: superadmins, and organisers among its admins. */
+export async function teamGb(deps: Deps, actor: Account, gbId: string): Promise<Gb> {
+  const gb = await managedGb(deps, actor, gbId);
+  if (!actor.isSuperadmin && !actor.isOrganizer) {
+    throw ApiError.forbidden(
+      'not_organizer',
+      'Solo los organizadores y superadmins pueden cambiar el equipo.',
+    );
+  }
+  return gb;
+}
+
+/** The admins of a GB (without the root administrator). */
+export async function teamOf(deps: Pick<Deps, 'db'>, gbId: string) {
+  return deps.db
+    .select({ id: accounts.id, email: accounts.email })
+    .from(gbAdmins)
+    .innerJoin(accounts, eq(accounts.id, gbAdmins.accountId))
+    .where(and(eq(gbAdmins.gbId, gbId), eq(accounts.isRoot, false)))
+    .orderBy(asc(accounts.email));
+}

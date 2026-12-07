@@ -8,7 +8,7 @@ import { matchTotp, newRecoveryCodes, newTotpSecret, normalizeRecoveryCode, otpa
 
 /** Admins (superadmins and GB admins) sign in with a code too. */
 export async function isAdmin(deps: Deps, account: Account): Promise<boolean> {
-  return account.isSuperadmin || (await administersAnyGb(deps, account.id));
+  return account.isSuperadmin || account.isOrganizer || (await administersAnyGb(deps, account.id));
 }
 
 /** What has to happen after the password: nothing, the app code, or setting it up. */

@@ -14,6 +14,14 @@ export function requireSuperadmin(c: Context<AppEnv>) {
   return account;
 }
 
+/** Someone who may create GBs (superadmin or organiser), past the app code. */
+export function requireCreator(c: Context<AppEnv>) {
+  const account = requireElevated(c);
+  if (!account.isSuperadmin && !account.isOrganizer)
+    throw ApiError.forbidden('not_organizer', 'Solo los organizadores y superadmins pueden crear GB.');
+  return account;
+}
+
 /** Any account whose session passed the app code (GB admin pages check the GB too). */
 export function requireElevated(c: Context<AppEnv>) {
   const account = requireAccount(c);

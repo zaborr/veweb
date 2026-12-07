@@ -40,6 +40,8 @@ export const accounts = pgTable(
       .notNull()
       .default('active'),
     isSuperadmin: boolean().notNull().default(false),
+    /** May create GBs, and runs (with their team) the ones they create. */
+    isOrganizer: boolean().notNull().default(false),
     /** The root administrator of the .env: hidden and untouchable. */
     isRoot: boolean().notNull().default(false),
     /** Authenticator app secret, encrypted with DATA_ENCRYPTION_KEY. */

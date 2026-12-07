@@ -8,6 +8,7 @@ export interface Me {
   emailVerified: boolean;
   needsEmail: boolean;
   isSuperadmin: boolean;
+  isOrganizer: boolean;
   isRoot: boolean;
   hasTotp: boolean;
   securityPhrase: string | null;
