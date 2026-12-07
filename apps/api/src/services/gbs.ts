@@ -223,7 +223,10 @@ export async function createGb(deps: Deps, actor: Account, name: string): Promis
 export async function teamGb(deps: Deps, actor: Account, gbId: string): Promise<Gb> {
   const gb = await managedGb(deps, actor, gbId);
   if (!actor.isSuperadmin && !actor.isOrganizer) {
-    throw ApiError.forbidden('not_organizer', 'Solo los organizadores y superadmins pueden cambiar el equipo.');
+    throw ApiError.forbidden(
+      'not_organizer',
+      'Solo los organizadores y superadmins pueden cambiar el equipo.',
+    );
   }
   return gb;
 }

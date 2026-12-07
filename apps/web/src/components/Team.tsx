@@ -59,15 +59,14 @@ export function GbAdmins({ gbId, canEdit = true }: { gbId: string; canEdit?: boo
       </ul>
       {remove.isError && <Notice tone="danger">{errorMessage(remove.error)}</Notice>}
       {canEdit && (
-      <EmailAdder
-        label={t('Añadir admin por correo')}
-        onAdd={async (email) => {
-          await adminApi.addAdmin(gbId, email);
-          await queryClient.invalidateQueries({ queryKey: key });
-        }}
-      />
+        <EmailAdder
+          label={t('Añadir admin por correo')}
+          onAdd={async (email) => {
+            await adminApi.addAdmin(gbId, email);
+            await queryClient.invalidateQueries({ queryKey: key });
+          }}
+        />
       )}
     </div>
   );
 }
-

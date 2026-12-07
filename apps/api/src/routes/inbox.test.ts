@@ -47,7 +47,8 @@ describe.skipIf(!TEST_DATABASE_URL)('inbox, broadcasts and site', () => {
         { title: `Pago confirmado del pedido #${order.number}`, link: `/pedidos/${order.id}`, read: false },
       ],
     });
-    const emails = await db.select().from(emailOutbox);
+    // (The staff got their own notice when the payment method was added.)
+    const emails = (await db.select().from(emailOutbox)).filter((e) => e.toEmail === 'ana@example.com');
     expect(emails.map((e) => [e.template, e.params])).toEqual([['news', {}]]);
     await ana.call('POST', '/inbox/read');
     expect((await ana.call('GET', '/inbox')).body?.unread).toBe(0);
@@ -66,7 +67,8 @@ describe.skipIf(!TEST_DATABASE_URL)('inbox, broadcasts and site', () => {
       title: 'Diciembre: Llegó el material',
       body: 'Empezamos a enviar la semana que viene.',
     });
-    expect(await db.select().from(emailOutbox)).toHaveLength(0);
+    const toAna = (await db.select().from(emailOutbox)).filter((e) => e.toEmail === 'ana@example.com');
+    expect(toAna).toHaveLength(0);
   });
 
   it('sends a broadcast to paid buyers only when asked', async () => {

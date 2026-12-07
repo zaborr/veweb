@@ -91,7 +91,7 @@ describe.skipIf(!TEST_DATABASE_URL)('payments', () => {
     ).toBe(204);
     const after = (await ana.call('GET', `/orders/${id}`)).body?.order;
     expect(after).toMatchObject({ status: 'paid', paidCents: 4500 });
-    const emails = await db.select().from(emailOutbox);
+    const emails = (await db.select().from(emailOutbox)).filter((e) => e.toEmail === 'ana@example.com');
     expect(emails.map((e) => [e.toEmail, e.template, e.params])).toEqual([['ana@example.com', 'news', {}]]);
 
     expect(

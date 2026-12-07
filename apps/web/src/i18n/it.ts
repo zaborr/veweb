@@ -732,8 +732,9 @@ export const it: Record<string, string> = {
   'Subir {name}': 'Sposta su {name}',
   'Bajar {name}': 'Sposta giù {name}',
   'Arrastrar {name}': 'Trascina {name}',
-  "Equipo": "Team",
-  "Organizadores": "Organizzatori",
-  "Pueden crear GB y los llevan con su equipo. No ven el resto de la plataforma.": "Possono creare GB e gestirli con il loro team. Non vedono il resto della piattaforma.",
-  "Añadir organizador por correo": "Aggiungi organizzatore per email",
+  Equipo: 'Team',
+  Organizadores: 'Organizzatori',
+  'Pueden crear GB y los llevan con su equipo. No ven el resto de la plataforma.':
+    'Possono creare GB e gestirli con il loro team. Non vedono il resto della piattaforma.',
+  'Añadir organizador por correo': 'Aggiungi organizzatore per email',
 };

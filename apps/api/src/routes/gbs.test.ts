@@ -33,7 +33,9 @@ describe.skipIf(!TEST_DATABASE_URL)('GBs, admins and access', () => {
       expect(mine.body?.gbs.map((g: { id: string }) => g.id)).toEqual([gbId]);
 
       await createAccount(t, 'pablo@example.com', { totp: true });
-      expect((await olga.call('POST', `/staff/gbs/${gbId}/team`, { email: 'pablo@example.com' })).status).toBe(201);
+      expect(
+        (await olga.call('POST', `/staff/gbs/${gbId}/team`, { email: 'pablo@example.com' })).status,
+      ).toBe(201);
       const team = await olga.call('GET', `/staff/gbs/${gbId}/team`);
       expect(team.body?.admins.map((a: { email: string }) => a.email)).toEqual([
         'olga@example.com',
@@ -42,12 +44,16 @@ describe.skipIf(!TEST_DATABASE_URL)('GBs, admins and access', () => {
 
       // Pablo runs it, but the team is not his to change.
       const pablo = await signedIn(t, 'pablo@example.com', true);
-      expect((await pablo.call('POST', `/staff/gbs/${gbId}/team`, { email: 'sara@example.com' })).status).toBe(403);
+      expect(
+        (await pablo.call('POST', `/staff/gbs/${gbId}/team`, { email: 'sara@example.com' })).status,
+      ).toBe(403);
       expect((await pablo.call('POST', '/staff/gbs', { name: 'Mío' })).status).toBe(403);
 
       // Another GB is not hers, and the platform stays closed to her.
       const other = await newGb(admin, 'Otro');
-      expect((await olga.call('POST', `/staff/gbs/${other.id}/team`, { email: 'pablo@example.com' })).status).toBe(404);
+      expect(
+        (await olga.call('POST', `/staff/gbs/${other.id}/team`, { email: 'pablo@example.com' })).status,
+      ).toBe(404);
       expect((await olga.call('GET', '/admin/gbs')).status).toBe(403);
     });
 
@@ -64,7 +70,10 @@ describe.skipIf(!TEST_DATABASE_URL)('GBs, admins and access', () => {
       expect(res.status).toBe(201);
       const notes = await db.select().from(notifications);
       expect(notes.map((n) => n.accountId).sort()).toEqual(
-        [pablo.id, (await db.select().from(accounts).where(eq(accounts.email, 'sara@example.com')))[0]!.id].sort(),
+        [
+          pablo.id,
+          (await db.select().from(accounts).where(eq(accounts.email, 'sara@example.com')))[0]!.id,
+        ].sort(),
       );
       expect(notes[0]?.title).toBe('Cambio en las formas de pago de Con wallet');
       expect(notes[0]?.body).toBe('sara@example.com ha añadido esta forma de pago: Bizum');
