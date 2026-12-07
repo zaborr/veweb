@@ -158,7 +158,8 @@ export async function setCartQuantity(
   variantId: string,
   quantity: number,
 ) {
-  if (!takesOrders(gb.status)) throw ApiError.conflict('gb_closed', 'Este GB no acepta pedidos ahora.');
+  if (!takesOrders(gb.status, gb.closesAt, deps.now()))
+    throw ApiError.conflict('gb_closed', 'Este GB no acepta pedidos ahora.');
   const [row] = await deps.db
     .select({ variant: productVariants, product: products })
     .from(productVariants)
@@ -206,7 +207,8 @@ export async function placeOrder(deps: Deps, account: Account, gb: Gb, input: Ch
       'Confirma tu correo antes de hacer un pedido. Mira el enlace que te enviamos.',
     );
   }
-  if (!takesOrders(gb.status)) throw ApiError.conflict('gb_closed', 'Este GB no acepta pedidos ahora.');
+  if (!takesOrders(gb.status, gb.closesAt, deps.now()))
+    throw ApiError.conflict('gb_closed', 'Este GB no acepta pedidos ahora.');
 
   const cart = await cartOf(deps, account, gb);
   if (cart.items.length === 0) throw ApiError.badRequest('empty_cart', 'Tu carrito está vacío.');

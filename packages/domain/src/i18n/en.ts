@@ -205,4 +205,5 @@ export const en: Record<string, string> = {
   'Ya hay una tarea en marcha. Espera a que termine.': 'A task is already running. Wait for it to finish.',
   'Esta categoría no existe.': 'This category does not exist.',
   'Esta parte es solo para administradores.': 'This part is for administrators only.',
+  '{name} se ha cerrado: ha llegado su fecha de cierre.': '{name} has closed: its closing date has come.',
 };

@@ -11,7 +11,7 @@ import {
   productVariants,
   type Database,
 } from '@veweb/db';
-import { and, eq, inArray, isNull, lt, or, sql } from 'drizzle-orm';
+import { and, eq, inArray, isNotNull, isNull, lt, lte, or, sql } from 'drizzle-orm';
 
 const HOUR = 60 * 60 * 1000;
 const DAY = 24 * HOUR;
@@ -96,6 +96,30 @@ export async function cancelUnpaidOrders(db: Database, now: Date): Promise<numbe
     }
   }
   return cancelled;
+}
+
+/**
+ * GBs whose closing date has come stop taking orders; their admins get a
+ * notice. Payments and shipping go on.
+ */
+export async function closeDueGbs(db: Database, now: Date): Promise<number> {
+  const closed = await db
+    .update(gbs)
+    .set({ status: 'closed', updatedAt: now })
+    .where(and(eq(gbs.status, 'open'), isNotNull(gbs.closesAt), lte(gbs.closesAt, now)))
+    .returning({ id: gbs.id, name: gbs.name });
+  for (const gb of closed) {
+    const admins = await db.select({ id: gbAdmins.accountId }).from(gbAdmins).where(eq(gbAdmins.gbId, gb.id));
+    for (const admin of admins) {
+      await inbox(
+        db,
+        admin.id,
+        msg('{name} se ha cerrado: ha llegado su fecha de cierre.', { name: gb.name }),
+        `/staff/gb/${gb.id}`,
+      );
+    }
+  }
+  return closed.length;
 }
 
 /** One reminder per order, 24 hours after it was placed, if still unpaid. */

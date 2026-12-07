@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { gbAccess, slugify, type GbAccessInput } from './access';
+import { gbAccess, slugify, takesOrders, type GbAccessInput } from './access';
 
 const customer: GbAccessInput = {
   status: 'open',
@@ -43,5 +43,15 @@ describe('slugify', () => {
     expect(slugify('Mi GB de Diciembre')).toBe('mi-gb-de-diciembre');
     expect(slugify('  Café & más!! 2026 ')).toBe('cafe-mas-2026');
     expect(slugify('---')).toBe('');
+  });
+});
+
+describe('takesOrders', () => {
+  const now = new Date('2026-12-10T10:00:00Z');
+  it('takes orders while open and before the closing date', () => {
+    expect(takesOrders('open', null, now)).toBe(true);
+    expect(takesOrders('open', new Date('2026-12-10T11:00:00Z'), now)).toBe(true);
+    expect(takesOrders('open', new Date('2026-12-10T10:00:00Z'), now)).toBe(false);
+    expect(takesOrders('closed', null, now)).toBe(false);
   });
 });

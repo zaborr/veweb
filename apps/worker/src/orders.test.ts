@@ -13,7 +13,8 @@ import {
 } from '@veweb/db';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
-import { cancelUnpaidOrders, remindAdmins, remindUnpaidOrders } from './orders';
+import { cancelUnpaidOrders, closeDueGbs, remindAdmins, remindUnpaidOrders } from './orders';
+import { notifications } from '@veweb/db';
 
 const url = process.env.TEST_DATABASE_URL;
 
@@ -29,6 +30,33 @@ describe.skipIf(!url)('order jobs', () => {
 
   afterAll(async () => {
     await pool.end();
+  });
+
+  it('closes GBs whose closing date has come and tells their admins', async () => {
+    const [admin] = await db
+      .insert(accounts)
+      .values({ email: 'org@example.com', language: 'en' })
+      .returning();
+    const [due] = await db
+      .insert(gbs)
+      .values({ slug: 'due', name: 'Due', status: 'open', closesAt: hoursAgo(1) })
+      .returning();
+    await db
+      .insert(gbs)
+      .values({ slug: 'later', name: 'Later', status: 'open', closesAt: new Date(now.getTime() + 3600_000) });
+    await db.insert(gbs).values({ slug: 'none', name: 'None', status: 'open' });
+    await db.insert(gbAdmins).values({ gbId: due!.id, accountId: admin!.id });
+
+    expect(await closeDueGbs(db, now)).toBe(1);
+    const all = await db.select({ slug: gbs.slug, status: gbs.status }).from(gbs);
+    expect(Object.fromEntries(all.map((g) => [g.slug, g.status]))).toEqual({
+      due: 'closed',
+      later: 'open',
+      none: 'open',
+    });
+    const [note] = await db.select().from(notifications).where(eq(notifications.accountId, admin!.id));
+    expect(note?.title).toBe('Due has closed: its closing date has come.');
+    expect(await closeDueGbs(db, now)).toBe(0);
   });
 
   async function setup() {
