@@ -3,12 +3,7 @@ import { zip } from './zip';
 /** Minimal XLSX (SpreadsheetML) writer: inline strings, numbers, dates, bold headers. */
 
 export type CellValue =
-  | null
-  | string
-  | number
-  | { money: number }
-  | { date: Date }
-  | { link: string; text?: string };
+  null | string | number | { money: number } | { date: Date } | { link: string; text?: string };
 
 export interface Sheet {
   name: string;
@@ -111,7 +106,9 @@ function sheetXml(sheet: Sheet, timeZone: string): string {
   const lastRef = `${columnName(width - 1)}${Math.max(1, sheet.rows.length)}`;
   const rows = sheet.rows
     .map((row, r) => {
-      const cells = row.map((value, c) => cellXml(`${columnName(c)}${r + 1}`, value, r === 0, timeZone)).join('');
+      const cells = row
+        .map((value, c) => cellXml(`${columnName(c)}${r + 1}`, value, r === 0, timeZone))
+        .join('');
       return `<row r="${r + 1}">${cells}</row>`;
     })
     .join('');
@@ -120,8 +117,7 @@ function sheetXml(sheet: Sheet, timeZone: string): string {
         .map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`)
         .join('')}</cols>`
     : '';
-  const filter =
-    sheet.filter !== false && sheet.rows.length > 1 ? `<autoFilter ref="A1:${lastRef}"/>` : '';
+  const filter = sheet.filter !== false && sheet.rows.length > 1 ? `<autoFilter ref="A1:${lastRef}"/>` : '';
   return (
     '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
     '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" ' +
@@ -162,7 +158,11 @@ const STYLES_XML =
 function sheetNames(sheets: readonly Sheet[]): string[] {
   const used = new Set<string>();
   return sheets.map((sheet, i) => {
-    let name = sheet.name.replace(/[[\]:*?/\\]/g, ' ').slice(0, 31).trim() || `Sheet${i + 1}`;
+    let name =
+      sheet.name
+        .replace(/[[\]:*?/\\]/g, ' ')
+        .slice(0, 31)
+        .trim() || `Sheet${i + 1}`;
     while (used.has(name.toLowerCase())) name = `${name.slice(0, 28)} ${i + 1}`;
     used.add(name.toLowerCase());
     return name;
@@ -256,8 +256,7 @@ export function buildCsv(rows: readonly CellValue[][], options: WorkbookOptions 
     }
     return value.link;
   };
-  const quote = (text: string): string =>
-    /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+  const quote = (text: string): string => (/[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text);
   const body = rows.map((row) => row.map((v) => quote(format(v))).join(',')).join('\n');
   return Buffer.from(`\uFEFF${body}\n`, 'utf8');
 }

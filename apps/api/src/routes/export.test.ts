@@ -13,7 +13,8 @@ describe.skipIf(!TEST_DATABASE_URL)('orders export', () => {
       name: '=Producto A',
       variants: [{ name: 'Grande', priceCents: 1000 }],
     });
-    const variantId = (await admin.call('GET', `/staff/gbs/${gb.id}/catalog`)).body?.products[0].variants[0].id;
+    const variantId = (await admin.call('GET', `/staff/gbs/${gb.id}/catalog`)).body?.products[0].variants[0]
+      .id;
     await admin.call('POST', `/staff/gbs/${gb.id}/status`, { action: 'open' });
     await createAccount(t, 'ana@example.com');
     const ana = await signedIn(t, 'ana@example.com');

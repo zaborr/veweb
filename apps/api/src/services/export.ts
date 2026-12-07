@@ -56,7 +56,11 @@ async function load(deps: Deps, gb: Gb, scope: ExportScope): Promise<Row[]> {
   const lines =
     ids.length === 0
       ? []
-      : await deps.db.select().from(orderItems).where(inArray(orderItems.orderId, ids)).orderBy(asc(orderItems.id));
+      : await deps.db
+          .select()
+          .from(orderItems)
+          .where(inArray(orderItems.orderId, ids))
+          .orderBy(asc(orderItems.id));
   return rows.map(({ order, email, username }) => ({
     order,
     email,
@@ -142,12 +146,21 @@ function linesSheet(rows: Row[], lang: Lang): Sheet {
 /** Units of each version: ordered, and in paid (or shipped) orders: what to order from the supplier. */
 function productsSheet(rows: Row[], lang: Lang): Sheet {
   const h = (es: string) => tr(lang, es);
-  const totals = new Map<string, { product: string; variant: string; units: number; paid: number; cents: number }>();
+  const totals = new Map<
+    string,
+    { product: string; variant: string; units: number; paid: number; cents: number }
+  >();
   for (const { order, lines } of rows) {
     const paid = order.status === 'paid' || order.status === 'shipped';
     for (const l of lines) {
       const key = `${l.productName}\u0000${l.variantName}`;
-      const row = totals.get(key) ?? { product: l.productName, variant: l.variantName, units: 0, paid: 0, cents: 0 };
+      const row = totals.get(key) ?? {
+        product: l.productName,
+        variant: l.variantName,
+        units: 0,
+        paid: 0,
+        cents: 0,
+      };
       row.units += l.quantity;
       if (paid) row.paid += l.quantity;
       row.cents += l.lineCents;
@@ -197,9 +210,17 @@ export async function exportOrders(
     };
   }
   if (format === 'csv') {
-    return { body: buildCsv(plain(orders.rows), options), type: 'text/csv; charset=utf-8', filename: `${base}.csv` };
+    return {
+      body: buildCsv(plain(orders.rows), options),
+      type: 'text/csv; charset=utf-8',
+      filename: `${base}.csv`,
+    };
   }
-  return { body: Buffer.from(toTsv(plain(orders.rows), options.timeZone), 'utf8'), type: 'text/plain; charset=utf-8', filename: `${base}.tsv` };
+  return {
+    body: Buffer.from(toTsv(plain(orders.rows), options.timeZone), 'utf8'),
+    type: 'text/plain; charset=utf-8',
+    filename: `${base}.tsv`,
+  };
 }
 
 /** Rows as tab-separated text: pasted into a spreadsheet, each value lands in its own cell. */
