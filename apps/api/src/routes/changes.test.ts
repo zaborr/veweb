@@ -23,7 +23,11 @@ describe.skipIf(!TEST_DATABASE_URL)('order changes', () => {
     const big = variants.find((v) => v.name === 'Grande')!.id;
     const small = variants.find((v) => v.name === 'Pequeño')!.id;
     const method = (
-      await admin.call('POST', `/staff/gbs/${gb.id}/methods`, { kind: 'manual', name: 'Bizum', instructions: 'Así.' })
+      await admin.call('POST', `/staff/gbs/${gb.id}/methods`, {
+        kind: 'manual',
+        name: 'Bizum',
+        instructions: 'Así.',
+      })
     ).body?.method.id as string;
     await admin.call('POST', `/staff/gbs/${gb.id}/status`, { action: 'open' });
     await createAccount(t, 'ana@example.com');
@@ -46,9 +50,16 @@ describe.skipIf(!TEST_DATABASE_URL)('order changes', () => {
     expect(asked.status).toBe(200);
     expect(asked.body?.order.change).toMatchObject({ totalCents: 2400 });
 
-    expect((await admin.call('POST', `/staff/gbs/${gb.id}/orders/${order.id}/change/approve`, {})).status).toBe(204);
+    expect(
+      (await admin.call('POST', `/staff/gbs/${gb.id}/orders/${order.id}/change/approve`, {})).status,
+    ).toBe(204);
     const after = (await ana.call('GET', `/orders/${order.id}`)).body?.order;
-    expect(after).toMatchObject({ change: null, totalCents: 2400, paidCents: 1000, status: 'awaiting_payment' });
+    expect(after).toMatchObject({
+      change: null,
+      totalCents: 2400,
+      paidCents: 1000,
+      status: 'awaiting_payment',
+    });
     expect(after.items.map((i: { quantity: number }) => i.quantity).sort()).toEqual([1, 2]);
     const catalog = (await admin.call('GET', `/staff/gbs/${gb.id}/catalog`)).body?.products[0].variants;
     expect(catalog.find((v: { id: string }) => v.id === big).stock).toBe(3);
@@ -58,10 +69,16 @@ describe.skipIf(!TEST_DATABASE_URL)('order changes', () => {
     const { admin, gb, ana, order, small } = await setup();
     await ana.call('POST', `/orders/${order.id}/change`, { items: [{ variantId: small, quantity: 1 }] });
     expect(
-      (await admin.call('POST', `/staff/gbs/${gb.id}/orders/${order.id}/change/reject`, { note: 'Ya está pedido' }))
-        .status,
+      (
+        await admin.call('POST', `/staff/gbs/${gb.id}/orders/${order.id}/change/reject`, {
+          note: 'Ya está pedido',
+        })
+      ).status,
     ).toBe(204);
-    expect((await ana.call('GET', `/orders/${order.id}`)).body?.order).toMatchObject({ change: null, totalCents: 1000 });
+    expect((await ana.call('GET', `/orders/${order.id}`)).body?.order).toMatchObject({
+      change: null,
+      totalCents: 1000,
+    });
     expect((await ana.call('GET', '/inbox')).body?.messages[0]).toMatchObject({ body: 'Ya está pedido' });
   });
 });

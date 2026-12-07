@@ -259,13 +259,15 @@ export const en: Record<string, string> = {
     'Only cancelled orders with no money left to refund can be deleted.',
   'Solo se corrige el seguimiento de pedidos enviados.':
     'Only the tracking of shipped orders can be corrected.',
-  "Este pedido ya no se puede cambiar. Escribe al organizador.": "This order can no longer be changed. Write to the organiser.",
-  "Añade al menos un producto. Para quitarlo todo, cancela el pedido.": "Add at least one product. To remove everything, cancel the order.",
-  "{gb}: piden cambiar el pedido #{number}": "{gb}: a change is asked for order #{number}",
-  "Este pedido no tiene ningún cambio pendiente.": "This order has no pending change.",
-  "Hemos cambiado tu pedido #{number}": "We have changed your order #{number}",
-  "Paga la diferencia para que cuente.": "Pay the difference so it counts.",
-  "Te devolveremos lo que pagaste de más.": "We will refund what you paid too much.",
-  "No tienes que hacer nada más.": "You do not need to do anything else.",
-  "No hemos podido cambiar tu pedido #{number}": "We could not change your order #{number}",
+  'Este pedido ya no se puede cambiar. Escribe al organizador.':
+    'This order can no longer be changed. Write to the organiser.',
+  'Añade al menos un producto. Para quitarlo todo, cancela el pedido.':
+    'Add at least one product. To remove everything, cancel the order.',
+  '{gb}: piden cambiar el pedido #{number}': '{gb}: a change is asked for order #{number}',
+  'Este pedido no tiene ningún cambio pendiente.': 'This order has no pending change.',
+  'Hemos cambiado tu pedido #{number}': 'We have changed your order #{number}',
+  'Paga la diferencia para que cuente.': 'Pay the difference so it counts.',
+  'Te devolveremos lo que pagaste de más.': 'We will refund what you paid too much.',
+  'No tienes que hacer nada más.': 'You do not need to do anything else.',
+  'No hemos podido cambiar tu pedido #{number}': 'We could not change your order #{number}',
 };

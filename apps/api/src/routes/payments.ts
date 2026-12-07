@@ -242,7 +242,10 @@ export function staffOrderRoutes() {
     const deps = c.get('deps');
     const actor = requireElevated(c);
     const gb = await managedGb(deps, actor, idParam(c.req.param('id')));
-    const body = await readBody(c, z.object({ note: z.string().trim().min(3, 'Explica el motivo.').max(500) }));
+    const body = await readBody(
+      c,
+      z.object({ note: z.string().trim().min(3, 'Explica el motivo.').max(500) }),
+    );
     await rejectChange(deps, actor, gb, idParam(c.req.param('orderId')), body.note);
     return c.body(null, 204);
   });

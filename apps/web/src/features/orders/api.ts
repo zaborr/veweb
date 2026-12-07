@@ -64,7 +64,13 @@ export interface Order {
   changeable: boolean;
   change: {
     requestedAt: string;
-    items: { variantId: string; productName: string; variantName: string; quantity: number; lineCents: number }[];
+    items: {
+      variantId: string;
+      productName: string;
+      variantName: string;
+      quantity: number;
+      lineCents: number;
+    }[];
     totalCents: number | null;
   } | null;
   zoneName: string | null;

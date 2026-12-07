@@ -35,8 +35,12 @@ async function price(db: Pick<Deps['db'], 'select'>, gbId: string, items: Change
             ),
           );
   if (rows.length !== ids.length) throw ApiError.badRequest('bad_variant', 'Algún producto ya no está.');
-  const tiers = ids.length === 0 ? [] : await db.select().from(priceTiers).where(inArray(priceTiers.variantId, ids));
-  const lines = items.map((item) => ({ ...rows.find((r) => r.variant.id === item.variantId)!, quantity: item.quantity }));
+  const tiers =
+    ids.length === 0 ? [] : await db.select().from(priceTiers).where(inArray(priceTiers.variantId, ids));
+  const lines = items.map((item) => ({
+    ...rows.find((r) => r.variant.id === item.variantId)!,
+    quantity: item.quantity,
+  }));
   const totals = orderTotals(
     lines.map((l) => ({
       quantity: l.quantity,
@@ -87,11 +91,17 @@ export async function changeView(deps: Deps, order: OrderRow, lang: Lang) {
 
 /** The customer asks to change the products of an order that is not shipped yet, while the GB takes orders. */
 export async function requestChange(deps: Deps, gb: Gb, order: OrderRow, items: ChangeItems) {
-  if (!(OPEN as readonly string[]).includes(order.status) || !takesOrders(gb.status, gb.closesAt, deps.now())) {
+  if (
+    !(OPEN as readonly string[]).includes(order.status) ||
+    !takesOrders(gb.status, gb.closesAt, deps.now())
+  ) {
     throw ApiError.conflict('not_changeable', 'Este pedido ya no se puede cambiar. Escribe al organizador.');
   }
   if (items.length === 0) {
-    throw ApiError.badRequest('empty_order', 'Añade al menos un producto. Para quitarlo todo, cancela el pedido.');
+    throw ApiError.badRequest(
+      'empty_order',
+      'Añade al menos un producto. Para quitarlo todo, cancela el pedido.',
+    );
   }
   await price(deps.db, gb.id, items);
   await deps.db
@@ -153,7 +163,9 @@ export async function approveChange(deps: Deps, actor: Account, gb: Gb, orderId:
         );
       }
     }
-    await tx.delete(orderItems).where(and(eq(orderItems.orderId, current.id), isNotNull(orderItems.variantId)));
+    await tx
+      .delete(orderItems)
+      .where(and(eq(orderItems.orderId, current.id), isNotNull(orderItems.variantId)));
     await tx.insert(orderItems).values(lines.map((l) => ({ ...l, orderId: current.id })));
     const [fees] = await tx
       .select({ cents: sql<number>`coalesce(sum(${orderItems.lineCents}), 0)::int` })
@@ -189,7 +201,12 @@ export async function rejectChange(deps: Deps, actor: Account, gb: Gb, orderId: 
     .where(and(eq(orders.id, orderId), eq(orders.gbId, gb.id), isNotNull(orders.changeRequest)))
     .returning();
   if (!order) throw ApiError.conflict('no_change', 'Este pedido no tiene ningún cambio pendiente.');
-  await audit(deps, actor, 'order.change.reject', { gbId: gb.id, type: 'order', id: order.id, details: { note } });
+  await audit(deps, actor, 'order.change.reject', {
+    gbId: gb.id,
+    type: 'order',
+    id: order.id,
+    details: { note },
+  });
   await notify(deps, [order.accountId], {
     title: msg('No hemos podido cambiar tu pedido #{number}', { number: order.number }),
     body: note,

@@ -263,13 +263,15 @@ export const it: Record<string, string> = {
     'Si eliminano solo ordini annullati senza soldi da restituire.',
   'Solo se corrige el seguimiento de pedidos enviados.':
     'Si corregge solo il tracciamento degli ordini spediti.',
-  "Este pedido ya no se puede cambiar. Escribe al organizador.": "Questo ordine non si può più cambiare. Scrivi all'organizzatore.",
-  "Añade al menos un producto. Para quitarlo todo, cancela el pedido.": "Aggiungi almeno un prodotto. Per togliere tutto, annulla l'ordine.",
-  "{gb}: piden cambiar el pedido #{number}": "{gb}: chiedono di cambiare l'ordine #{number}",
-  "Este pedido no tiene ningún cambio pendiente.": "Questo ordine non ha modifiche in sospeso.",
-  "Hemos cambiado tu pedido #{number}": "Abbiamo cambiato il tuo ordine #{number}",
-  "Paga la diferencia para que cuente.": "Paga la differenza perché conti.",
-  "Te devolveremos lo que pagaste de más.": "Ti restituiremo quanto hai pagato in più.",
-  "No tienes que hacer nada más.": "Non devi fare altro.",
-  "No hemos podido cambiar tu pedido #{number}": "Non abbiamo potuto cambiare il tuo ordine #{number}",
+  'Este pedido ya no se puede cambiar. Escribe al organizador.':
+    "Questo ordine non si può più cambiare. Scrivi all'organizzatore.",
+  'Añade al menos un producto. Para quitarlo todo, cancela el pedido.':
+    "Aggiungi almeno un prodotto. Per togliere tutto, annulla l'ordine.",
+  '{gb}: piden cambiar el pedido #{number}': "{gb}: chiedono di cambiare l'ordine #{number}",
+  'Este pedido no tiene ningún cambio pendiente.': 'Questo ordine non ha modifiche in sospeso.',
+  'Hemos cambiado tu pedido #{number}': 'Abbiamo cambiato il tuo ordine #{number}',
+  'Paga la diferencia para que cuente.': 'Paga la differenza perché conti.',
+  'Te devolveremos lo que pagaste de más.': 'Ti restituiremo quanto hai pagato in più.',
+  'No tienes que hacer nada más.': 'Non devi fare altro.',
+  'No hemos podido cambiar tu pedido #{number}': 'Non abbiamo potuto cambiare il tuo ordine #{number}',
 };

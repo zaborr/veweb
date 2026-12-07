@@ -171,7 +171,12 @@ export function customerOrderRoutes() {
       c,
       z.object({
         items: z
-          .array(z.object({ variantId: z.uuid(), quantity: z.number().int().min(1).max(1000, 'Como mucho 1000 unidades.') }))
+          .array(
+            z.object({
+              variantId: z.uuid(),
+              quantity: z.number().int().min(1).max(1000, 'Como mucho 1000 unidades.'),
+            }),
+          )
           .max(100),
       }),
     );
@@ -179,7 +184,9 @@ export function customerOrderRoutes() {
     if (!gb) throw ApiError.notFound('Este GB no existe o no tienes acceso.');
     await requestChange(deps, gb, order, body.items);
     const updated = await ownOrder(deps, account, order.id);
-    return c.json({ order: await orderView(deps, updated, updated.status === 'awaiting_payment', requestLang(c)) });
+    return c.json({
+      order: await orderView(deps, updated, updated.status === 'awaiting_payment', requestLang(c)),
+    });
   });
 
   app.delete('/orders/:id/change', async (c) => {

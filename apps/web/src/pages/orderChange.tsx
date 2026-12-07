@@ -56,9 +56,13 @@ export function OrderChangePage() {
       </Link>
       <h1 className="m-0 text-2xl">{t('Cambiar el pedido #{number}', { number: o.number })}</h1>
       <Notice tone="info">
-        {t('El organizador revisa el cambio. Si sube el total, pagarás la diferencia; si baja, te devolverá lo que sobre.')}
+        {t(
+          'El organizador revisa el cambio. Si sube el total, pagarás la diferencia; si baja, te devolverá lo que sobre.',
+        )}
       </Notice>
-      {!o.changeable && <Notice tone="warn">{t('Este pedido ya no se puede cambiar. Escribe al organizador.')}</Notice>}
+      {!o.changeable && (
+        <Notice tone="warn">{t('Este pedido ya no se puede cambiar. Escribe al organizador.')}</Notice>
+      )}
       {catalog.data?.products.map((p) => (
         <Card key={p.id}>
           <strong>{p.name}</strong>
@@ -69,7 +73,11 @@ export function OrderChangePage() {
               </span>
               <QuantityStepper
                 value={quantities[v.id] ?? 0}
-                max={v.stock === null ? undefined : v.stock + (o.items.find((i) => i.variantId === v.id)?.quantity ?? 0)}
+                max={
+                  v.stock === null
+                    ? undefined
+                    : v.stock + (o.items.find((i) => i.variantId === v.id)?.quantity ?? 0)
+                }
                 label={t('unidades de {name} {b}', { name: p.name, b: v.name })}
                 onChange={(quantity) => setQuantities({ ...quantities, [v.id]: quantity })}
               />

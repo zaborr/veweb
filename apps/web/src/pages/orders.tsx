@@ -683,10 +683,17 @@ function ChangeCard({ order: o }: { order: Order }) {
         ))}
       </ul>
       {o.change.totalCents !== null && (
-        <p className="m-0 font-semibold">{t('Nuevo total: {a}', { a: money(o.change.totalCents, o.currency) })}</p>
+        <p className="m-0 font-semibold">
+          {t('Nuevo total: {a}', { a: money(o.change.totalCents, o.currency) })}
+        </p>
       )}
       <p className="m-0 text-sm text-ink-muted">{t('El organizador lo revisará y te avisará.')}</p>
-      <Button tone="secondary" busy={withdraw.isPending} className="self-start" onClick={() => withdraw.mutate()}>
+      <Button
+        tone="secondary"
+        busy={withdraw.isPending}
+        className="self-start"
+        onClick={() => withdraw.mutate()}
+      >
         {t('Retirar el cambio')}
       </Button>
     </Card>
@@ -771,7 +778,11 @@ export function OrderPage() {
         <ChangeCard order={o} />
       ) : (
         o.changeable && (
-          <Link to="/pedidos/$id/cambiar" params={{ id: o.id }} className="text-[15px] font-semibold text-action">
+          <Link
+            to="/pedidos/$id/cambiar"
+            params={{ id: o.id }}
+            className="text-[15px] font-semibold text-action"
+          >
             {t('Cambiar los productos del pedido →')}
           </Link>
         )
