@@ -12,8 +12,8 @@ import { ApiError } from '../lib/errors';
 import { requestLang } from '../lib/lang';
 import { idParam, readBody } from '../lib/validate';
 import { audit } from '../services/audit';
-import { managedGb } from '../services/gbs';
-import { cancelOrder, orderView, ownOrder } from '../services/orders';
+import { accountByEmail, managedGb } from '../services/gbs';
+import { cancelOrder, createOrderFor, orderView, ownOrder } from '../services/orders';
 import { notify } from '../services/notify';
 import {
   acceptPayment,
@@ -124,6 +124,32 @@ export function staffOrderRoutes() {
         createdAt: order.createdAt,
       })),
     });
+  });
+
+  /** An order made by the organisers for someone; they are told and pay it as usual. */
+  app.post('/gbs/:id/orders', async (c) => {
+    const deps = c.get('deps');
+    const actor = requireElevated(c);
+    const gb = await managedGb(deps, actor, idParam(c.req.param('id')));
+    const body = await readBody(
+      c,
+      z.object({
+        email: z.email({ error: 'Escribe un correo válido.' }),
+        items: z
+          .array(z.object({ variantId: z.uuid(), quantity: z.number().int().min(1).max(1000, 'Como mucho 1000 unidades.') }))
+          .max(100),
+        zoneId: z.uuid().nullable().optional(),
+      }),
+    );
+    const account = await accountByEmail(deps, body.email);
+    const order = await createOrderFor(deps, gb, account, body);
+    await audit(deps, actor, 'order.create', { gbId: gb.id, type: 'order', id: order.id });
+    await notify(deps, [account.id], {
+      title: msg('{gb}: te han preparado el pedido #{number}', { gb: gb.name, number: order.number }),
+      body: msg('Revísalo y págalo como siempre.'),
+      link: `/pedidos/${order.id}`,
+    });
+    return c.json({ order: { id: order.id, number: order.number } }, 201);
   });
 
   /** Money to give back: cancelled after paying, or paid too much. */

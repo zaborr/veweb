@@ -17,6 +17,7 @@ import {
   addressesOf,
   cancelOrder,
   cartFor,
+  setOrderAddress,
   cartOf,
   orderView,
   ordersOf,
@@ -158,6 +159,16 @@ export function customerOrderRoutes() {
         createdAt: o.createdAt,
       })),
     });
+  });
+
+  app.put('/orders/:id/address', async (c) => {
+    const deps = c.get('deps');
+    const account = requireAccount(c);
+    const order = await ownOrder(deps, account, idParam(c.req.param('id')));
+    const body = await readBody(c, z.object({ addressId: z.uuid() }));
+    await setOrderAddress(deps, account, order, body.addressId);
+    const updated = await ownOrder(deps, account, order.id);
+    return c.json({ order: await orderView(deps, updated, updated.status === 'awaiting_payment', requestLang(c)) });
   });
 
   app.get('/orders/:id', async (c) => {

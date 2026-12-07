@@ -28,7 +28,7 @@ import {
   type Order,
   type PaymentMethodView,
 } from '../features/orders/api';
-import { errorMessage } from '../lib/api';
+import { api, errorMessage } from '../lib/api';
 import { day, money } from '../lib/format';
 import { t } from '../i18n';
 
@@ -664,6 +664,56 @@ const NOW_TEXT: Record<
   cancelled: { title: t('Cancelado'), text: t('Este pedido ya no sigue adelante.'), tone: 'danger' },
 };
 
+/** An order made by the organisers that ships: the customer picks where. */
+function OrderAddressCard({ orderId }: { orderId: string }) {
+  const queryClient = useQueryClient();
+  const saved = useQuery(addressesQuery);
+  const [chosen, setChosen] = useState('');
+  const set = useMutation({
+    mutationFn: (addressId: string) =>
+      api(`/orders/${orderId}/address`, { method: 'PUT', body: { addressId } }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['order', orderId] }),
+  });
+  const list = saved.data ?? [];
+  return (
+    <Card>
+      <h2 className="m-0 text-[17px]">{t('¿Dónde te lo enviamos?')}</h2>
+      {list.length === 0 ? (
+        <p className="m-0">
+          {t('Guarda una dirección en')}{' '}
+          <Link to="/cuenta" className="font-semibold text-action">
+            {t('Mi cuenta')}
+          </Link>{' '}
+          {t('y vuelve aquí.')}
+        </p>
+      ) : (
+        <>
+          <div className="flex flex-col gap-2">
+            {list.map((a) => (
+              <label key={a.id} className="flex items-start gap-3 rounded-[12px] border border-line p-3">
+                <input
+                  type="radio"
+                  name="order-address"
+                  className="mt-1 size-5 accent-[var(--color-action)]"
+                  checked={chosen === a.id}
+                  onChange={() => setChosen(a.id)}
+                />
+                <span>
+                  <strong>{a.label}</strong> · {a.name}, {a.line1}, {a.postcode} {a.city}
+                </span>
+              </label>
+            ))}
+          </div>
+          {set.isError && <Notice tone="danger">{errorMessage(set.error)}</Notice>}
+          <Button disabled={!chosen} busy={set.isPending} onClick={() => set.mutate(chosen)}>
+            {t('Usar esta dirección')}
+          </Button>
+        </>
+      )}
+    </Card>
+  );
+}
+
 export function OrderPage() {
   const { id } = orderRoute.useParams();
   const order = useQuery(orderQuery(id));
@@ -687,6 +737,7 @@ export function OrderPage() {
       <Notice tone={now.tone} title={now.title}>
         {o.status === 'cancelled' && o.cancelReason ? o.cancelReason : now.text}
       </Notice>
+      {o.needsAddress && <OrderAddressCard orderId={o.id} />}
       {o.status === 'awaiting_payment' && (
         <Link to="/pedidos/$id/pagar" params={{ id: o.id }} className={buttonClass('primary', true)}>
           {t('Pagar {a}', { a: money(o.totalCents - o.paidCents, o.currency) })}

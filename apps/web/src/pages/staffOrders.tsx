@@ -150,6 +150,11 @@ export function StaffOrdersPage() {
     <>
       <h1 className="m-0 text-[28px] tracking-tight">{gb.data?.name ?? 'GB'}</h1>
       <GbTabs id={id} />
+      <div className="flex justify-end">
+        <Link to="/staff/gb/$id/pedidos/nuevo" params={{ id }} className={buttonClass('primary')}>
+          {t('+ Nuevo pedido')}
+        </Link>
+      </div>
       <ExportCard gbId={id} />
       <Card>
         <div className="flex flex-wrap items-end gap-3">
