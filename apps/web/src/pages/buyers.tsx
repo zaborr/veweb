@@ -23,7 +23,14 @@ interface Buyer {
 
 interface BuyerDetail {
   buyer: { id: string; email: string | null; username: string | null };
-  orders: { id: string; number: number; status: OrderStatus; totalCents: number; paidCents: number; createdAt: string }[];
+  orders: {
+    id: string;
+    number: number;
+    status: OrderStatus;
+    totalCents: number;
+    paidCents: number;
+    createdAt: string;
+  }[];
   cart: { product: string; variant: string; quantity: number }[];
   testings: { testingId: string; title: string; amountCents: number; volunteer: boolean }[];
   dueCents: number;
@@ -169,7 +176,9 @@ export function BuyerPage() {
                 </li>
               ))}
             </ul>
-            {d.orders.length === 0 && <p className="m-0 text-ink-muted">{t('Todavía no ha hecho ningún pedido.')}</p>}
+            {d.orders.length === 0 && (
+              <p className="m-0 text-ink-muted">{t('Todavía no ha hecho ningún pedido.')}</p>
+            )}
           </Card>
 
           {d.cart.length > 0 && (

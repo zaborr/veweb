@@ -58,11 +58,19 @@ describe.skipIf(!TEST_DATABASE_URL)('inbox, broadcasts and site', () => {
     const { admin, gb, ana, order } = await setup();
     const list = await admin.call('GET', `/staff/gbs/${gb.id}/buyers`);
     expect(list.body?.buyers).toEqual([
-      expect.objectContaining({ email: 'ana@example.com', orders: 1, units: 1, dueCents: 1000, paidCents: 0 }),
+      expect.objectContaining({
+        email: 'ana@example.com',
+        orders: 1,
+        units: 1,
+        dueCents: 1000,
+        paidCents: 0,
+      }),
     ]);
     const accountId = list.body?.buyers[0].accountId as string;
     const one = await admin.call('GET', `/staff/gbs/${gb.id}/buyers/${accountId}`);
-    expect(one.body?.orders).toEqual([expect.objectContaining({ number: order.number, status: 'awaiting_payment' })]);
+    expect(one.body?.orders).toEqual([
+      expect.objectContaining({ number: order.number, status: 'awaiting_payment' }),
+    ]);
     const sent = await admin.call('POST', `/staff/gbs/${gb.id}/buyers/${accountId}/message`, {
       title: 'Tu pedido',
       body: '¿Te falta algo?',
