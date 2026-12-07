@@ -168,7 +168,9 @@ export function customerOrderRoutes() {
     const body = await readBody(c, z.object({ addressId: z.uuid() }));
     await setOrderAddress(deps, account, order, body.addressId);
     const updated = await ownOrder(deps, account, order.id);
-    return c.json({ order: await orderView(deps, updated, updated.status === 'awaiting_payment', requestLang(c)) });
+    return c.json({
+      order: await orderView(deps, updated, updated.status === 'awaiting_payment', requestLang(c)),
+    });
   });
 
   app.get('/orders/:id', async (c) => {

@@ -136,7 +136,12 @@ export function staffOrderRoutes() {
       z.object({
         email: z.email({ error: 'Escribe un correo válido.' }),
         items: z
-          .array(z.object({ variantId: z.uuid(), quantity: z.number().int().min(1).max(1000, 'Como mucho 1000 unidades.') }))
+          .array(
+            z.object({
+              variantId: z.uuid(),
+              quantity: z.number().int().min(1).max(1000, 'Como mucho 1000 unidades.'),
+            }),
+          )
           .max(100),
         zoneId: z.uuid().nullable().optional(),
       }),

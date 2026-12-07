@@ -15,9 +15,8 @@ describe.skipIf(!TEST_DATABASE_URL)('orders made by the organisers', () => {
     });
     const variantId = (await admin.call('GET', `/staff/gbs/${gb.id}/catalog`)).body?.products[0].variants[0]
       .id as string;
-    const zone = (
-      await admin.call('POST', `/staff/gbs/${gb.id}/zones`, { name: 'España', priceCents: 500 })
-    ).body?.zone.id as string;
+    const zone = (await admin.call('POST', `/staff/gbs/${gb.id}/zones`, { name: 'España', priceCents: 500 }))
+      .body?.zone.id as string;
     await createAccount(t, 'ana@example.com');
 
     const made = await admin.call('POST', `/staff/gbs/${gb.id}/orders`, {
@@ -53,8 +52,12 @@ describe.skipIf(!TEST_DATABASE_URL)('orders made by the organisers', () => {
     });
     expect(tooMany.status).toBe(409);
     expect(
-      (await admin.call('POST', `/staff/gbs/${gb.id}/orders`, { email: 'nadie@example.com', items: [{ variantId, quantity: 1 }] }))
-        .status,
+      (
+        await admin.call('POST', `/staff/gbs/${gb.id}/orders`, {
+          email: 'nadie@example.com',
+          items: [{ variantId, quantity: 1 }],
+        })
+      ).status,
     ).toBe(404);
   });
 });

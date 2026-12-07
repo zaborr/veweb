@@ -250,10 +250,11 @@ export const it: Record<string, string> = {
   'El pedido acaba de cambiar. Vuelve a intentarlo.': "L'ordine è appena cambiato. Riprova.",
   'Te hemos devuelto {amount} {currency} del pedido #{number}':
     "Ti abbiamo restituito {amount} {currency} dell'ordine #{number}",
-  "Añade al menos un producto.": "Aggiungi almeno un prodotto.",
-  "Cada versión solo puede ir una vez; suma las unidades.": "Ogni versione può comparire una sola volta; somma le unità.",
-  "Algún producto ya no está.": "Un prodotto non c'è più.",
-  "Este pedido no necesita dirección.": "Questo ordine non ha bisogno di indirizzo.",
-  "{gb}: te han preparado el pedido #{number}": "{gb}: ti hanno preparato l'ordine #{number}",
-  "Revísalo y págalo como siempre.": "Controllalo e pagalo come sempre.",
+  'Añade al menos un producto.': 'Aggiungi almeno un prodotto.',
+  'Cada versión solo puede ir una vez; suma las unidades.':
+    'Ogni versione può comparire una sola volta; somma le unità.',
+  'Algún producto ya no está.': "Un prodotto non c'è più.",
+  'Este pedido no necesita dirección.': 'Questo ordine non ha bisogno di indirizzo.',
+  '{gb}: te han preparado el pedido #{number}': "{gb}: ti hanno preparato l'ordine #{number}",
+  'Revísalo y págalo como siempre.': 'Controllalo e pagalo come sempre.',
 };

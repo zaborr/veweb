@@ -45,7 +45,8 @@ export function NewOrderPage() {
           zoneId: zoneId || null,
         },
       }),
-    onSuccess: (res) => navigate({ to: '/staff/gb/$id/pedido/$orderId', params: { id, orderId: res.order.id } }),
+    onSuccess: (res) =>
+      navigate({ to: '/staff/gb/$id/pedido/$orderId', params: { id, orderId: res.order.id } }),
   });
   const submit = (e: FormEvent) => {
     e.preventDefault();

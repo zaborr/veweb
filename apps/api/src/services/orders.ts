@@ -355,7 +355,10 @@ export async function orderView(deps: Deps, order: OrderRow, withPaymentMethods:
     refundedCents: order.refundedCents,
     /** It ships and nobody gave the address yet (an order made by the organisers). */
     needsAddress:
-      Boolean(order.zoneName) && !order.addressData && order.status !== 'shipped' && order.status !== 'cancelled',
+      Boolean(order.zoneName) &&
+      !order.addressData &&
+      order.status !== 'shipped' &&
+      order.status !== 'cancelled',
     zoneName: order.zoneName,
     address: order.addressData
       ? (JSON.parse(decryptText(deps.dataKey, order.addressData)) as AddressData)
