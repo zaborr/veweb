@@ -80,6 +80,34 @@ describe.skipIf(!TEST_DATABASE_URL)('GBs, admins and access', () => {
     });
   });
 
+  describe('closed GBs', () => {
+    it('stay only for those with an order in them, and their admins', async () => {
+      const admin = await superadmin();
+      const gb = await newGb(admin, 'Noviembre');
+      await admin.call('POST', `/staff/gbs/${gb.id}/products`, {
+        name: 'Producto A',
+        variants: [{ name: 'V', priceCents: 1000 }],
+      });
+      const variantId = (await admin.call('GET', `/staff/gbs/${gb.id}/catalog`)).body?.products[0].variants[0].id;
+      await admin.call('POST', `/staff/gbs/${gb.id}/status`, { action: 'open' });
+      await createAccount(t, 'ana@example.com');
+      await createAccount(t, 'luis@example.com');
+      const ana = await signedIn(t, 'ana@example.com');
+      const luis = await signedIn(t, 'luis@example.com');
+      await ana.call('PUT', `/gbs/${gb.slug}/cart/${variantId}`, { quantity: 1 });
+      expect((await ana.call('POST', `/gbs/${gb.slug}/orders`, {})).status).toBe(201);
+      expect((await admin.call('POST', `/staff/gbs/${gb.id}/status`, { action: 'close' })).status).toBe(200);
+
+      const slugs = async (who: typeof ana) =>
+        ((await who.call('GET', '/gbs')).body?.gbs as { slug: string }[]).map((g) => g.slug);
+      expect(await slugs(ana)).toEqual([gb.slug]);
+      expect(await slugs(luis)).toEqual([]);
+      expect((await luis.call('GET', `/gbs/${gb.slug}`)).status).toBe(404);
+      expect((await ana.call('GET', `/gbs/${gb.slug}`)).status).toBe(200);
+      expect(await slugs(admin)).toEqual([gb.slug]);
+    });
+  });
+
   describe('platform', () => {
     it('lets a superadmin with the app code create GBs with free addresses', async () => {
       const admin = await superadmin();
