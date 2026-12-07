@@ -1,4 +1,4 @@
-import { parseCents } from '@veweb/domain';
+import { CARRIERS, parseCents } from '@veweb/domain';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { getRouteApi, Link, useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
@@ -352,8 +352,17 @@ export function StaffOrderPage() {
   const queryClient = useQueryClient();
   const data = useQuery(staffOrderQuery(id, orderId));
   const [tracking, setTracking] = useState('');
+  const [carrier, setCarrier] = useState('');
+  const [editingTracking, setEditingTracking] = useState(false);
+  const fixTracking = useMutation({
+    mutationFn: () => ordersApi.setTracking(id, orderId, tracking, carrier),
+    onSuccess: async () => {
+      setEditingTracking(false);
+      await refresh();
+    },
+  });
   const refresh = () => queryClient.invalidateQueries({ queryKey: ['staff', 'gb', id] });
-  const ship = useMutation({ mutationFn: () => ordersApi.ship(id, orderId, tracking), onSuccess: refresh });
+  const ship = useMutation({ mutationFn: () => ordersApi.ship(id, orderId, tracking, carrier), onSuccess: refresh });
   const cancel = useMutation({
     mutationFn: (reason: string) => ordersApi.staffCancel(id, orderId, reason),
     onSuccess: refresh,
@@ -420,24 +429,67 @@ export function StaffOrderPage() {
           </Card>
           <Card className={o.status === 'paid' || o.status === 'shipped' ? '' : 'opacity-80'}>
             <h2 className="m-0 text-lg">{t('2 · Envío')}</h2>
-            {o.status === 'paid' ? (
+            {o.status === 'paid' || (o.status === 'shipped' && editingTracking) ? (
               <>
+                <Field
+                  label={t('Transportista (opcional)')}
+                  list="carriers"
+                  value={carrier}
+                  onChange={(e) => setCarrier(e.target.value)}
+                />
+                <datalist id="carriers">
+                  {CARRIERS.map((name) => (
+                    <option key={name} value={name} />
+                  ))}
+                </datalist>
                 <Field
                   label={t('Número de seguimiento (opcional)')}
                   value={tracking}
                   onChange={(e) => setTracking(e.target.value)}
                 />
                 {ship.isError && <Notice tone="danger">{errorMessage(ship.error)}</Notice>}
-                <Button busy={ship.isPending} className="self-start" onClick={() => ship.mutate()}>
-                  {t('Marcar como enviado')}
-                </Button>
+                {fixTracking.isError && <Notice tone="danger">{errorMessage(fixTracking.error)}</Notice>}
+                {o.status === 'paid' ? (
+                  <Button busy={ship.isPending} className="self-start" onClick={() => ship.mutate()}>
+                    {t('Marcar como enviado')}
+                  </Button>
+                ) : (
+                  <div className="flex gap-2">
+                    <Button busy={fixTracking.isPending} onClick={() => fixTracking.mutate()}>
+                      {t('Guardar')}
+                    </Button>
+                    <Button tone="secondary" onClick={() => setEditingTracking(false)}>
+                      {t('Volver')}
+                    </Button>
+                  </div>
+                )}
               </>
             ) : o.status === 'shipped' ? (
-              <p className="m-0 font-semibold text-ok-ink">
-                {t('Enviado{a}.', {
-                  a: o.tracking ? ` ${t('· seguimiento {tracking}', { tracking: o.tracking })}` : '',
-                })}
-              </p>
+              <div className="flex flex-col gap-2">
+                <p className="m-0 font-semibold text-ok-ink">
+                  {t('Enviado{a}.', {
+                    a: o.tracking
+                      ? ` ${t('· seguimiento {tracking}', { tracking: [o.carrier, o.tracking].filter(Boolean).join(' ') })}`
+                      : '',
+                  })}
+                </p>
+                {o.trackingUrl && (
+                  <a href={o.trackingUrl} target="_blank" rel="noreferrer" className="font-semibold text-action">
+                    {t('Seguir el envío')}
+                  </a>
+                )}
+                <button
+                  type="button"
+                  className="min-h-11 self-start text-[15px] font-semibold text-action"
+                  onClick={() => {
+                    setCarrier(o.carrier ?? '');
+                    setTracking(o.tracking ?? '');
+                    setEditingTracking(true);
+                  }}
+                >
+                  {t('Corregir el seguimiento')}
+                </button>
+              </div>
             ) : (
               <p className="m-0 text-ink-muted">
                 {t('Primero confirma el pago. Después podrás marcarlo como enviado aquí.')}

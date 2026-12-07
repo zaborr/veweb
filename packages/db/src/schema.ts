@@ -516,6 +516,7 @@ export const orders = pgTable(
     /** Encrypted copy of the shipping address; erased by the retention clean-up. */
     addressData: text(),
     tracking: text(),
+    carrier: text(),
     /** Money sent back to the customer (paid too much, or cancelled after paying). */
     refundedCents: integer().notNull().default(0),
     refundedAt: timestamp({ withTimezone: true }),

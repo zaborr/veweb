@@ -63,6 +63,8 @@ export interface Order {
   zoneName: string | null;
   address: AddressInput | null;
   tracking: string | null;
+  carrier: string | null;
+  trackingUrl: string | null;
   cancelReason: string | null;
   createdAt: string;
   paidAt: string | null;
@@ -214,8 +216,10 @@ export const ordersApi = {
   accept: (paymentId: string, amountCents?: number) =>
     api(`/staff/payments/${paymentId}/accept`, { body: amountCents ? { amountCents } : {} }),
   reject: (paymentId: string, note: string) => api(`/staff/payments/${paymentId}/reject`, { body: { note } }),
-  ship: (gbId: string, orderId: string, tracking: string) =>
-    api(`/staff/gbs/${gbId}/orders/${orderId}/ship`, { body: tracking ? { tracking } : {} }),
+  ship: (gbId: string, orderId: string, tracking: string, carrier: string) =>
+    api(`/staff/gbs/${gbId}/orders/${orderId}/ship`, { body: { tracking, carrier } }),
+  setTracking: (gbId: string, orderId: string, tracking: string, carrier: string) =>
+    api(`/staff/gbs/${gbId}/orders/${orderId}/tracking`, { method: 'PUT', body: { tracking, carrier } }),
   staffCancel: (gbId: string, orderId: string, reason: string) =>
     api(`/staff/gbs/${gbId}/orders/${orderId}/cancel`, { body: { reason } }),
 };
