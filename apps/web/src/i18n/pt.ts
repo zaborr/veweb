@@ -743,4 +743,16 @@ export const pt: Record<string, string> = {
   'Descargar Excel': 'Descarregar Excel',
   'Descargar CSV': 'Descarregar CSV',
   'Copiar para pegar en una hoja': 'Copiar para colar numa folha',
+  Compradores: 'Compradores',
+  'Solo los que deben algo': 'Só os que devem algo',
+  '{shown} de {total} compradores': '{shown} de {total} compradores',
+  '{n} en el carrito': '{n} no carrinho',
+  'Debe {a}': 'Deve {a}',
+  '← Compradores': '← Compradores',
+  'Todavía no ha hecho ningún pedido.': 'Ainda não fez nenhuma encomenda.',
+  'En su carrito': 'No carrinho',
+  Escribirle: 'Escrever-lhe',
+  'Le llega al buzón de la web, y un aviso por correo si los tiene activados.':
+    'Chega-lhe à caixa da web, e um aviso por email se os tiver ativos.',
+  'Enviado.': 'Enviado.',
 };

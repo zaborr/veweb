@@ -104,6 +104,7 @@ const GB_SECTIONS = [
   { to: '/staff/gb/$id', label: t('Resumen y ajustes'), exact: true },
   { to: '/staff/gb/$id/pagos', label: t('Pagos por revisar'), count: 'payments' },
   { to: '/staff/gb/$id/pedidos', label: t('Pedidos'), count: 'ship' },
+  { to: '/staff/gb/$id/compradores', label: t('Compradores') },
   { to: '/staff/gb/$id/productos', label: t('Productos') },
   { to: '/staff/gb/$id/envio-y-pagos', label: t('Envío y formas de pago') },
   { to: '/staff/gb/$id/testings', label: t('Testings') },
@@ -124,11 +125,13 @@ export function GbTabs({ id }: { id: string }) {
   const hrefOf = (to: string) => to.replace('$id', id);
   const current =
     GB_SECTIONS.find((s) => !('exact' in s) && path.startsWith(hrefOf(s.to))) ??
-    (path.includes('/producto/')
-      ? GB_SECTIONS[3]
-      : path.includes('/pedido/')
-        ? GB_SECTIONS[2]
-        : GB_SECTIONS[0]);
+    GB_SECTIONS.find(
+      (s) =>
+        (path.includes('/producto/') && s.to.endsWith('/productos')) ||
+        (path.includes('/pedido/') && s.to.endsWith('/pedidos')) ||
+        (path.includes('/comprador/') && s.to.endsWith('/compradores')),
+    ) ??
+    GB_SECTIONS[0];
   const tab =
     'whitespace-nowrap rounded-[10px] px-3.5 py-2.5 text-[15px] font-medium text-ink-soft no-underline hover:bg-surface';
   return (

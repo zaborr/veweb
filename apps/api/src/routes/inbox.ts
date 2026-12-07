@@ -10,6 +10,7 @@ import { idParam, readBody } from '../lib/validate';
 import { publicAccount } from '../services/accounts';
 import { audit } from '../services/audit';
 import { managedGb } from '../services/gbs';
+import { buyerOf, buyersOf } from '../services/buyers';
 import { notify } from '../services/notify';
 
 /** The inbox, account preferences and what every page shows (banner). */
@@ -101,6 +102,37 @@ export function staffBroadcastRoutes() {
       .orderBy(desc(broadcasts.createdAt))
       .limit(50);
     return c.json({ broadcasts: rows });
+  });
+
+  /** The GB's buyers, one per person. */
+  app.get('/gbs/:id/buyers', async (c) => {
+    const deps = c.get('deps');
+    const gb = await managedGb(deps, requireElevated(c), idParam(c.req.param('id')));
+    return c.json({ buyers: await buyersOf(deps, gb) });
+  });
+
+  app.get('/gbs/:id/buyers/:accountId', async (c) => {
+    const deps = c.get('deps');
+    const gb = await managedGb(deps, requireElevated(c), idParam(c.req.param('id')));
+    return c.json(await buyerOf(deps, gb, idParam(c.req.param('accountId'))));
+  });
+
+  /** A message to one buyer: their inbox, and the usual email notice. */
+  app.post('/gbs/:id/buyers/:accountId/message', async (c) => {
+    const deps = c.get('deps');
+    const actor = requireElevated(c);
+    const gb = await managedGb(deps, actor, idParam(c.req.param('id')));
+    const { buyer } = await buyerOf(deps, gb, idParam(c.req.param('accountId')));
+    const body = await readBody(
+      c,
+      z.object({
+        title: z.string().trim().min(3, 'Escribe un título corto.').max(120),
+        body: z.string().trim().min(3, 'Escribe el mensaje.').max(4000),
+      }),
+    );
+    await notify(deps, [buyer.id], { title: `${gb.name}: ${body.title}`, body: body.body });
+    await audit(deps, actor, 'buyer.message', { gbId: gb.id, type: 'account', id: buyer.id });
+    return c.body(null, 204);
   });
 
   app.post('/gbs/:id/broadcasts', async (c) => {
