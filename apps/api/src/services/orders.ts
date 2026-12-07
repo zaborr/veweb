@@ -1,6 +1,7 @@
 import {
   addresses,
   cartItems,
+  gbs,
   orderItems,
   orders,
   priceTiers,
@@ -15,6 +16,7 @@ import { z } from 'zod';
 import type { Account, Deps } from '../context';
 import { decryptText, encryptText } from '../lib/crypto';
 import { ApiError } from '../lib/errors';
+import { changeView } from './changes';
 import type { Gb } from './gbs';
 import { methodsOf, publicMethod, zoneOfGb, zonesOf } from './setup';
 import { mandatoryTestingsFor, releaseCancelledEntry } from './testings';
@@ -342,10 +344,17 @@ type OrderRow = typeof orders.$inferSelect;
 export async function orderView(deps: Deps, order: OrderRow, withPaymentMethods: boolean, lang: Lang = 'es') {
   const items = await deps.db.select().from(orderItems).where(eq(orderItems.orderId, order.id));
   const methods = withPaymentMethods ? (await methodsOf(deps, order.gbId, true)).map(publicMethod) : [];
+  const [gb] = await deps.db.select().from(gbs).where(eq(gbs.id, order.gbId));
   return {
     id: order.id,
     number: order.number,
     gbId: order.gbId,
+    gbSlug: gb?.slug ?? null,
+    /** The customer may ask to change its products: not shipped, and the GB still takes orders. */
+    changeable:
+      ['awaiting_payment', 'payment_review', 'paid'].includes(order.status) &&
+      Boolean(gb && takesOrders(gb.status, gb.closesAt, deps.now())),
+    change: await changeView(deps, order, lang),
     status: order.status,
     currency: order.currency,
     itemsCents: order.itemsCents,
@@ -372,6 +381,7 @@ export async function orderView(deps: Deps, order: OrderRow, withPaymentMethods:
     paidAt: order.paidAt,
     shippedAt: order.shippedAt,
     items: items.map((i) => ({
+      variantId: i.variantId,
       productName: localized(lang, i.productName, i.productNameEn),
       variantName: i.variantName,
       quantity: i.quantity,

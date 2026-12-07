@@ -174,7 +174,8 @@ type Tx = Parameters<Parameters<Deps['db']['transaction']>[0]>[0];
  * review while some payment still waits for a decision; otherwise waiting for
  * the rest.
  */
-async function settleStatus(tx: Tx, order: Order, now: Date): Promise<Order> {
+/** Status from what is paid: paid, payment being checked, or awaiting payment. */
+export async function settleStatus(tx: Tx, order: Order, now: Date): Promise<Order> {
   let status: Order['status'];
   if (order.paidCents >= order.totalCents) status = 'paid';
   else {

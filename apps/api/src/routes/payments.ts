@@ -1,6 +1,7 @@
 import { isLang, msg } from '@veweb/domain';
 import { EXPORT_SCOPES, exportOrders } from '../services/export';
 import { markRefunded, refundsOf } from '../services/refunds';
+import { approveChange, rejectChange } from '../services/changes';
 import { accounts, orders } from '@veweb/db';
 import { and, count, desc, eq, inArray, lt, sql, sum } from 'drizzle-orm';
 import { Hono } from 'hono';
@@ -227,6 +228,26 @@ export function staffOrderRoutes() {
     return c.json({
       payments: list.map((p) => ({ ...p, order: info.find((o) => o.id === p.orderId) ?? null })),
     });
+  });
+
+  app.post('/gbs/:id/orders/:orderId/change/approve', async (c) => {
+    const deps = c.get('deps');
+    const actor = requireElevated(c);
+    const gb = await managedGb(deps, actor, idParam(c.req.param('id')));
+    await approveChange(deps, actor, gb, idParam(c.req.param('orderId')));
+    return c.body(null, 204);
+  });
+
+  app.post('/gbs/:id/orders/:orderId/change/reject', async (c) => {
+    const deps = c.get('deps');
+    const actor = requireElevated(c);
+    const gb = await managedGb(deps, actor, idParam(c.req.param('id')));
+    const body = await readBody(
+      c,
+      z.object({ note: z.string().trim().min(3, 'Explica el motivo.').max(500) }),
+    );
+    await rejectChange(deps, actor, gb, idParam(c.req.param('orderId')), body.note);
+    return c.body(null, 204);
   });
 
   app.post('/payments/:paymentId/recheck', async (c) => {

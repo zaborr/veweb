@@ -664,6 +664,42 @@ const NOW_TEXT: Record<
   cancelled: { title: t('Cancelado'), text: t('Este pedido ya no sigue adelante.'), tone: 'danger' },
 };
 
+/** The change the customer asked for, waiting for the organisers. */
+function ChangeCard({ order: o }: { order: Order }) {
+  const queryClient = useQueryClient();
+  const withdraw = useMutation({
+    mutationFn: () => api(`/orders/${o.id}/change`, { method: 'DELETE' }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['order', o.id] }),
+  });
+  if (!o.change) return null;
+  return (
+    <Card>
+      <h2 className="m-0 text-[17px]">{t('Has pedido cambiarlo así')}</h2>
+      <ul className="m-0 flex list-none flex-col gap-1 p-0">
+        {o.change.items.map((i) => (
+          <li key={i.variantId}>
+            {i.quantity} × {i.productName} · {i.variantName}
+          </li>
+        ))}
+      </ul>
+      {o.change.totalCents !== null && (
+        <p className="m-0 font-semibold">
+          {t('Nuevo total: {a}', { a: money(o.change.totalCents, o.currency) })}
+        </p>
+      )}
+      <p className="m-0 text-sm text-ink-muted">{t('El organizador lo revisará y te avisará.')}</p>
+      <Button
+        tone="secondary"
+        busy={withdraw.isPending}
+        className="self-start"
+        onClick={() => withdraw.mutate()}
+      >
+        {t('Retirar el cambio')}
+      </Button>
+    </Card>
+  );
+}
+
 /** An order made by the organisers that ships: the customer picks where. */
 function OrderAddressCard({ orderId }: { orderId: string }) {
   const queryClient = useQueryClient();
@@ -738,6 +774,19 @@ export function OrderPage() {
         {o.status === 'cancelled' && o.cancelReason ? o.cancelReason : now.text}
       </Notice>
       {o.needsAddress && <OrderAddressCard orderId={o.id} />}
+      {o.change ? (
+        <ChangeCard order={o} />
+      ) : (
+        o.changeable && (
+          <Link
+            to="/pedidos/$id/cambiar"
+            params={{ id: o.id }}
+            className="text-[15px] font-semibold text-action"
+          >
+            {t('Cambiar los productos del pedido →')}
+          </Link>
+        )
+      )}
       {o.status === 'awaiting_payment' && (
         <Link to="/pedidos/$id/pagar" params={{ id: o.id }} className={buttonClass('primary', true)}>
           {t('Pagar {a}', { a: money(o.totalCents - o.paidCents, o.currency) })}
