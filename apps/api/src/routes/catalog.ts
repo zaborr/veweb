@@ -96,7 +96,8 @@ export function staffCatalogRoutes() {
     const gb = await managedGb(deps, actor, idParam(c.req.param('id')));
     const body = await readBody(c, z.object({ csv: z.string().max(2_000_000), write: z.boolean() }));
     const report = await importCatalog(deps, gb, body.csv, body.write);
-    if (body.write) await audit(deps, actor, 'catalog.import', { gbId: gb.id, details: { products: report.products } });
+    if (body.write)
+      await audit(deps, actor, 'catalog.import', { gbId: gb.id, details: { products: report.products } });
     return c.json({ report });
   });
 

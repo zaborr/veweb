@@ -38,10 +38,13 @@ describe.skipIf(!TEST_DATABASE_URL)('catalogue', () => {
       await t.app.request(`/staff/gbs/${gb.id}/catalog.csv`, { headers: { cookie: admin.cookie } })
     ).text();
     expect(csv.split('\n')[0]).toContain('categoria,producto,producto_en');
-    const extra = 'categoria;producto;version;precio;stock;descuentos\nViales;B;Grande;12,50;3;5:11 | 10:10\nViales;B;Pequeño;6;;\n;A;Única;1;;';
+    const extra =
+      'categoria;producto;version;precio;stock;descuentos\nViales;B;Grande;12,50;3;5:11 | 10:10\nViales;B;Pequeño;6;;\n;A;Única;1;;';
     const dry = await admin.call('POST', `/staff/gbs/${gb.id}/catalog/import`, { csv: extra, write: false });
     expect(dry.body?.report).toMatchObject({ products: 1, variants: 2, skipped: ['A'], errors: [] });
-    expect((await admin.call('POST', `/staff/gbs/${gb.id}/catalog/import`, { csv: extra, write: true })).status).toBe(200);
+    expect(
+      (await admin.call('POST', `/staff/gbs/${gb.id}/catalog/import`, { csv: extra, write: true })).status,
+    ).toBe(200);
     const catalog = (await admin.call('GET', `/staff/gbs/${gb.id}/catalog`)).body;
     const b = catalog?.products.find((p: { name: string }) => p.name === 'B');
     expect(b.variants.map((v: { priceCents: number }) => v.priceCents)).toEqual([1250, 600]);
@@ -64,7 +67,9 @@ describe.skipIf(!TEST_DATABASE_URL)('catalogue', () => {
     expect(dup.body?.gb).toMatchObject({ name: 'Enero', status: 'draft' });
     const copyId = dup.body?.gb.id as string;
     const names = async (id: string) =>
-      ((await admin.call('GET', `/staff/gbs/${id}/catalog`)).body?.products as { name: string }[]).map((p) => p.name);
+      ((await admin.call('GET', `/staff/gbs/${id}/catalog`)).body?.products as { name: string }[]).map(
+        (p) => p.name,
+      );
     expect(await names(copyId)).toEqual(['A']);
     const copied = await admin.call('POST', `/staff/gbs/${copyId}/catalog/copy`, { fromGbId: gb.id });
     expect(copied.body?.copied).toBe(1);

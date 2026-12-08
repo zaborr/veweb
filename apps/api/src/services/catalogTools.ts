@@ -127,7 +127,12 @@ interface ParsedProduct {
   description: string;
   descriptionEn: string | null;
   visible: boolean;
-  variants: { name: string; priceCents: number; stock: number | null; tiers: { minQuantity: number; unitPriceCents: number }[] }[];
+  variants: {
+    name: string;
+    priceCents: number;
+    stock: number | null;
+    tiers: { minQuantity: number; unitPriceCents: number }[];
+  }[];
 }
 
 export interface ImportReport {
@@ -163,12 +168,23 @@ function readRows(rows: string[][]) {
       return void errors.push({ line, message: 'El stock no es válido.' });
     }
     const tiers: ParsedProduct['variants'][number]['tiers'] = [];
-    for (const part of get('descuentos').split('|').map((x) => x.trim()).filter(Boolean)) {
+    for (const part of get('descuentos')
+      .split('|')
+      .map((x) => x.trim())
+      .filter(Boolean)) {
       const [min, each] = part.split(':');
       const minQuantity = Number(min?.trim());
       const unitPriceCents = parseCents(each ?? '');
-      if (!Number.isInteger(minQuantity) || minQuantity < 2 || unitPriceCents === null || unitPriceCents <= 0) {
-        return void errors.push({ line, message: 'Los descuentos no son válidos: escribe «5:10,15 | 10:8,75».' });
+      if (
+        !Number.isInteger(minQuantity) ||
+        minQuantity < 2 ||
+        unitPriceCents === null ||
+        unitPriceCents <= 0
+      ) {
+        return void errors.push({
+          line,
+          message: 'Los descuentos no son válidos: escribe «5:10,15 | 10:8,75».',
+        });
       }
       tiers.push({ minQuantity, unitPriceCents });
     }
@@ -194,12 +210,19 @@ function readRows(rows: string[][]) {
  */
 export async function importCatalog(deps: Deps, gb: Gb, text: string, write: boolean): Promise<ImportReport> {
   const { list, errors } = readRows(parseCsv(text));
-  const existing = await deps.db.select({ name: products.name }).from(products).where(eq(products.gbId, gb.id));
+  const existing = await deps.db
+    .select({ name: products.name })
+    .from(products)
+    .where(eq(products.gbId, gb.id));
   const taken = new Set(existing.map((p) => p.name.toLowerCase()));
   const fresh = list.filter((p) => !taken.has(p.name.toLowerCase()));
   const cats = await deps.db.select().from(categories).where(eq(categories.gbId, gb.id));
   const newCategories = [
-    ...new Set(fresh.map((p) => p.category).filter((c) => c && !cats.some((x) => x.name.toLowerCase() === c.toLowerCase()))),
+    ...new Set(
+      fresh
+        .map((p) => p.category)
+        .filter((c) => c && !cats.some((x) => x.name.toLowerCase() === c.toLowerCase())),
+    ),
   ];
   const report: ImportReport = {
     products: fresh.length,
@@ -209,9 +232,14 @@ export async function importCatalog(deps: Deps, gb: Gb, text: string, write: boo
     errors,
   };
   if (!write) return report;
-  if (errors.length > 0) throw ApiError.badRequest('bad_csv', 'Corrige los errores del archivo antes de importarlo.');
+  if (errors.length > 0)
+    throw ApiError.badRequest('bad_csv', 'Corrige los errores del archivo antes de importarlo.');
   await deps.db.transaction(async (tx) => {
-    const categoryIds = await ensureCategories(tx, gb.id, fresh.map((p) => ({ name: p.category, nameEn: null })));
+    const categoryIds = await ensureCategories(
+      tx,
+      gb.id,
+      fresh.map((p) => ({ name: p.category, nameEn: null })),
+    );
     let position = await nextProductPosition(tx, gb.id);
     for (const p of fresh) {
       const [row] = await tx
@@ -283,16 +311,33 @@ export async function copyProducts(db: Db, fromGbId: string, toGbId: string, pro
   if (source.length === 0) return 0;
   const cats = await db.select().from(categories).where(eq(categories.gbId, fromGbId));
   const used = cats.filter((c) => source.some((p) => p.categoryId === c.id));
-  const categoryIds = await ensureCategories(db, toGbId, used.map((c) => ({ name: c.name, nameEn: c.nameEn })));
+  const categoryIds = await ensureCategories(
+    db,
+    toGbId,
+    used.map((c) => ({ name: c.name, nameEn: c.nameEn })),
+  );
   const variants = await db
     .select()
     .from(productVariants)
-    .where(inArray(productVariants.productId, source.map((p) => p.id)))
+    .where(
+      inArray(
+        productVariants.productId,
+        source.map((p) => p.id),
+      ),
+    )
     .orderBy(asc(productVariants.position));
   const tiers =
     variants.length === 0
       ? []
-      : await db.select().from(priceTiers).where(inArray(priceTiers.variantId, variants.map((v) => v.id)));
+      : await db
+          .select()
+          .from(priceTiers)
+          .where(
+            inArray(
+              priceTiers.variantId,
+              variants.map((v) => v.id),
+            ),
+          );
   let position = await nextProductPosition(db, toGbId);
   for (const p of source) {
     const category = cats.find((c) => c.id === p.categoryId);
@@ -313,13 +358,25 @@ export async function copyProducts(db: Db, fromGbId: string, toGbId: string, pro
     for (const v of variants.filter((x) => x.productId === p.id)) {
       const [variant] = await db
         .insert(productVariants)
-        .values({ productId: row!.id, name: v.name, priceCents: v.priceCents, position: v.position, active: v.active })
+        .values({
+          productId: row!.id,
+          name: v.name,
+          priceCents: v.priceCents,
+          position: v.position,
+          active: v.active,
+        })
         .returning();
       const own = tiers.filter((t) => t.variantId === v.id);
       if (own.length > 0) {
         await db
           .insert(priceTiers)
-          .values(own.map((t) => ({ variantId: variant!.id, minQuantity: t.minQuantity, unitPriceCents: t.unitPriceCents })));
+          .values(
+            own.map((t) => ({
+              variantId: variant!.id,
+              minQuantity: t.minQuantity,
+              unitPriceCents: t.unitPriceCents,
+            })),
+          );
       }
     }
   }
@@ -358,17 +415,27 @@ export async function duplicateGb(deps: Deps, actor: Account, gb: Gb, name: stri
     if (!copy) throw new Error('GB not copied');
     const zones = await tx.select().from(shippingZones).where(eq(shippingZones.gbId, gb.id));
     if (zones.length > 0) {
-      await tx.insert(shippingZones).values(zones.map(({ id: _id, gbId: _gb, ...z }) => ({ ...z, gbId: copy.id })));
+      await tx
+        .insert(shippingZones)
+        .values(zones.map(({ id: _id, gbId: _gb, ...z }) => ({ ...z, gbId: copy.id })));
     }
     const methods = await tx.select().from(paymentMethods).where(eq(paymentMethods.gbId, gb.id));
     if (methods.length > 0) {
-      await tx.insert(paymentMethods).values(methods.map(({ id: _id, gbId: _gb, ...m }) => ({ ...m, gbId: copy.id })));
+      await tx
+        .insert(paymentMethods)
+        .values(methods.map(({ id: _id, gbId: _gb, ...m }) => ({ ...m, gbId: copy.id })));
     }
     const team = await tx.select().from(gbAdmins).where(eq(gbAdmins.gbId, gb.id));
     if (team.length > 0) {
       await tx
         .insert(gbAdmins)
-        .values(team.map((a) => ({ gbId: copy.id, accountId: a.accountId, addedBy: actor.isRoot ? null : actor.id })));
+        .values(
+          team.map((a) => ({
+            gbId: copy.id,
+            accountId: a.accountId,
+            addedBy: actor.isRoot ? null : actor.id,
+          })),
+        );
     }
     const lists = await tx.select().from(accessEntries).where(eq(accessEntries.gbId, gb.id));
     if (lists.length > 0) {

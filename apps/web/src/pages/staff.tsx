@@ -301,7 +301,9 @@ function DuplicateCard({ gbId, name }: { gbId: string; name: string }) {
     <Card>
       <h2 className="m-0 text-lg">{t('Duplicar este GB')}</h2>
       <p className="m-0 text-sm text-ink-muted">
-        {t('Un GB nuevo con los ajustes, condiciones, envíos, formas de pago, catálogo, equipo y listas de este. Sin pedidos ni testings. Se crea como borrador.')}
+        {t(
+          'Un GB nuevo con los ajustes, condiciones, envíos, formas de pago, catálogo, equipo y listas de este. Sin pedidos ni testings. Se crea como borrador.',
+        )}
       </p>
       <form
         className="flex flex-wrap items-end gap-2"
@@ -719,7 +721,9 @@ function CatalogTools({ gbId, onDone }: { gbId: string; onDone: () => Promise<un
   const [from, setFrom] = useState('');
   const check = useMutation({
     mutationFn: (text: string) =>
-      api<{ report: ImportReport }>(`/staff/gbs/${gbId}/catalog/import`, { body: { csv: text, write: false } }),
+      api<{ report: ImportReport }>(`/staff/gbs/${gbId}/catalog/import`, {
+        body: { csv: text, write: false },
+      }),
     onSuccess: (res) => setReport(res.report),
   });
   const write = useMutation({
@@ -731,7 +735,8 @@ function CatalogTools({ gbId, onDone }: { gbId: string; onDone: () => Promise<un
     },
   });
   const copy = useMutation({
-    mutationFn: () => api<{ copied: number }>(`/staff/gbs/${gbId}/catalog/copy`, { body: { fromGbId: from } }),
+    mutationFn: () =>
+      api<{ copied: number }>(`/staff/gbs/${gbId}/catalog/copy`, { body: { fromGbId: from } }),
     onSuccess: onDone,
   });
   const others = (gbs.data ?? []).filter((g) => g.id !== gbId);
@@ -740,7 +745,9 @@ function CatalogTools({ gbId, onDone }: { gbId: string; onDone: () => Promise<un
       <Card className="flex-[1_1_320px]">
         <h2 className="m-0 text-lg">{t('Hoja de cálculo')}</h2>
         <p className="m-0 text-sm text-ink-muted">
-          {t('Descarga el catálogo, añade filas en Excel o Google Sheets y súbelo: se añaden los productos nuevos.')}
+          {t(
+            'Descarga el catálogo, añade filas en Excel o Google Sheets y súbelo: se añaden los productos nuevos.',
+          )}
         </p>
         <a className={buttonClass('secondary')} href={`/api/staff/gbs/${gbId}/catalog.csv`} download>
           {t('Descargar el catálogo (CSV)')}

@@ -281,11 +281,12 @@ export const it: Record<string, string> = {
   'Este pedido ya está enviado o cancelado.': 'Questo ordine è già spedito o annullato.',
   'Sube tu etiqueta de envío para el pedido #{number}':
     "Carica la tua etichetta di spedizione per l'ordine #{number}",
-  "Faltan las columnas «producto» y «precio».": "Mancano le colonne «producto» e «precio».",
-  "Falta el nombre del producto.": "Manca il nome del prodotto.",
-  "El precio no es válido.": "Il prezzo non è valido.",
-  "El stock no es válido.": "Lo stock non è valido.",
-  "Los descuentos no son válidos: escribe «5:10,15 | 10:8,75».": "Gli sconti non sono validi: scrivi «5:10,15 | 10:8,75».",
-  "Corrige los errores del archivo antes de importarlo.": "Correggi gli errori del file prima di importarlo.",
-  "Elige otro GB.": "Scegli un altro GB.",
+  'Faltan las columnas «producto» y «precio».': 'Mancano le colonne «producto» e «precio».',
+  'Falta el nombre del producto.': 'Manca il nome del prodotto.',
+  'El precio no es válido.': 'Il prezzo non è valido.',
+  'El stock no es válido.': 'Lo stock non è valido.',
+  'Los descuentos no son válidos: escribe «5:10,15 | 10:8,75».':
+    'Gli sconti non sono validi: scrivi «5:10,15 | 10:8,75».',
+  'Corrige los errores del archivo antes de importarlo.': 'Correggi gli errori del file prima di importarlo.',
+  'Elige otro GB.': 'Scegli un altro GB.',
 };
