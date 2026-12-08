@@ -298,14 +298,19 @@ export function ProductPage() {
   if (!gb.data || !catalog.data) return <p className="m-0 text-ink-muted">{t('Cargando…')}</p>;
   if (!product) return <Notice tone="danger">{t('Este producto no existe.')}</Notice>;
   const mine = (testings.data ?? []).filter((x) => x.productId === product.id);
-  const inCart = (variantId: string) => cart.data?.items.find((i) => i.variantId === variantId)?.quantity ?? 0;
+  const inCart = (variantId: string) =>
+    cart.data?.items.find((i) => i.variantId === variantId)?.quantity ?? 0;
   return (
     <div className="mx-auto flex w-full max-w-[640px] flex-col gap-3.5">
       <Link to="/gb/$slug" params={{ slug }} className="text-[15px] font-semibold text-action">
         {t('← {name}', { name: gb.data.name })}
       </Link>
       {product.imageUrl && (
-        <img src={product.imageUrl} alt="" className="aspect-square w-full rounded-[var(--radius-card)] object-cover" />
+        <img
+          src={product.imageUrl}
+          alt=""
+          className="aspect-square w-full rounded-[var(--radius-card)] object-cover"
+        />
       )}
       <ProductCard
         product={product}
