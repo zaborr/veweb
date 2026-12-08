@@ -289,4 +289,11 @@ export const it: Record<string, string> = {
     'Gli sconti non sono validi: scrivi «5:10,15 | 10:8,75».',
   'Corrige los errores del archivo antes de importarlo.': 'Correggi gli errori del file prima di importarlo.',
   'Elige otro GB.': 'Scegli un altro GB.',
+  'Rellena «{label}».': 'Compila «{label}».',
+  'Como mucho 5 preguntas.': 'Al massimo 5 domande.',
+  'Escribe el nombre del GB tal cual para borrarlo.': 'Scrivi il nome del GB esattamente per eliminarlo.',
+  'Este GB tiene pedidos: márcalo como terminado en vez de borrarlo.':
+    'Questo GB ha ordini: segnalo come terminato invece di eliminarlo.',
+  'Datos extra': 'Dati extra',
+  'Gastos de gestión': 'Spese di gestione',
 };

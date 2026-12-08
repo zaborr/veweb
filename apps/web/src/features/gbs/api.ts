@@ -24,6 +24,8 @@ export interface StaffGb extends Omit<PublicGb, 'isAdmin'> {
   nameEn: string | null;
   descriptionEn: string | null;
   termsEn: string | null;
+  orderFeeCents: number;
+  checkoutFields: { label: string; required: boolean }[];
   visibility: 'visible' | 'hidden' | 'vip';
   privateMode: boolean;
   terms: string;

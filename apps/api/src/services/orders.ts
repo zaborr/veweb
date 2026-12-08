@@ -133,6 +133,22 @@ export async function cartOf(deps: Deps, account: Account, gb: Gb) {
     terms: gb.terms
       ? { text: gb.terms, textEn: gb.termsEn, version: gb.termsVersion, accepted: accepted.length > 0 }
       : null,
+    /** Added to every order of the GB. */
+    orderFeeCents: gb.orderFeeCents,
+    checkoutFields: gb.checkoutFields ?? [],
+  };
+}
+
+/** The GB's fixed amount per order, as a line of the order. */
+export function feeLine(orderId: string, cents: number) {
+  return {
+    orderId,
+    productName: 'Gastos de gestión',
+    productNameEn: 'Handling fee',
+    variantName: '',
+    quantity: 1,
+    unitPriceCents: cents,
+    lineCents: cents,
   };
 }
 
@@ -195,6 +211,21 @@ export interface CheckoutInput {
   zoneId?: string | null | undefined;
   addressId?: string | null | undefined;
   acceptTerms?: boolean | undefined;
+  /** Answers to the GB's extra questions, in their order. */
+  extra?: string[] | undefined;
+}
+
+/** The answers to a GB's extra checkout questions, checked. */
+function extraAnswers(gb: Gb, extra: string[] | undefined) {
+  const fields = gb.checkoutFields ?? [];
+  const answers = fields.map((f, i) => ({ label: f.label, value: (extra?.[i] ?? '').trim().slice(0, 500) }));
+  const missing = fields.findIndex((f, i) => f.required && !answers[i]!.value);
+  if (missing >= 0) {
+    throw new ApiError(400, 'extra_required', 'Rellena «{label}».', undefined, {
+      label: fields[missing]!.label,
+    });
+  }
+  return answers.length > 0 ? answers : null;
 }
 
 /**
@@ -247,7 +278,8 @@ export async function placeOrder(deps: Deps, account: Account, gb: Gb, input: Ch
 
   const shipping =
     zone && !(zone.freeFromCents !== null && cart.itemsCents >= zone.freeFromCents) ? zone.priceCents : 0;
-  const fees = cart.testingFees.reduce((sum, t) => sum + t.feeCents, 0);
+  const extraFields = extraAnswers(gb, input.extra);
+  const fees = cart.testingFees.reduce((sum, t) => sum + t.feeCents, 0) + gb.orderFeeCents;
 
   return deps.db.transaction(async (tx) => {
     // The cart is emptied first: a second click (or a second tab) finds it
@@ -301,6 +333,7 @@ export async function placeOrder(deps: Deps, account: Account, gb: Gb, input: Ch
         totalCents: cart.itemsCents + fees + shipping,
         zoneName: zone?.name ?? null,
         addressData,
+        extraFields,
         termsVersion: cart.terms ? gb.termsVersion : null,
         createdAt: deps.now(),
       })
@@ -318,6 +351,7 @@ export async function placeOrder(deps: Deps, account: Account, gb: Gb, input: Ch
         lineCents: i.lineCents,
       })),
     );
+    if (gb.orderFeeCents > 0) await tx.insert(orderItems).values(feeLine(order.id, gb.orderFeeCents));
     for (const t of cart.testingFees) {
       await releaseCancelledEntry(tx, t.id, account.id);
       await tx.insert(orderItems).values({
@@ -372,6 +406,7 @@ export async function orderView(deps: Deps, order: OrderRow, withPaymentMethods:
     address: order.addressData
       ? (JSON.parse(decryptText(deps.dataKey, order.addressData)) as AddressData)
       : null,
+    extraFields: order.extraFields ?? [],
     labelRequested: order.labelRequestedAt !== null,
     hasLabel: order.labelFileId !== null,
     tracking: order.tracking,
@@ -504,9 +539,9 @@ export async function createOrderFor(deps: Deps, gb: Gb, account: Account, input
         gbId: gb.id,
         accountId: account.id,
         currency: gb.currency,
-        itemsCents: totals.items,
+        itemsCents: totals.items + gb.orderFeeCents,
         shippingCents: shipping,
-        totalCents: totals.items + shipping,
+        totalCents: totals.items + gb.orderFeeCents + shipping,
         zoneName: zone?.name ?? null,
         createdAt: deps.now(),
       })
@@ -524,6 +559,7 @@ export async function createOrderFor(deps: Deps, gb: Gb, account: Account, input
         lineCents: totals.lines[i]?.total ?? 0,
       })),
     );
+    if (gb.orderFeeCents > 0) await tx.insert(orderItems).values(feeLine(order.id, gb.orderFeeCents));
     return order;
   });
 }

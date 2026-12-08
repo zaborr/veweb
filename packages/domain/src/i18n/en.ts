@@ -284,4 +284,11 @@ export const en: Record<string, string> = {
     'The discounts are not valid: write «5:10,15 | 10:8,75».',
   'Corrige los errores del archivo antes de importarlo.': 'Fix the errors in the file before importing it.',
   'Elige otro GB.': 'Choose another GB.',
+  'Rellena «{label}».': 'Fill in «{label}».',
+  'Como mucho 5 preguntas.': 'At most 5 questions.',
+  'Escribe el nombre del GB tal cual para borrarlo.': 'Type the name of the GB exactly to delete it.',
+  'Este GB tiene pedidos: márcalo como terminado en vez de borrarlo.':
+    'This GB has orders: mark it as finished instead of deleting it.',
+  'Datos extra': 'Extra details',
+  'Gastos de gestión': 'Handling fee',
 };

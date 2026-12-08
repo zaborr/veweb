@@ -77,7 +77,7 @@ function ordersSheet(rows: Row[], lang: Lang): Sheet {
   const h = (es: string) => tr(lang, es);
   return {
     name: h('Pedidos'),
-    widths: [9, 17, 16, 28, 26, 34, 12, 18, 16, 14, 16, 16, 44, 11, 11, 11, 20],
+    widths: [9, 17, 16, 28, 26, 34, 12, 18, 16, 14, 16, 16, 44, 11, 11, 11, 20, 30],
     rows: [
       [
         h('Pedido'),
@@ -97,6 +97,7 @@ function ordersSheet(rows: Row[], lang: Lang): Sheet {
         h('Total'),
         h('Pagado'),
         h('Seguimiento'),
+        h('Datos extra'),
       ],
       ...rows.map(({ order, email, username, address, lines }) => [
         order.number,
@@ -116,6 +117,7 @@ function ordersSheet(rows: Row[], lang: Lang): Sheet {
         money(order.totalCents),
         money(order.paidCents),
         text([order.carrier, order.tracking].filter(Boolean).join(' ')),
+        text((order.extraFields ?? []).map((f) => `${f.label}: ${f.value}`).join('; ')),
       ]),
     ],
   };

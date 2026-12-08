@@ -277,7 +277,63 @@ export function StaffGbPage() {
       <SettingsForm gb={data} />
       <TeamCard gbId={data.id} />
       <DuplicateCard gbId={data.id} name={data.name} />
+      <DeleteCard gbId={data.id} name={data.name} />
     </>
+  );
+}
+
+/** Deleting a GB where no order went ahead, typing its name to be sure. */
+function DeleteCard({ gbId, name }: { gbId: string; name: string }) {
+  const me = useQuery(meQuery);
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
+  const [open, setOpen] = useState(false);
+  const [typed, setTyped] = useState('');
+  const remove = useMutation({
+    mutationFn: () => api(`/staff/gbs/${gbId}`, { method: 'DELETE', body: { confirm: typed } }),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['staff'] });
+      await navigate({ to: '/staff' });
+    },
+  });
+  const account = me.data?.account;
+  if (!account?.isSuperadmin && !account?.isOrganizer) return null;
+  return (
+    <Card>
+      <h2 className="m-0 text-lg">{t('Borrar este GB')}</h2>
+      <p className="m-0 text-sm text-ink-muted">
+        {t(
+          'Se borran su catálogo, ajustes, formas de pago y testings. Solo si no tiene pedidos; si los tiene, márcalo como terminado.',
+        )}
+      </p>
+      {open ? (
+        <>
+          <Field
+            label={t('Escribe «{name}» para confirmar', { name })}
+            value={typed}
+            onChange={(e) => setTyped(e.target.value)}
+          />
+          {remove.isError && <Notice tone="danger">{errorMessage(remove.error)}</Notice>}
+          <div className="flex gap-2">
+            <Button
+              tone="danger"
+              disabled={typed.trim() !== name}
+              busy={remove.isPending}
+              onClick={() => remove.mutate()}
+            >
+              {t('Borrar para siempre')}
+            </Button>
+            <Button tone="secondary" onClick={() => setOpen(false)}>
+              {t('Volver')}
+            </Button>
+          </div>
+        </>
+      ) : (
+        <Button tone="secondary" className="self-start" onClick={() => setOpen(true)}>
+          {t('Borrar el GB…')}
+        </Button>
+      )}
+    </Card>
   );
 }
 
@@ -355,6 +411,8 @@ function SettingsForm({ gb }: { gb: StaffGb }) {
     minUnits: gb.minUnits ? String(gb.minUnits) : '',
     terms: gb.terms,
     autoCancelHours: String(gb.autoCancelHours),
+    orderFee: gb.orderFeeCents ? formatCents(gb.orderFeeCents) : '',
+    checkoutFields: gb.checkoutFields ?? [],
   });
   const [saved, setSaved] = useState(false);
   const { busy, errors, run } = useSubmit();
@@ -377,6 +435,8 @@ function SettingsForm({ gb }: { gb: StaffGb }) {
         minUnits: form.minUnits ? Number(form.minUnits) : null,
         terms: form.terms,
         autoCancelHours: Number(form.autoCancelHours) || 72,
+        orderFeeCents: form.orderFee.trim() ? (parseCents(form.orderFee) ?? -1) : 0,
+        checkoutFields: form.checkoutFields.filter((f) => f.label.trim()),
       });
       await queryClient.invalidateQueries({ queryKey: ['staff'] });
       setSaved(true);
@@ -448,6 +508,71 @@ function SettingsForm({ gb }: { gb: StaffGb }) {
             onChange={(e) => set('autoCancelHours', e.target.value.replace(/\D/g, ''))}
             error={errors.fields.autoCancelHours}
           />
+          <Field
+            label={t('Gastos de gestión por pedido (opcional)')}
+            inputMode="decimal"
+            placeholder="0,00"
+            value={form.orderFee}
+            onChange={(e) => set('orderFee', e.target.value)}
+            error={errors.fields.orderFeeCents}
+          />
+        </div>
+        <div className="flex flex-col gap-2">
+          <span className="text-[15px] font-semibold">{t('Preguntas al hacer el pedido (opcional)')}</span>
+          <p className="m-0 text-sm text-ink-muted">
+            {t('Por ejemplo, tu usuario en un foro. Las respuestas salen en el pedido y en la exportación.')}
+          </p>
+          {form.checkoutFields.map((f, i) => (
+            <div key={i} className="flex flex-wrap items-end gap-2">
+              <div className="min-w-[200px] flex-1">
+                <Field
+                  label={t('Pregunta {n}', { n: i + 1 })}
+                  value={f.label}
+                  onChange={(e) =>
+                    set(
+                      'checkoutFields',
+                      form.checkoutFields.map((x, j) => (j === i ? { ...x, label: e.target.value } : x)),
+                    )
+                  }
+                />
+              </div>
+              <label className="flex min-h-12 items-center gap-2 text-[15px]">
+                <input
+                  type="checkbox"
+                  className="size-5"
+                  checked={f.required}
+                  onChange={(e) =>
+                    set(
+                      'checkoutFields',
+                      form.checkoutFields.map((x, j) => (j === i ? { ...x, required: e.target.checked } : x)),
+                    )
+                  }
+                />
+                {t('Obligatoria')}
+              </label>
+              <button
+                type="button"
+                className="min-h-12 px-2 text-sm font-semibold text-danger"
+                onClick={() =>
+                  set(
+                    'checkoutFields',
+                    form.checkoutFields.filter((_, j) => j !== i),
+                  )
+                }
+              >
+                {t('Quitar')}
+              </button>
+            </div>
+          ))}
+          {form.checkoutFields.length < 5 && (
+            <button
+              type="button"
+              className="min-h-11 self-start text-[15px] font-semibold text-action"
+              onClick={() => set('checkoutFields', [...form.checkoutFields, { label: '', required: false }])}
+            >
+              {t('+ Añadir pregunta')}
+            </button>
+          )}
         </div>
         <div className="flex flex-col gap-1.5">
           <label htmlFor="terms" className="text-[15px] font-semibold">

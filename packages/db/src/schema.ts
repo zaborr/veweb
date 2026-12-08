@@ -250,6 +250,10 @@ export const gbs = pgTable(
     termsVersion: integer().notNull().default(1),
     /** Unpaid orders are cancelled after this many hours. */
     autoCancelHours: integer().notNull().default(72),
+    /** A fixed amount added to every order (handling), 0 for none. */
+    orderFeeCents: integer().notNull().default(0),
+    /** Extra questions at checkout, set by the organisers. */
+    checkoutFields: jsonb().$type<{ label: string; required: boolean }[]>().notNull().default([]),
     createdBy: uuid().references(() => accounts.id, { onDelete: 'set null' }),
     createdAt: createdAt(),
     updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
@@ -519,6 +523,8 @@ export const orders = pgTable(
     carrier: text(),
     /** What the customer asked to change the products to; an admin approves or rejects it. */
     /** The organisers asked the customer for their own shipping label, and the file they uploaded. */
+    /** Answers to the GB's extra checkout questions. */
+    extraFields: jsonb().$type<{ label: string; value: string }[]>(),
     labelRequestedAt: timestamp({ withTimezone: true }),
     labelFileId: uuid(),
     changeRequest: jsonb().$type<{ items: { variantId: string; quantity: number }[]; requestedAt: string }>(),

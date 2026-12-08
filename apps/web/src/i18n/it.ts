@@ -845,4 +845,21 @@ export const it: Record<string, string> = {
     'Un nuovo GB con impostazioni, condizioni, spedizioni, metodi di pagamento, catalogo, team e liste di questo. Senza ordini né testing. Si crea come bozza.',
   'Nombre del GB nuevo': 'Nome del nuovo GB',
   Duplicar: 'Duplica',
+  'Testing: {title}': 'Testing: {title}',
+  'Gastos de gestión': 'Spese di gestione',
+  'Unos datos más': 'Qualche dato in più',
+  '{label} (opcional)': '{label} (facoltativo)',
+  'Gastos de gestión por pedido (opcional)': 'Spese di gestione per ordine (facoltative)',
+  'Preguntas al hacer el pedido (opcional)': "Domande al momento dell'ordine (facoltative)",
+  'Por ejemplo, tu usuario en un foro. Las respuestas salen en el pedido y en la exportación.':
+    "Per esempio, l'utente in un forum. Le risposte compaiono nell'ordine e nell'esportazione.",
+  'Pregunta {n}': 'Domanda {n}',
+  Obligatoria: 'Obbligatoria',
+  '+ Añadir pregunta': '+ Aggiungi domanda',
+  'Borrar este GB': 'Elimina questo GB',
+  'Se borran su catálogo, ajustes, formas de pago y testings. Solo si no tiene pedidos; si los tiene, márcalo como terminado.':
+    'Si eliminano catalogo, impostazioni, metodi di pagamento e testing. Solo se non ha ordini; se ne ha, segnalo come terminato.',
+  'Escribe «{name}» para confirmar': 'Scrivi «{name}» per confermare',
+  'Borrar para siempre': 'Elimina per sempre',
+  'Borrar el GB…': 'Elimina il GB…',
 };

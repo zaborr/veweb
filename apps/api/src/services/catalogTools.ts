@@ -404,6 +404,8 @@ export async function duplicateGb(deps: Deps, actor: Account, gb: Gb, name: stri
         terms: gb.terms,
         termsEn: gb.termsEn,
         autoCancelHours: gb.autoCancelHours,
+        orderFeeCents: gb.orderFeeCents,
+        checkoutFields: gb.checkoutFields,
         position,
         createdBy: actor.isRoot ? null : actor.id,
       })
