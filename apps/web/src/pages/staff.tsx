@@ -276,7 +276,54 @@ export function StaffGbPage() {
       </Card>
       <SettingsForm gb={data} />
       <TeamCard gbId={data.id} />
+      <DuplicateCard gbId={data.id} name={data.name} />
     </>
+  );
+}
+
+/** A new GB like this one, for the next round. */
+function DuplicateCard({ gbId, name }: { gbId: string; name: string }) {
+  const me = useQuery(meQuery);
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
+  const [newName, setNewName] = useState('');
+  const duplicate = useMutation({
+    mutationFn: () => api<{ gb: StaffGb }>(`/staff/gbs/${gbId}/duplicate`, { body: { name: newName } }),
+    onSuccess: async (res) => {
+      setNewName('');
+      await queryClient.invalidateQueries({ queryKey: ['staff'] });
+      await navigate({ to: '/staff/gb/$id', params: { id: res.gb.id } });
+    },
+  });
+  const account = me.data?.account;
+  if (!account?.isSuperadmin && !account?.isOrganizer) return null;
+  return (
+    <Card>
+      <h2 className="m-0 text-lg">{t('Duplicar este GB')}</h2>
+      <p className="m-0 text-sm text-ink-muted">
+        {t('Un GB nuevo con los ajustes, condiciones, envíos, formas de pago, catálogo, equipo y listas de este. Sin pedidos ni testings. Se crea como borrador.')}
+      </p>
+      <form
+        className="flex flex-wrap items-end gap-2"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (newName.trim()) duplicate.mutate();
+        }}
+      >
+        <div className="min-w-[220px] flex-1">
+          <Field
+            label={t('Nombre del GB nuevo')}
+            placeholder={name}
+            value={newName}
+            onChange={(e) => setNewName(e.target.value)}
+          />
+        </div>
+        <Button type="submit" tone="secondary" busy={duplicate.isPending}>
+          {t('Duplicar')}
+        </Button>
+      </form>
+      {duplicate.isError && <Notice tone="danger">{errorMessage(duplicate.error)}</Notice>}
+    </Card>
   );
 }
 
@@ -651,7 +698,136 @@ export function StaffProductsPage() {
           </form>
         </Card>
       </div>
+      <CatalogTools gbId={id} onDone={refresh} />
     </>
+  );
+}
+
+interface ImportReport {
+  products: number;
+  variants: number;
+  newCategories: string[];
+  skipped: string[];
+  errors: { line: number; message: string }[];
+}
+
+/** The catalogue in and out of a spreadsheet, and products from another GB. */
+function CatalogTools({ gbId, onDone }: { gbId: string; onDone: () => Promise<unknown> }) {
+  const gbs = useQuery(staffGbsQuery);
+  const [csv, setCsv] = useState<string | null>(null);
+  const [report, setReport] = useState<ImportReport | null>(null);
+  const [from, setFrom] = useState('');
+  const check = useMutation({
+    mutationFn: (text: string) =>
+      api<{ report: ImportReport }>(`/staff/gbs/${gbId}/catalog/import`, { body: { csv: text, write: false } }),
+    onSuccess: (res) => setReport(res.report),
+  });
+  const write = useMutation({
+    mutationFn: () => api(`/staff/gbs/${gbId}/catalog/import`, { body: { csv, write: true } }),
+    onSuccess: async () => {
+      setCsv(null);
+      setReport(null);
+      await onDone();
+    },
+  });
+  const copy = useMutation({
+    mutationFn: () => api<{ copied: number }>(`/staff/gbs/${gbId}/catalog/copy`, { body: { fromGbId: from } }),
+    onSuccess: onDone,
+  });
+  const others = (gbs.data ?? []).filter((g) => g.id !== gbId);
+  return (
+    <div className="flex flex-wrap gap-3.5">
+      <Card className="flex-[1_1_320px]">
+        <h2 className="m-0 text-lg">{t('Hoja de cálculo')}</h2>
+        <p className="m-0 text-sm text-ink-muted">
+          {t('Descarga el catálogo, añade filas en Excel o Google Sheets y súbelo: se añaden los productos nuevos.')}
+        </p>
+        <a className={buttonClass('secondary')} href={`/api/staff/gbs/${gbId}/catalog.csv`} download>
+          {t('Descargar el catálogo (CSV)')}
+        </a>
+        <label className={buttonClass('secondary')}>
+          {check.isPending ? t('Comprobando…') : t('Subir un CSV')}
+          <input
+            type="file"
+            accept=".csv,text/csv"
+            className="sr-only"
+            onChange={async (e) => {
+              const file = e.target.files?.[0];
+              e.target.value = '';
+              if (!file) return;
+              const text = await file.text();
+              setCsv(text);
+              check.mutate(text);
+            }}
+          />
+        </label>
+        {check.isError && <Notice tone="danger">{errorMessage(check.error)}</Notice>}
+        {report && (
+          <div className="flex flex-col gap-2">
+            {report.errors.length > 0 ? (
+              <Notice tone="danger">
+                <ul className="m-0 pl-5">
+                  {report.errors.slice(0, 10).map((e) => (
+                    <li key={e.line}>{t('Línea {line}: {message}', { line: e.line, message: e.message })}</li>
+                  ))}
+                </ul>
+              </Notice>
+            ) : (
+              <Notice tone="info">
+                {t('Se añadirán {products} productos con {variants} versiones.', {
+                  products: report.products,
+                  variants: report.variants,
+                })}
+                {report.newCategories.length > 0 &&
+                  ` ${t('Categorías nuevas: {list}.', { list: report.newCategories.join(', ') })}`}
+                {report.skipped.length > 0 &&
+                  ` ${t('Ya existen y se dejan como están: {list}.', { list: report.skipped.join(', ') })}`}
+              </Notice>
+            )}
+            {write.isError && <Notice tone="danger">{errorMessage(write.error)}</Notice>}
+            {report.errors.length === 0 && report.products > 0 && (
+              <Button busy={write.isPending} className="self-start" onClick={() => write.mutate()}>
+                {t('Importar')}
+              </Button>
+            )}
+          </div>
+        )}
+      </Card>
+      {others.length > 0 && (
+        <Card className="flex-[1_1_320px]">
+          <h2 className="m-0 text-lg">{t('Copiar productos de otro GB')}</h2>
+          <p className="m-0 text-sm text-ink-muted">
+            {t('Con sus versiones, precios, descuentos y foto. El stock no se copia.')}
+          </p>
+          <select
+            aria-label={t('GB de origen')}
+            className="min-h-12 rounded-[var(--radius-control)] border border-[#9ca3af] bg-surface px-3 text-base"
+            value={from}
+            onChange={(e) => setFrom(e.target.value)}
+          >
+            <option value="">{t('Elige un GB')}</option>
+            {others.map((g) => (
+              <option key={g.id} value={g.id}>
+                {g.name}
+              </option>
+            ))}
+          </select>
+          {copy.isError && <Notice tone="danger">{errorMessage(copy.error)}</Notice>}
+          {copy.isSuccess && (
+            <Notice tone="ok">{t('Copiados {n} productos.', { n: copy.data.copied })}</Notice>
+          )}
+          <Button
+            tone="secondary"
+            className="self-start"
+            disabled={!from}
+            busy={copy.isPending}
+            onClick={() => copy.mutate()}
+          >
+            {t('Copiar todos sus productos')}
+          </Button>
+        </Card>
+      )}
+    </div>
   );
 }
 

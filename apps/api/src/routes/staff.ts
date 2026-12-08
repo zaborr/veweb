@@ -3,6 +3,7 @@ import { and, eq } from 'drizzle-orm';
 import { Hono } from 'hono';
 import { z } from 'zod';
 import { requireCreator, requireElevated } from '../auth/guards';
+import { duplicateGb } from '../services/catalogTools';
 import type { AppEnv } from '../context';
 import { ApiError } from '../lib/errors';
 import { idParam, readBody } from '../lib/validate';
@@ -103,6 +104,20 @@ export function staffRoutes() {
     const deps = c.get('deps');
     const gb = await managedGb(deps, requireElevated(c), idParam(c.req.param('id')));
     return c.json(await closePreview(deps, gb));
+  });
+
+  /** A copy of the GB (settings, catalogue, team, lists), as a draft. */
+  app.post('/gbs/:id/duplicate', async (c) => {
+    const deps = c.get('deps');
+    const actor = requireCreator(c);
+    const gb = await managedGb(deps, actor, idParam(c.req.param('id')));
+    const body = await readBody(
+      c,
+      z.object({ name: z.string().trim().min(2, 'Escribe un nombre de al menos 2 letras.').max(80) }),
+    );
+    const copy = await duplicateGb(deps, actor, gb, body.name);
+    await audit(deps, actor, 'gb.duplicate', { gbId: copy.id, details: { from: gb.id } });
+    return c.json({ gb: staffGb(copy) }, 201);
   });
 
   /** The GB's team: anyone running it sees it; superadmins and organisers change it. */
