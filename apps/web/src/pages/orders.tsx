@@ -200,6 +200,7 @@ export function CheckoutPage() {
   const [adding, setAdding] = useState(false);
   const [accept, setAccept] = useState(false);
   const { busy, errors, run } = useSubmit();
+  const [extra, setExtra] = useState<string[]>([]);
   const setQuantity = useMutation({
     mutationFn: (v: { variantId: string; quantity: number }) =>
       ordersApi.setQuantity(slug, v.variantId, v.quantity),
@@ -225,10 +226,12 @@ export function CheckoutPage() {
       : zone.priceCents
     : 0;
   const needsShipping = data.zones.length > 0;
+  const testingCents = (data.testingFees ?? []).reduce((sum, f) => sum + f.feeCents, 0);
+  const total = data.itemsCents + testingCents + data.orderFeeCents + shipping;
 
   const submit = () =>
     run(async () => {
-      const res = await ordersApi.placeOrder(slug, { zoneId, addressId, acceptTerms: accept });
+      const res = await ordersApi.placeOrder(slug, { zoneId, addressId, acceptTerms: accept, extra });
       await queryClient.invalidateQueries({ queryKey: ['carts'] });
       await queryClient.invalidateQueries({ queryKey: ['cart', slug] });
       await navigate({ to: '/pedidos/$id/pagar', params: { id: res.order.id } });
@@ -359,6 +362,18 @@ export function CheckoutPage() {
           <span>{t('Productos')}</span>
           <span>{money(data.itemsCents, currency)}</span>
         </div>
+        {data.testingFees?.map((f) => (
+          <div key={f.id} className="flex justify-between text-[15px]">
+            <span>{t('Testing: {title}', { title: f.title })}</span>
+            <span>{money(f.feeCents, currency)}</span>
+          </div>
+        ))}
+        {data.orderFeeCents > 0 && (
+          <div className="flex justify-between text-[15px]">
+            <span>{t('Gastos de gestión')}</span>
+            <span>{money(data.orderFeeCents, currency)}</span>
+          </div>
+        )}
         {needsShipping && (
           <div className="flex justify-between text-[15px]">
             <span>{t('Envío')}</span>
@@ -367,9 +382,27 @@ export function CheckoutPage() {
         )}
         <div className="flex justify-between border-t border-line pt-3 text-[22px] font-bold">
           <span>{t('Total')}</span>
-          <span>{money(data.itemsCents + shipping, currency)}</span>
+          <span>{money(total, currency)}</span>
         </div>
       </Card>
+
+      {data.checkoutFields.length > 0 && (
+        <Card>
+          <h2 className="m-0 text-[17px]">{t('Unos datos más')}</h2>
+          {data.checkoutFields.map((f, i) => (
+            <Field
+              key={i}
+              label={f.required ? f.label : t('{label} (opcional)', { label: f.label })}
+              value={extra[i] ?? ''}
+              onChange={(e) => {
+                const next = [...extra];
+                next[i] = e.target.value;
+                setExtra(next);
+              }}
+            />
+          ))}
+        </Card>
+      )}
 
       {data.terms && !data.terms.accepted && (
         <Card>
@@ -396,7 +429,7 @@ export function CheckoutPage() {
 
       <div className="sticky bottom-16 flex flex-col gap-2 border-t border-line bg-surface p-3 md:static md:border-0 md:bg-transparent md:p-0">
         <Button big busy={busy} disabled={data.items.length === 0} onClick={() => void submit()}>
-          {t('Confirmar pedido · {a}', { a: money(data.itemsCents + shipping, currency) })}
+          {t('Confirmar pedido · {a}', { a: money(total, currency) })}
         </Button>
         <span className="text-center text-sm text-ink-muted">
           {t('En el siguiente paso te explicamos cómo pagar.')}

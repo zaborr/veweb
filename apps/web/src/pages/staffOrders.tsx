@@ -1,7 +1,7 @@
 import { CARRIERS, parseCents } from '@veweb/domain';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { getRouteApi, Link, useNavigate } from '@tanstack/react-router';
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { GbTabs } from '../components/StaffShell';
 import { Badge, Button, buttonClass, Card, Field, Notice } from '../components/ui';
 import { staffGbQuery } from '../features/gbs/api';
@@ -442,6 +442,19 @@ export function StaffOrderPage() {
                 </p>
               ))}
           </Card>
+          {o.extraFields.length > 0 && (
+            <Card>
+              <h2 className="m-0 text-lg">{t('Unos datos más')}</h2>
+              <dl className="m-0 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-[15px]">
+                {o.extraFields.map((f) => (
+                  <Fragment key={f.label}>
+                    <dt className="text-ink-muted">{f.label}</dt>
+                    <dd className="m-0 break-words">{f.value || '—'}</dd>
+                  </Fragment>
+                ))}
+              </dl>
+            </Card>
+          )}
           {o.change && (
             <Card className="border-2 border-warn-line">
               <h2 className="m-0 text-lg">{t('El cliente pide cambiar el pedido')}</h2>

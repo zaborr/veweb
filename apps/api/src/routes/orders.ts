@@ -142,6 +142,7 @@ export function customerOrderRoutes() {
         zoneId: z.uuid().nullable().optional(),
         addressId: z.uuid().nullable().optional(),
         acceptTerms: z.boolean().optional(),
+        extra: z.array(z.string().max(500)).max(10).optional(),
       }),
     );
     const order = await placeOrder(deps, account, gb, body);

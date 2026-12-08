@@ -34,6 +34,9 @@ export interface Cart {
   units: number;
   zones: { id: string; name: string; priceCents: number; freeFromCents: number | null }[];
   terms: { text: string; version: number; accepted: boolean } | null;
+  testingFees: { id: string; title: string; feeCents: number }[];
+  orderFeeCents: number;
+  checkoutFields: { label: string; required: boolean }[];
 }
 
 export type PaymentMethodView =
@@ -61,6 +64,7 @@ export interface Order {
   refundedCents: number;
   needsAddress: boolean;
   labelRequested: boolean;
+  extraFields: { label: string; value: string }[];
   hasLabel: boolean;
   gbSlug: string | null;
   changeable: boolean;
@@ -221,7 +225,7 @@ export const ordersApi = {
     }),
   placeOrder: (
     slug: string,
-    body: { zoneId?: string | null; addressId?: string | null; acceptTerms?: boolean },
+    body: { zoneId?: string | null; addressId?: string | null; acceptTerms?: boolean; extra?: string[] },
   ) => api<{ order: Order }>(`/gbs/${encodeURIComponent(slug)}/orders`, { body }),
   addAddress: (body: AddressInput) => api<{ id: string }>('/addresses', { body }),
   updateAddress: (id: string, body: AddressInput) => api(`/addresses/${id}`, { method: 'PUT', body }),

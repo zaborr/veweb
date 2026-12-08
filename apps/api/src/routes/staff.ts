@@ -1,5 +1,5 @@
-import { gbAdmins, gbs } from '@veweb/db';
-import { and, eq } from 'drizzle-orm';
+import { gbAdmins, gbs, orders } from '@veweb/db';
+import { and, count, eq, ne } from 'drizzle-orm';
 import { Hono } from 'hono';
 import { z } from 'zod';
 import { requireCreator, requireElevated } from '../auth/guards';
@@ -45,6 +45,10 @@ const settingsBody = z
     minUnits: z.number().int().positive('El mínimo tiene que ser mayor que cero.').nullable(),
     terms: z.string().trim().max(20_000),
     termsEn: english(20_000),
+    orderFeeCents: z.number().int().min(0).max(100_000),
+    checkoutFields: z
+      .array(z.object({ label: z.string().trim().min(1).max(80), required: z.boolean() }))
+      .max(5, 'Como mucho 5 preguntas.'),
     autoCancelHours: z
       .number()
       .int()
@@ -104,6 +108,33 @@ export function staffRoutes() {
     const deps = c.get('deps');
     const gb = await managedGb(deps, requireElevated(c), idParam(c.req.param('id')));
     return c.json(await closePreview(deps, gb));
+  });
+
+  /**
+   * Deletes a GB for good, with its catalogue, settings and testings. Only
+   * one where no order went ahead: otherwise it is finished, not deleted.
+   */
+  app.delete('/gbs/:id', async (c) => {
+    const deps = c.get('deps');
+    const actor = requireCreator(c);
+    const gb = await managedGb(deps, actor, idParam(c.req.param('id')));
+    const body = await readBody(c, z.object({ confirm: z.string() }));
+    if (body.confirm.trim() !== gb.name) {
+      throw ApiError.badRequest('confirm', 'Escribe el nombre del GB tal cual para borrarlo.');
+    }
+    const [live] = await deps.db
+      .select({ n: count() })
+      .from(orders)
+      .where(and(eq(orders.gbId, gb.id), ne(orders.status, 'cancelled')));
+    if ((live?.n ?? 0) > 0) {
+      throw ApiError.conflict('has_orders', 'Este GB tiene pedidos: márcalo como terminado en vez de borrarlo.');
+    }
+    await deps.db.transaction(async (tx) => {
+      await tx.delete(orders).where(eq(orders.gbId, gb.id));
+      await tx.delete(gbs).where(eq(gbs.id, gb.id));
+    });
+    await audit(deps, actor, 'gb.delete', { details: { name: gb.name, slug: gb.slug } });
+    return c.body(null, 204);
   });
 
   /** A copy of the GB (settings, catalogue, team, lists), as a draft. */
