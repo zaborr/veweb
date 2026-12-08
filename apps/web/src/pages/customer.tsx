@@ -13,6 +13,7 @@ import {
 } from '../features/gbs/api';
 import { cartQuery, ordersApi, ordersQuery } from '../features/orders/api';
 import { customerTestingsQuery } from '../features/testings/api';
+import { HowItWorksCard } from './howItWorks';
 import { errorMessage } from '../lib/api';
 import { day, money } from '../lib/format';
 import { t } from '../i18n';
@@ -76,6 +77,7 @@ export function HomePage() {
   return (
     <>
       <h1 className="m-0 text-[26px] tracking-tight">{t('Tus GB')}</h1>
+      <HowItWorksCard />
       <UnpaidOrders />
       {gbs.isPending && <p className="m-0 text-ink-muted">{t('Cargando…')}</p>}
       {gbs.isError && <Notice tone="danger">{errorMessage(gbs.error)}</Notice>}
