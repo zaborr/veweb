@@ -9,6 +9,7 @@ import type { AppEnv } from '../context';
 import { ApiError } from '../lib/errors';
 import { idParam, readBody } from '../lib/validate';
 import { orderBody } from '../lib/order';
+import { catalogCsv, copyProducts, importCatalog } from '../services/catalogTools';
 import { audit } from '../services/audit';
 import { catalogOf, deleteProduct, saveProduct } from '../services/catalog';
 import { readImage, saveImage } from '../services/files';
@@ -75,6 +76,45 @@ export function staffCatalogRoutes() {
     const deps = c.get('deps');
     const gb = await managedGb(deps, requireElevated(c), idParam(c.req.param('id')));
     return c.json(await catalogOf(deps, gb.id, false));
+  });
+
+  /** The catalogue as CSV: one row per version, to edit in a spreadsheet and bring back. */
+  app.get('/gbs/:id/catalog.csv', async (c) => {
+    const deps = c.get('deps');
+    const gb = await managedGb(deps, requireElevated(c), idParam(c.req.param('id')));
+    return c.body(new Uint8Array(await catalogCsv(deps, gb)), 200, {
+      'content-type': 'text/csv; charset=utf-8',
+      'content-disposition': `attachment; filename="${gb.slug}-catalogo.csv"`,
+      'cache-control': 'no-store',
+    });
+  });
+
+  /** Adds the products of a CSV. With «probar» it only says what it would do. */
+  app.post('/gbs/:id/catalog/import', async (c) => {
+    const deps = c.get('deps');
+    const actor = requireElevated(c);
+    const gb = await managedGb(deps, actor, idParam(c.req.param('id')));
+    const body = await readBody(c, z.object({ csv: z.string().max(2_000_000), write: z.boolean() }));
+    const report = await importCatalog(deps, gb, body.csv, body.write);
+    if (body.write)
+      await audit(deps, actor, 'catalog.import', { gbId: gb.id, details: { products: report.products } });
+    return c.json({ report });
+  });
+
+  /** Copies products from another GB this person runs. */
+  app.post('/gbs/:id/catalog/copy', async (c) => {
+    const deps = c.get('deps');
+    const actor = requireElevated(c);
+    const gb = await managedGb(deps, actor, idParam(c.req.param('id')));
+    const body = await readBody(
+      c,
+      z.object({ fromGbId: z.uuid(), productIds: z.array(z.uuid()).max(1000).optional() }),
+    );
+    const from = await managedGb(deps, actor, body.fromGbId);
+    if (from.id === gb.id) throw ApiError.badRequest('same_gb', 'Elige otro GB.');
+    const copied = await deps.db.transaction((tx) => copyProducts(tx, from.id, gb.id, body.productIds));
+    await audit(deps, actor, 'catalog.copy', { gbId: gb.id, details: { from: from.id, copied } });
+    return c.json({ copied });
   });
 
   /** New order of the categories or the products: the ids from first to last. */

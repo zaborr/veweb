@@ -821,4 +821,28 @@ export const it: Record<string, string> = {
   'Descargar la etiqueta del cliente': "Scarica l'etichetta del cliente",
   'Esperando la etiqueta del cliente.': "In attesa dell'etichetta del cliente.",
   'Pedir la etiqueta de envío al cliente': "Chiedi al cliente l'etichetta di spedizione",
+  'Hoja de cálculo': 'Foglio di calcolo',
+  'Descarga el catálogo, añade filas en Excel o Google Sheets y súbelo: se añaden los productos nuevos.':
+    'Scarica il catalogo, aggiungi righe in Excel o Google Sheets e caricalo: si aggiungono i prodotti nuovi.',
+  'Descargar el catálogo (CSV)': 'Scarica il catalogo (CSV)',
+  'Comprobando…': 'Verifica…',
+  'Subir un CSV': 'Carica un CSV',
+  'Línea {line}: {message}': 'Riga {line}: {message}',
+  'Se añadirán {products} productos con {variants} versiones.':
+    'Si aggiungeranno {products} prodotti con {variants} versioni.',
+  'Categorías nuevas: {list}.': 'Categorie nuove: {list}.',
+  'Ya existen y se dejan como están: {list}.': 'Esistono già e restano come sono: {list}.',
+  Importar: 'Importa',
+  'Copiar productos de otro GB': 'Copia prodotti da un altro GB',
+  'Con sus versiones, precios, descuentos y foto. El stock no se copia.':
+    'Con versioni, prezzi, sconti e foto. Lo stock non si copia.',
+  'GB de origen': 'GB di origine',
+  'Elige un GB': 'Scegli un GB',
+  'Copiados {n} productos.': 'Copiati {n} prodotti.',
+  'Copiar todos sus productos': 'Copia tutti i suoi prodotti',
+  'Duplicar este GB': 'Duplica questo GB',
+  'Un GB nuevo con los ajustes, condiciones, envíos, formas de pago, catálogo, equipo y listas de este. Sin pedidos ni testings. Se crea como borrador.':
+    'Un nuovo GB con impostazioni, condizioni, spedizioni, metodi di pagamento, catalogo, team e liste di questo. Senza ordini né testing. Si crea come bozza.',
+  'Nombre del GB nuevo': 'Nome del nuovo GB',
+  Duplicar: 'Duplica',
 };

@@ -274,4 +274,12 @@ export const pt: Record<string, string> = {
   'Este pedido ya está enviado o cancelado.': 'Esta encomenda já foi enviada ou cancelada.',
   'Sube tu etiqueta de envío para el pedido #{number}':
     'Carrega a tua etiqueta de envio para a encomenda #{number}',
+  'Faltan las columnas «producto» y «precio».': 'Faltam as colunas «producto» e «precio».',
+  'Falta el nombre del producto.': 'Falta o nome do produto.',
+  'El precio no es válido.': 'O preço não é válido.',
+  'El stock no es válido.': 'O stock não é válido.',
+  'Los descuentos no son válidos: escribe «5:10,15 | 10:8,75».':
+    'Os descontos não são válidos: escreve «5:10,15 | 10:8,75».',
+  'Corrige los errores del archivo antes de importarlo.': 'Corrige os erros do ficheiro antes de o importar.',
+  'Elige otro GB.': 'Escolhe outro GB.',
 };
