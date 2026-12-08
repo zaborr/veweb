@@ -24,23 +24,33 @@ function markSeen() {
 const STEPS = () => [
   {
     title: t('Elige en un GB'),
-    text: t('Cada GB es una compra en grupo con su catálogo y su fecha de cierre. Añade lo que quieras al carrito.'),
+    text: t(
+      'Cada GB es una compra en grupo con su catálogo y su fecha de cierre. Añade lo que quieras al carrito.',
+    ),
   },
   {
     title: t('Haz el pedido'),
-    text: t('Elige dónde te lo enviamos y confirma. Puedes cambiar los productos mientras el GB siga abierto.'),
+    text: t(
+      'Elige dónde te lo enviamos y confirma. Puedes cambiar los productos mientras el GB siga abierto.',
+    ),
   },
   {
     title: t('Paga'),
-    text: t('Con cripto (se comprueba solo en la blockchain) o como explique el organizador. El pedido cuenta cuando está pagado.'),
+    text: t(
+      'Con cripto (se comprueba solo en la blockchain) o como explique el organizador. El pedido cuenta cuando está pagado.',
+    ),
   },
   {
     title: t('Te avisamos'),
-    text: t('Cuando se confirma el pago y cuando sale el envío, con su número de seguimiento. Los avisos llegan a Mensajes y, si quieres, por correo.'),
+    text: t(
+      'Cuando se confirma el pago y cuando sale el envío, con su número de seguimiento. Los avisos llegan a Mensajes y, si quieres, por correo.',
+    ),
   },
   {
     title: t('Testings de laboratorio'),
-    text: t('Entre todos pagamos análisis de un laboratorio independiente. Si te apuntas, verás el informe cuando llegue.'),
+    text: t(
+      'Entre todos pagamos análisis de un laboratorio independiente. Si te apuntas, verás el informe cuando llegue.',
+    ),
   },
 ];
 

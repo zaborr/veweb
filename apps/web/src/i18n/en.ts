@@ -881,19 +881,25 @@ export const en: Record<string, string> = {
   'Guardar este laboratorio y sus precios para otros testings':
     'Save this lab and its prices for other testings',
   'Laboratorio guardado.': 'Lab saved.',
-  "Elige en un GB": "Pick in a GB",
-  "Cada GB es una compra en grupo con su catálogo y su fecha de cierre. Añade lo que quieras al carrito.": "Each GB is a group buy with its catalogue and closing date. Add what you want to the cart.",
-  "Haz el pedido": "Place the order",
-  "Elige dónde te lo enviamos y confirma. Puedes cambiar los productos mientras el GB siga abierto.": "Choose where we send it and confirm. You can change the products while the GB is open.",
-  "Paga": "Pay",
-  "Con cripto (se comprueba solo en la blockchain) o como explique el organizador. El pedido cuenta cuando está pagado.": "With crypto (checked automatically on the blockchain) or as the organiser explains. The order counts once it is paid.",
-  "Te avisamos": "We let you know",
-  "Cuando se confirma el pago y cuando sale el envío, con su número de seguimiento. Los avisos llegan a Mensajes y, si quieres, por correo.": "When the payment is confirmed and when it ships, with its tracking number. Notices reach Messages and, if you like, your email.",
-  "Entre todos pagamos análisis de un laboratorio independiente. Si te apuntas, verás el informe cuando llegue.": "Together we pay for tests at an independent lab. If you join, you will see the report when it arrives.",
-  "Cómo funciona": "How it works",
-  "¿Primera vez? Así funciona": "First time? This is how it works",
-  "Elige productos en un GB, haz el pedido, págalo y te avisamos cuando salga.": "Pick products in a GB, place the order, pay it and we let you know when it ships.",
-  "Ver los pasos →": "See the steps →",
-  "Ya lo sé": "I know",
-  "Cómo funciona →": "How it works →",
+  'Elige en un GB': 'Pick in a GB',
+  'Cada GB es una compra en grupo con su catálogo y su fecha de cierre. Añade lo que quieras al carrito.':
+    'Each GB is a group buy with its catalogue and closing date. Add what you want to the cart.',
+  'Haz el pedido': 'Place the order',
+  'Elige dónde te lo enviamos y confirma. Puedes cambiar los productos mientras el GB siga abierto.':
+    'Choose where we send it and confirm. You can change the products while the GB is open.',
+  Paga: 'Pay',
+  'Con cripto (se comprueba solo en la blockchain) o como explique el organizador. El pedido cuenta cuando está pagado.':
+    'With crypto (checked automatically on the blockchain) or as the organiser explains. The order counts once it is paid.',
+  'Te avisamos': 'We let you know',
+  'Cuando se confirma el pago y cuando sale el envío, con su número de seguimiento. Los avisos llegan a Mensajes y, si quieres, por correo.':
+    'When the payment is confirmed and when it ships, with its tracking number. Notices reach Messages and, if you like, your email.',
+  'Entre todos pagamos análisis de un laboratorio independiente. Si te apuntas, verás el informe cuando llegue.':
+    'Together we pay for tests at an independent lab. If you join, you will see the report when it arrives.',
+  'Cómo funciona': 'How it works',
+  '¿Primera vez? Así funciona': 'First time? This is how it works',
+  'Elige productos en un GB, haz el pedido, págalo y te avisamos cuando salga.':
+    'Pick products in a GB, place the order, pay it and we let you know when it ships.',
+  'Ver los pasos →': 'See the steps →',
+  'Ya lo sé': 'I know',
+  'Cómo funciona →': 'How it works →',
 };

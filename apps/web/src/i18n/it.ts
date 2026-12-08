@@ -887,19 +887,25 @@ export const it: Record<string, string> = {
   'Guardar este laboratorio y sus precios para otros testings':
     'Salva questo laboratorio e i suoi prezzi per altri testing',
   'Laboratorio guardado.': 'Laboratorio salvato.',
-  "Elige en un GB": "Scegli in un GB",
-  "Cada GB es una compra en grupo con su catálogo y su fecha de cierre. Añade lo que quieras al carrito.": "Ogni GB è un acquisto di gruppo con il suo catalogo e la sua data di chiusura. Aggiungi al carrello ciò che vuoi.",
-  "Haz el pedido": "Fai l'ordine",
-  "Elige dónde te lo enviamos y confirma. Puedes cambiar los productos mientras el GB siga abierto.": "Scegli dove te lo spediamo e conferma. Puoi cambiare i prodotti finché il GB è aperto.",
-  "Paga": "Paga",
-  "Con cripto (se comprueba solo en la blockchain) o como explique el organizador. El pedido cuenta cuando está pagado.": "Con cripto (si verifica da sola sulla blockchain) o come spiega l'organizzatore. L'ordine conta quando è pagato.",
-  "Te avisamos": "Ti avvisiamo",
-  "Cuando se confirma el pago y cuando sale el envío, con su número de seguimiento. Los avisos llegan a Mensajes y, si quieres, por correo.": "Quando il pagamento è confermato e quando parte la spedizione, con il numero di tracciamento. Gli avvisi arrivano in Messaggi e, se vuoi, per email.",
-  "Entre todos pagamos análisis de un laboratorio independiente. Si te apuntas, verás el informe cuando llegue.": "Tutti insieme paghiamo analisi in un laboratorio indipendente. Se ti iscrivi, vedrai il report quando arriva.",
-  "Cómo funciona": "Come funziona",
-  "¿Primera vez? Así funciona": "Prima volta? Funziona così",
-  "Elige productos en un GB, haz el pedido, págalo y te avisamos cuando salga.": "Scegli i prodotti in un GB, fai l'ordine, pagalo e ti avvisiamo quando parte.",
-  "Ver los pasos →": "Vedi i passi →",
-  "Ya lo sé": "Lo so già",
-  "Cómo funciona →": "Come funziona →",
+  'Elige en un GB': 'Scegli in un GB',
+  'Cada GB es una compra en grupo con su catálogo y su fecha de cierre. Añade lo que quieras al carrito.':
+    'Ogni GB è un acquisto di gruppo con il suo catalogo e la sua data di chiusura. Aggiungi al carrello ciò che vuoi.',
+  'Haz el pedido': "Fai l'ordine",
+  'Elige dónde te lo enviamos y confirma. Puedes cambiar los productos mientras el GB siga abierto.':
+    'Scegli dove te lo spediamo e conferma. Puoi cambiare i prodotti finché il GB è aperto.',
+  Paga: 'Paga',
+  'Con cripto (se comprueba solo en la blockchain) o como explique el organizador. El pedido cuenta cuando está pagado.':
+    "Con cripto (si verifica da sola sulla blockchain) o come spiega l'organizzatore. L'ordine conta quando è pagato.",
+  'Te avisamos': 'Ti avvisiamo',
+  'Cuando se confirma el pago y cuando sale el envío, con su número de seguimiento. Los avisos llegan a Mensajes y, si quieres, por correo.':
+    'Quando il pagamento è confermato e quando parte la spedizione, con il numero di tracciamento. Gli avvisi arrivano in Messaggi e, se vuoi, per email.',
+  'Entre todos pagamos análisis de un laboratorio independiente. Si te apuntas, verás el informe cuando llegue.':
+    'Tutti insieme paghiamo analisi in un laboratorio indipendente. Se ti iscrivi, vedrai il report quando arriva.',
+  'Cómo funciona': 'Come funziona',
+  '¿Primera vez? Así funciona': 'Prima volta? Funziona così',
+  'Elige productos en un GB, haz el pedido, págalo y te avisamos cuando salga.':
+    "Scegli i prodotti in un GB, fai l'ordine, pagalo e ti avvisiamo quando parte.",
+  'Ver los pasos →': 'Vedi i passi →',
+  'Ya lo sé': 'Lo so già',
+  'Cómo funciona →': 'Come funziona →',
 };
