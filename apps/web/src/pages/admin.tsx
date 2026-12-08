@@ -15,7 +15,14 @@ function ReportsCard() {
     queryKey: ['admin', 'reports'],
     queryFn: () =>
       api<{
-        reports: { fileId: string; createdAt: string; testing: string; lab: string; gbId: string; gbName: string }[];
+        reports: {
+          fileId: string;
+          createdAt: string;
+          testing: string;
+          lab: string;
+          gbId: string;
+          gbName: string;
+        }[];
       }>('/admin/reports').then((r) => r.reports),
   });
   return (
@@ -31,7 +38,11 @@ function ReportsCard() {
                 {r.gbName} · {r.lab} · {day(r.createdAt)}
               </span>
             </span>
-            <a href={`/api/staff/gbs/${r.gbId}/reports/${r.fileId}`} className="font-semibold text-action" download>
+            <a
+              href={`/api/staff/gbs/${r.gbId}/reports/${r.fileId}`}
+              className="font-semibold text-action"
+              download
+            >
               {t('Descargar')}
             </a>
           </li>

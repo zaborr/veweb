@@ -134,6 +134,13 @@
       "when": 1796692358077,
       "tag": "0018_same_elektra",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1796693159445,
+      "tag": "0019_numerous_mulholland_black",
+      "breakpoints": true
     }
   ]
 }
