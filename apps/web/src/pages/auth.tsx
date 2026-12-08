@@ -397,6 +397,9 @@ export function AccountPage() {
         <h2 className="m-0 text-[17px]">{t('Idioma')}</h2>
         <LanguagePicker />
       </Card>
+      <Link to="/como-funciona" className="text-[15px] font-semibold text-action">
+        {t('Cómo funciona →')}
+      </Link>
       <AddressesCard />
       <SecurityCard isRoot={account.isRoot} />
       <AccountSettings

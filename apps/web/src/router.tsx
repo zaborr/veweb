@@ -9,6 +9,7 @@ import { AdminPage } from './pages/admin';
 import { CatalogPage, ProductPage, HomePage } from './pages/customer';
 import { CartsPage, CheckoutPage, OrderPage, OrdersPage, PayPage } from './pages/orders';
 import { OrderChangePage } from './pages/orderChange';
+import { HowItWorksPage } from './pages/howItWorks';
 import { InvitationsPage } from './pages/invitations';
 import { ServerPage } from './pages/server';
 import { UserPage, UsersPage } from './pages/users';
@@ -162,6 +163,11 @@ const orderChangeRoute = createRoute({
   getParentRoute: () => appLayout,
   path: '/pedidos/$id/cambiar',
   component: OrderChangePage,
+});
+const howItWorksRoute = createRoute({
+  getParentRoute: () => appLayout,
+  path: '/como-funciona',
+  component: HowItWorksPage,
 });
 const productRoute = createRoute({
   getParentRoute: () => appLayout,
@@ -329,6 +335,7 @@ const routeTree = rootRoute.addChildren([
     orderChangeRoute,
     testingsRoute,
     productRoute,
+    howItWorksRoute,
     inboxRoute,
     accountRoute,
   ]),
