@@ -366,18 +366,10 @@ export async function copyProducts(db: Db, fromGbId: string, toGbId: string, pro
           active: v.active,
         })
         .returning();
-      const own = tiers.filter((t) => t.variantId === v.id);
-      if (own.length > 0) {
-        await db
-          .insert(priceTiers)
-          .values(
-            own.map((t) => ({
-              variantId: variant!.id,
-              minQuantity: t.minQuantity,
-              unitPriceCents: t.unitPriceCents,
-            })),
-          );
-      }
+      const own = tiers
+        .filter((t) => t.variantId === v.id)
+        .map((t) => ({ variantId: variant!.id, minQuantity: t.minQuantity, unitPriceCents: t.unitPriceCents }));
+      if (own.length > 0) await db.insert(priceTiers).values(own);
     }
   }
   return source.length;
