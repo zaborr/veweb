@@ -1,3 +1,4 @@
+import { localized, type Lang } from '@veweb/domain';
 import { paymentMethods, shippingZones } from '@veweb/db';
 import { and, asc, eq } from 'drizzle-orm';
 import { z } from 'zod';
@@ -8,6 +9,12 @@ const cents = z.number().int().min(0).max(100_000_000);
 
 export const zoneBody = z.object({
   name: z.string().trim().min(1, 'Escribe el nombre de la zona, como «España».').max(60),
+  nameEn: z
+    .string()
+    .trim()
+    .max(60)
+    .nullish()
+    .transform((v) => (v === undefined ? undefined : v || null)),
   priceCents: cents,
   freeFromCents: cents.positive().nullable().default(null),
   active: z.boolean().default(true),
@@ -33,6 +40,18 @@ export const methodBody = z.discriminatedUnion('kind', [
     kind: z.literal('manual'),
     name: z.string().trim().min(1, 'Escribe cómo se llama el método, como «Transferencia».').max(40),
     instructions: z.string().trim().min(1, 'Explica cómo se paga.').max(1000),
+    nameEn: z
+      .string()
+      .trim()
+      .max(40)
+      .nullish()
+      .transform((v) => (v === undefined ? undefined : v || null)),
+    instructionsEn: z
+      .string()
+      .trim()
+      .max(1000)
+      .nullish()
+      .transform((v) => (v === undefined ? undefined : v || null)),
     active: z.boolean().default(true),
   }),
 ]);
@@ -103,9 +122,14 @@ export async function methodOfGb(deps: Deps, gbId: string, methodId: string) {
 }
 
 /** A payment method as customers see it: what to send, where, and the token's contract. */
-export function publicMethod(m: typeof paymentMethods.$inferSelect) {
+export function publicMethod(m: typeof paymentMethods.$inferSelect, lang: Lang = 'es') {
   if (m.kind === 'manual')
-    return { id: m.id, kind: 'manual' as const, name: m.name, instructions: m.instructions };
+    return {
+      id: m.id,
+      kind: 'manual' as const,
+      name: localized(lang, m.name ?? '', m.nameEn),
+      instructions: localized(lang, m.instructions ?? '', m.instructionsEn),
+    };
   const chain = m.chain ?? 'base';
   const token = m.token ?? 'USDC';
   return {

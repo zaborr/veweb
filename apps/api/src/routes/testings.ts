@@ -35,7 +35,7 @@ export function customerTestingRoutes() {
     const deps = c.get('deps');
     const account = requireAccount(c);
     const { gb } = await gbForAccount(deps, account, c.req.param('slug'));
-    return c.json({ testings: await testingsForCustomer(deps, account, gb) });
+    return c.json({ testings: await testingsForCustomer(deps, account, gb, requestLang(c)) });
   });
 
   app.post('/gbs/:slug/testings/:testingId/join', async (c) => {

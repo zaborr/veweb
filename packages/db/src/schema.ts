@@ -409,6 +409,7 @@ export const shippingZones = pgTable(
       .notNull()
       .references(() => gbs.id, { onDelete: 'cascade' }),
     name: text().notNull(),
+    nameEn: text(),
     priceCents: integer().notNull(),
     /** Free shipping when the products reach this amount; null = never free. */
     freeFromCents: integer(),
@@ -440,6 +441,9 @@ export const paymentMethods = pgTable(
     /** Manual methods: the name shown ("Transferencia") and how to pay. */
     name: text(),
     instructions: text(),
+    /** English versions for a manual method (null: the Spanish one). */
+    nameEn: text(),
+    instructionsEn: text(),
     active: boolean().notNull().default(true),
     position: integer().notNull().default(0),
   },
@@ -658,6 +662,8 @@ export const testings = pgTable(
       .references(() => gbs.id, { onDelete: 'cascade' }),
     productId: uuid().references(() => products.id, { onDelete: 'set null' }),
     title: text().notNull(),
+    titleEn: text(),
+    descriptionEn: text(),
     labName: text().notNull(),
     description: text().notNull().default(''),
     /** What each participant pays (cents of the GB's currency). */

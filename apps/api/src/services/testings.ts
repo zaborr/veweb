@@ -8,7 +8,16 @@ import {
   testingReports,
   testings,
 } from '@veweb/db';
-import { msg, coveredTiers, drawWinner, formatCents, missingForNextTier, BLOCK_HASH } from '@veweb/domain';
+import {
+  msg,
+  coveredTiers,
+  drawWinner,
+  formatCents,
+  localized,
+  missingForNextTier,
+  BLOCK_HASH,
+  type Lang,
+} from '@veweb/domain';
 import { and, asc, desc, eq, inArray, isNull, ne, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import type { Account, Deps } from '../context';
@@ -26,6 +35,18 @@ export const testingBody = z.object({
   title: z.string().trim().min(3, 'Escribe un título, como «Testing de Producto A».').max(120),
   labName: z.string().trim().min(2, 'Escribe el laboratorio.').max(80),
   description: z.string().trim().max(3000).default(''),
+  titleEn: z
+    .string()
+    .trim()
+    .max(120)
+    .nullish()
+    .transform((v) => (v === undefined ? undefined : v || null)),
+  descriptionEn: z
+    .string()
+    .trim()
+    .max(3000)
+    .nullish()
+    .transform((v) => (v === undefined ? undefined : v || null)),
   productId: z.uuid().nullable().default(null),
   feeCents: cents,
   feeMode: z.enum(['mandatory', 'optional']).default('optional'),
@@ -55,7 +76,7 @@ export async function potOf(deps: Deps, testingIds: string[]): Promise<Map<strin
 }
 
 /** A testing as customers see it: progress, their part, reports they can open. */
-export async function testingsForCustomer(deps: Deps, account: Account, gb: Gb) {
+export async function testingsForCustomer(deps: Deps, account: Account, gb: Gb, lang: Lang = 'es') {
   const list = await deps.db
     .select()
     .from(testings)
@@ -93,10 +114,10 @@ export async function testingsForCustomer(deps: Deps, account: Account, gb: Gb) 
     const paid = entry ? (PAID as readonly string[]).includes(entry.orderStatus) : false;
     return {
       id: t.id,
-      title: t.title,
+      title: localized(lang, t.title, t.titleEn),
       labName: t.labName,
       productId: t.productId,
-      description: t.description,
+      description: localized(lang, t.description, t.descriptionEn),
       feeCents: t.feeCents,
       feeMode: t.feeMode,
       status: t.status,

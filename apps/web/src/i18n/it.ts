@@ -908,4 +908,10 @@ export const it: Record<string, string> = {
   'Ver los pasos →': 'Vedi i passi →',
   'Ya lo sé': 'Lo so già',
   'Cómo funciona →': 'Come funziona →',
+  "Nombre en inglés (opcional)": "Nome in inglese (facoltativo)",
+  "Cómo se paga, en inglés (opcional)": "Come si paga, in inglese (facoltativo)",
+  "Título en inglés": "Titolo in inglese",
+  "Explicación en inglés": "Spiegazione in inglese",
+  "Informes de laboratorio": "Report di laboratorio",
+  "Descargar": "Scarica",
 };
