@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { getRouteApi, Link } from '@tanstack/react-router';
+import { getRouteApi, Link, useParams } from '@tanstack/react-router';
 import { useState } from 'react';
 import { Badge, buttonClass, Card, Notice, QuantityStepper } from '../components/ui';
 import {
@@ -12,6 +12,7 @@ import {
   type Tier,
 } from '../features/gbs/api';
 import { cartQuery, ordersApi, ordersQuery } from '../features/orders/api';
+import { customerTestingsQuery } from '../features/testings/api';
 import { errorMessage } from '../lib/api';
 import { day, money } from '../lib/format';
 import { t } from '../i18n';
@@ -141,12 +142,14 @@ const sameTiers = (a: Tier[], b: Tier[]) =>
  */
 function ProductCard({
   product,
+  slug,
   currency,
   open,
   inCart,
   onQuantity,
 }: {
   product: Product;
+  slug: string;
   currency: string;
   open: boolean;
   inCart: (variantId: string) => number;
@@ -174,7 +177,15 @@ function ProductCard({
           <Placeholder />
         )}
         <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <h2 className="m-0 text-base">{product.name}</h2>
+          <h2 className="m-0 text-base">
+            <Link
+              to="/gb/$slug/producto/$productId"
+              params={{ slug, productId: product.id }}
+              className="text-ink no-underline hover:underline"
+            >
+              {product.name}
+            </Link>
+          </h2>
           {product.description && <p className="m-0 text-sm text-ink-muted">{product.description}</p>}
           <span className="text-lg font-bold">
             {onePrice || !several
@@ -266,6 +277,76 @@ function GoalBar({ units, goal }: { units: number; goal: number }) {
   );
 }
 
+/** One product on its own: a big photo, its versions and its lab testings. */
+export function ProductPage() {
+  const { slug, productId } = useParams({ strict: false }) as { slug: string; productId: string };
+  const gb = useQuery(customerGbQuery(slug));
+  const catalog = useQuery(customerCatalogQuery(slug));
+  const cart = useQuery(cartQuery(slug));
+  const testings = useQuery(customerTestingsQuery(slug));
+  const queryClient = useQueryClient();
+  const setQuantity = useMutation({
+    mutationFn: (v: { variantId: string; quantity: number }) =>
+      ordersApi.setQuantity(slug, v.variantId, v.quantity),
+    onSuccess: async (res) => {
+      queryClient.setQueryData(cartQuery(slug).queryKey, res.cart);
+      await queryClient.invalidateQueries({ queryKey: ['carts'] });
+    },
+  });
+  if (gb.isError) return <Notice tone="danger">{errorMessage(gb.error)}</Notice>;
+  const product = catalog.data?.products.find((p) => p.id === productId);
+  if (!gb.data || !catalog.data) return <p className="m-0 text-ink-muted">{t('Cargando…')}</p>;
+  if (!product) return <Notice tone="danger">{t('Este producto no existe.')}</Notice>;
+  const mine = (testings.data ?? []).filter((x) => x.productId === product.id);
+  const inCart = (variantId: string) =>
+    cart.data?.items.find((i) => i.variantId === variantId)?.quantity ?? 0;
+  return (
+    <div className="mx-auto flex w-full max-w-[640px] flex-col gap-3.5">
+      <Link to="/gb/$slug" params={{ slug }} className="text-[15px] font-semibold text-action">
+        {t('← {name}', { name: gb.data.name })}
+      </Link>
+      {product.imageUrl && (
+        <img
+          src={product.imageUrl}
+          alt=""
+          className="aspect-square w-full rounded-[var(--radius-card)] object-cover"
+        />
+      )}
+      <ProductCard
+        product={product}
+        slug={slug}
+        currency={gb.data.currency}
+        open={gb.data.status === 'open'}
+        inCart={inCart}
+        onQuantity={(variantId, quantity) => setQuantity.mutate({ variantId, quantity })}
+      />
+      {mine.length > 0 && (
+        <Card>
+          <h2 className="m-0 text-lg">{t('Testings de laboratorio')}</h2>
+          <ul className="m-0 flex list-none flex-col gap-2 p-0">
+            {mine.map((x) => (
+              <li key={x.id} className="flex flex-col gap-0.5 rounded-[12px] border border-line p-3">
+                <strong>{x.title}</strong>
+                <span className="text-sm text-ink-muted">
+                  {x.labName} ·{' '}
+                  {x.status === 'reported'
+                    ? t('Informe listo')
+                    : x.status === 'closed'
+                      ? t('Cerrado')
+                      : t('En el bote: {a}', { a: money(x.potCents, gb.data!.currency) })}
+                </span>
+              </li>
+            ))}
+          </ul>
+          <Link to="/gb/$slug/testings" params={{ slug }} className="font-semibold text-action">
+            {t('Ver los testings →')}
+          </Link>
+        </Card>
+      )}
+    </div>
+  );
+}
+
 export function CatalogPage() {
   const { slug } = catalogRoute.useParams();
   const gb = useQuery(customerGbQuery(slug));
@@ -342,6 +423,7 @@ export function CatalogPage() {
           <ProductCard
             key={p.id}
             product={p}
+            slug={slug}
             currency={currency}
             open={gb.data?.status === 'open'}
             inCart={inCart}

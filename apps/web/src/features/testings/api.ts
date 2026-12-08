@@ -9,6 +9,7 @@ export interface Tier {
 export interface CustomerTesting {
   id: string;
   title: string;
+  productId: string | null;
   labName: string;
   description: string;
   feeCents: number;
