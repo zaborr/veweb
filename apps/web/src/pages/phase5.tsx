@@ -126,7 +126,15 @@ function TestingTimeline({ testing }: { testing: CustomerTesting }) {
 }
 
 /** An extra contribution when the pot falls short. */
-function TopUpForm({ slug, testing, currency }: { slug: string; testing: CustomerTesting; currency: string }) {
+function TopUpForm({
+  slug,
+  testing,
+  currency,
+}: {
+  slug: string;
+  testing: CustomerTesting;
+  currency: string;
+}) {
   const navigate = useNavigate();
   const [amount, setAmount] = useState('');
   const send = useMutation({
@@ -546,7 +554,11 @@ function StaffTestingCard({
         <div className="flex flex-col gap-1.5">
           <span className="text-[15px] font-semibold">{t('Avisar')}</span>
           <div className="flex flex-wrap gap-2">
-            <Button tone="secondary" busy={remind.isPending && remind.variables === 'unpaid'} onClick={() => remind.mutate('unpaid')}>
+            <Button
+              tone="secondary"
+              busy={remind.isPending && remind.variables === 'unpaid'}
+              onClick={() => remind.mutate('unpaid')}
+            >
               {t('A quien no ha pagado su parte')}
             </Button>
             {testing.missingCents > 0 && (
@@ -568,7 +580,9 @@ function StaffTestingCard({
               </Button>
             )}
           </div>
-          {remind.isSuccess && <Notice tone="ok">{t('Avisadas {n} personas.', { n: remind.data.sent })}</Notice>}
+          {remind.isSuccess && (
+            <Notice tone="ok">{t('Avisadas {n} personas.', { n: remind.data.sent })}</Notice>
+          )}
           {remind.isError && <Notice tone="danger">{errorMessage(remind.error)}</Notice>}
           {cancel.isError && <Notice tone="danger">{errorMessage(cancel.error)}</Notice>}
         </div>
@@ -598,13 +612,20 @@ function StaffTestingCard({
       )}
       {testing.draw && testing.productId && !testing.settledAt && testing.status !== 'cancelled' && (
         <div className="flex flex-col gap-1.5">
-          <Button tone="secondary" busy={settle.isPending} className="self-start" onClick={() => settle.mutate()}>
+          <Button
+            tone="secondary"
+            busy={settle.isPending}
+            className="self-start"
+            onClick={() => settle.mutate()}
+          >
             {t('Descontar la unidad donada de su pedido')}
           </Button>
           {settle.isError && <Notice tone="danger">{errorMessage(settle.error)}</Notice>}
         </div>
       )}
-      {testing.settledAt && <span className="text-sm text-ok">{t('Unidad donada descontada de su pedido.')}</span>}
+      {testing.settledAt && (
+        <span className="text-sm text-ok">{t('Unidad donada descontada de su pedido.')}</span>
+      )}
       <label className={`${buttonClass('secondary')} cursor-pointer self-start`}>
         {upload.isPending ? t('Subiendo…') : t('Subir el informe (PDF o foto)')}
         <input

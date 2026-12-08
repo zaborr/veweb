@@ -698,7 +698,9 @@ export const testingEntries = pgTable(
     /** Offers to give a unit for the lab. */
     volunteer: boolean().notNull().default(false),
     /** Joining, or adding more later (an extra round). */
-    kind: text({ enum: ['join', 'topup'] }).notNull().default('join'),
+    kind: text({ enum: ['join', 'topup'] })
+      .notNull()
+      .default('join'),
     createdAt: createdAt(),
   },
   (t) => [

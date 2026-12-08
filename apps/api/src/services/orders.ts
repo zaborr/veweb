@@ -633,5 +633,7 @@ export async function creditOrder(
     .set({ itemsCents: order.itemsCents - cents, totalCents: order.totalCents - cents })
     .where(eq(orders.id, order.id))
     .returning();
-  return order.status === 'shipped' || order.status === 'cancelled' ? updated! : settleStatus(tx, updated!, now);
+  return order.status === 'shipped' || order.status === 'cancelled'
+    ? updated!
+    : settleStatus(tx, updated!, now);
 }

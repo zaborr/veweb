@@ -395,7 +395,13 @@ async function joinedEntry(deps: Pick<Deps, 'db'>, testingId: string, accountId:
  * A participant adds more to a testing whose pot falls short (an extra
  * round): an order of only that amount, paid like any other.
  */
-export async function topUpTesting(deps: Deps, account: Account, gb: Gb, testingId: string, amountCents: number) {
+export async function topUpTesting(
+  deps: Deps,
+  account: Account,
+  gb: Gb,
+  testingId: string,
+  amountCents: number,
+) {
   const [testing] = await deps.db
     .select()
     .from(testings)
@@ -453,7 +459,8 @@ export async function remindAboutTesting(deps: Deps, gb: Gb, testing: Testing, a
   const link = `/gb/${gb.slug}/testings`;
   let ids: string[] = [];
   if (audience === 'buyers') {
-    if (!testing.productId) throw ApiError.conflict('no_product', 'Este testing no va unido a ningún producto.');
+    if (!testing.productId)
+      throw ApiError.conflict('no_product', 'Este testing no va unido a ningún producto.');
     const buyers = await deps.db
       .selectDistinct({ accountId: orders.accountId })
       .from(orderItems)
@@ -542,7 +549,12 @@ export async function cancelTesting(deps: Deps, gb: Gb, testing: Testing, reason
         await creditOrder(
           tx,
           order,
-          { name: 'Testing cancelado', nameEn: 'Testing cancelled', detail: testing.title, cents: entry.amountCents },
+          {
+            name: 'Testing cancelado',
+            nameEn: 'Testing cancelled',
+            detail: testing.title,
+            cents: entry.amountCents,
+          },
           deps.now(),
         );
       }
@@ -563,8 +575,12 @@ export async function cancelTesting(deps: Deps, gb: Gb, testing: Testing, reason
 export async function settleDonation(deps: Deps, testing: Testing) {
   if (!testing.draw) throw ApiError.conflict('not_drawn', 'Primero haz el sorteo.');
   if (testing.settledAt) throw ApiError.conflict('settled', 'El vial ya está devuelto.');
-  if (!testing.productId) throw ApiError.conflict('no_product', 'Este testing no va unido a ningún producto.');
-  const [winner] = await deps.db.select().from(testingEntries).where(eq(testingEntries.id, testing.draw.winner));
+  if (!testing.productId)
+    throw ApiError.conflict('no_product', 'Este testing no va unido a ningún producto.');
+  const [winner] = await deps.db
+    .select()
+    .from(testingEntries)
+    .where(eq(testingEntries.id, testing.draw.winner));
   if (!winner?.accountId) throw ApiError.conflict('no_winner', 'No se encuentra a quien le tocó.');
   const [line] = await deps.db
     .select({ order: orders, line: orderItems })

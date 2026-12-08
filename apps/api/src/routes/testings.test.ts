@@ -217,8 +217,8 @@ describe.skipIf(!TEST_DATABASE_URL)('testings', () => {
     await createAccount(t, 'luis@example.com');
     const luis = await signedIn(t, 'luis@example.com');
     expect(
-      (await luis.call('POST', `/gbs/diciembre/testings/${ctx.testing.id}/topup`, { amountCents: 500 })).body?.error
-        .code,
+      (await luis.call('POST', `/gbs/diciembre/testings/${ctx.testing.id}/topup`, { amountCents: 500 })).body
+        ?.error.code,
     ).toBe('not_in');
 
     const sent = await ctx.admin.call('POST', `/staff/gbs/${ctx.gb.id}/testings/${ctx.testing.id}/remind`, {
@@ -234,8 +234,11 @@ describe.skipIf(!TEST_DATABASE_URL)('testings', () => {
     const luis = await signedIn(t, 'luis@example.com');
     const unpaid = await luis.call('POST', `/gbs/diciembre/testings/${ctx.testing.id}/join`, {});
     expect(
-      (await ctx.admin.call('POST', `/staff/gbs/${ctx.gb.id}/testings/${ctx.testing.id}/cancel`, { reason: 'No llega' }))
-        .status,
+      (
+        await ctx.admin.call('POST', `/staff/gbs/${ctx.gb.id}/testings/${ctx.testing.id}/cancel`, {
+          reason: 'No llega',
+        })
+      ).status,
     ).toBe(204);
     expect((await luis.call('GET', `/orders/${unpaid.body?.order.id}`)).body?.order.status).toBe('cancelled');
     const refunds = (await ctx.admin.call('GET', `/staff/gbs/${ctx.gb.id}/refunds`)).body?.refunds;

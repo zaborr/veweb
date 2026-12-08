@@ -168,7 +168,10 @@ export function staffTestingRoutes() {
   app.post('/gbs/:id/testings/:testingId/cancel', async (c) => {
     const deps = c.get('deps');
     const { gb, testing } = await testingOf(c);
-    const body = await readBody(c, z.object({ reason: z.string().trim().min(3, 'Explica el motivo.').max(500) }));
+    const body = await readBody(
+      c,
+      z.object({ reason: z.string().trim().min(3, 'Explica el motivo.').max(500) }),
+    );
     await cancelTesting(deps, gb, testing, body.reason);
     await audit(deps, requireElevated(c), 'testing.cancel', { gbId: gb.id, type: 'testing', id: testing.id });
     return c.body(null, 204);
