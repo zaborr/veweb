@@ -14,7 +14,7 @@ import {
   type StaffTesting,
   type Tier,
 } from '../features/testings/api';
-import { errorMessage } from '../lib/api';
+import { api, errorMessage } from '../lib/api';
 import { day, money } from '../lib/format';
 import { t } from '../i18n';
 
@@ -106,6 +106,69 @@ function JoinForm({ slug, testing, currency }: { slug: string; testing: Customer
   );
 }
 
+/** Where a testing stands: open, pot reached, lab, report. */
+function TestingTimeline({ testing }: { testing: CustomerTesting }) {
+  const steps = [
+    { label: t('Apuntándose'), done: true },
+    { label: t('Bote completo'), done: testing.covered > 0 && testing.missingCents === 0 },
+    { label: t('En el laboratorio'), done: testing.status === 'closed' || testing.status === 'reported' },
+    { label: t('Informe'), done: testing.status === 'reported' },
+  ];
+  return (
+    <ol className="m-0 flex list-none flex-wrap gap-x-3 gap-y-1 p-0 text-sm">
+      {steps.map((s) => (
+        <li key={s.label} className={s.done ? 'font-semibold text-ok' : 'text-ink-muted'}>
+          {s.done ? '✓' : '○'} {s.label}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/** An extra contribution when the pot falls short. */
+function TopUpForm({
+  slug,
+  testing,
+  currency,
+}: {
+  slug: string;
+  testing: CustomerTesting;
+  currency: string;
+}) {
+  const navigate = useNavigate();
+  const [amount, setAmount] = useState('');
+  const send = useMutation({
+    mutationFn: () =>
+      api<{ order: { id: string } }>(`/gbs/${encodeURIComponent(slug)}/testings/${testing.id}/topup`, {
+        body: { amountCents: parseCents(amount) ?? 0 },
+      }),
+    onSuccess: (res) => navigate({ to: '/pedidos/$id/pagar', params: { id: res.order.id } }),
+  });
+  return (
+    <form
+      className="flex flex-wrap items-end gap-2"
+      onSubmit={(e) => {
+        e.preventDefault();
+        send.mutate();
+      }}
+    >
+      <div className="min-w-[180px] flex-1">
+        <Field
+          label={t('Aportar algo más ({currency})', { currency })}
+          inputMode="decimal"
+          placeholder="5,00"
+          value={amount}
+          onChange={(e) => setAmount(e.target.value)}
+        />
+      </div>
+      <Button type="submit" tone="secondary" busy={send.isPending} disabled={!parseCents(amount)}>
+        {t('Aportar')}
+      </Button>
+      {send.isError && <Notice tone="danger">{errorMessage(send.error)}</Notice>}
+    </form>
+  );
+}
+
 export function TestingsPage() {
   const { slug } = testingsRoute.useParams();
   const gb = useQuery(customerGbQuery(slug));
@@ -132,15 +195,26 @@ export function TestingsPage() {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="m-0 text-lg">{testing.title}</h2>
             <Badge
-              tone={testing.status === 'reported' ? 'ok' : testing.status === 'open' ? 'info' : 'neutral'}
+              tone={
+                testing.status === 'reported'
+                  ? 'ok'
+                  : testing.status === 'open'
+                    ? 'info'
+                    : testing.status === 'cancelled'
+                      ? 'warn'
+                      : 'neutral'
+              }
             >
               {testing.status === 'open'
                 ? t('Abierto')
                 : testing.status === 'closed'
                   ? t('Cerrado')
-                  : t('Informe listo')}
+                  : testing.status === 'cancelled'
+                    ? t('Cancelado')
+                    : t('Informe listo')}
             </Badge>
           </div>
+          {testing.status !== 'cancelled' && <TestingTimeline testing={testing} />}
           <span className="text-sm text-ink-muted">
             {t('Laboratorio:')} {testing.labName}
           </span>
@@ -174,9 +248,17 @@ export function TestingsPage() {
               </Link>
             </Notice>
           )}
-          {testing.mine?.paid && (
+          {testing.mine?.paid && testing.status !== 'cancelled' && (
             <Notice tone="ok">{t('Estás dentro. Te avisaremos cuando llegue el informe.')}</Notice>
           )}
+          {testing.status === 'cancelled' && testing.mine && (
+            <Notice tone="info">{t('Se ha cancelado: lo que pagaste se te devuelve.')}</Notice>
+          )}
+          {testing.mine?.paid &&
+            testing.missingCents > 0 &&
+            (testing.status === 'open' || testing.status === 'closed') && (
+              <TopUpForm slug={slug} testing={testing} currency={currency} />
+            )}
           {!testing.mine && testing.status === 'open' && (
             <JoinForm slug={slug} testing={testing} currency={currency} />
           )}
@@ -386,8 +468,22 @@ function StaffTestingCard({
     mutationFn: (file: File) => testingsApi.uploadReport(gbId, testing.id, file),
     onSuccess: refresh,
   });
+  const remind = useMutation({
+    mutationFn: (who: 'unpaid' | 'participants' | 'buyers') =>
+      api<{ sent: number }>(`/staff/gbs/${gbId}/testings/${testing.id}/remind`, { body: { who } }),
+  });
+  const cancel = useMutation({
+    mutationFn: (reason: string) =>
+      api(`/staff/gbs/${gbId}/testings/${testing.id}/cancel`, { body: { reason } }),
+    onSuccess: refresh,
+  });
+  const settle = useMutation({
+    mutationFn: () => api(`/staff/gbs/${gbId}/testings/${testing.id}/settle`, { body: {} }),
+    onSuccess: refresh,
+  });
   const paid = testing.entries.filter((e) => e.paid);
   const winner = testing.entries.find((e) => e.winner);
+  const live = testing.status === 'open' || testing.status === 'closed';
   return (
     <Card>
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -397,7 +493,9 @@ function StaffTestingCard({
             ? t('Abierto')
             : testing.status === 'closed'
               ? t('Cerrado')
-              : t('Informe enviado')}
+              : testing.status === 'cancelled'
+                ? t('Cancelado')
+                : t('Informe enviado')}
         </Badge>
       </div>
       <span className="text-sm text-ink-muted">
@@ -424,6 +522,7 @@ function StaffTestingCard({
               {e.paid ? 'pagado' : t('sin pagar')}
               {e.volunteer ? t(' · voluntario') : ''}
               {e.winner ? t(' · le toca donar') : ''}
+              {e.topUp ? t(' · aportación extra') : ''}
             </li>
           ))}
         </ul>
@@ -439,7 +538,55 @@ function StaffTestingCard({
             {t('Reabrir')}
           </Button>
         )}
+        {live && (
+          <Button
+            tone="secondary"
+            onClick={() => {
+              const reason = window.prompt(t('¿Por qué se cancela? (lo verá el cliente)'));
+              if (reason && reason.trim().length >= 3) cancel.mutate(reason.trim());
+            }}
+          >
+            {t('Cancelar el testing…')}
+          </Button>
+        )}
       </div>
+      {live && (
+        <div className="flex flex-col gap-1.5">
+          <span className="text-[15px] font-semibold">{t('Avisar')}</span>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              tone="secondary"
+              busy={remind.isPending && remind.variables === 'unpaid'}
+              onClick={() => remind.mutate('unpaid')}
+            >
+              {t('A quien no ha pagado su parte')}
+            </Button>
+            {testing.missingCents > 0 && (
+              <Button
+                tone="secondary"
+                busy={remind.isPending && remind.variables === 'participants'}
+                onClick={() => remind.mutate('participants')}
+              >
+                {t('Pedir más aportaciones')}
+              </Button>
+            )}
+            {testing.productId && (
+              <Button
+                tone="secondary"
+                busy={remind.isPending && remind.variables === 'buyers'}
+                onClick={() => remind.mutate('buyers')}
+              >
+                {t('Invitar a quien compró el producto')}
+              </Button>
+            )}
+          </div>
+          {remind.isSuccess && (
+            <Notice tone="ok">{t('Avisadas {n} personas.', { n: remind.data.sent })}</Notice>
+          )}
+          {remind.isError && <Notice tone="danger">{errorMessage(remind.error)}</Notice>}
+          {cancel.isError && <Notice tone="danger">{errorMessage(cancel.error)}</Notice>}
+        </div>
+      )}
       {!testing.draw ? (
         <div className="flex flex-col gap-2">
           <Field
@@ -462,6 +609,22 @@ function StaffTestingCard({
           <code className="break-all">{testing.draw.blockHash}</code>
           {t(', {a} voluntarios.', { a: testing.draw.candidates.length })}
         </Notice>
+      )}
+      {testing.draw && testing.productId && !testing.settledAt && testing.status !== 'cancelled' && (
+        <div className="flex flex-col gap-1.5">
+          <Button
+            tone="secondary"
+            busy={settle.isPending}
+            className="self-start"
+            onClick={() => settle.mutate()}
+          >
+            {t('Descontar la unidad donada de su pedido')}
+          </Button>
+          {settle.isError && <Notice tone="danger">{errorMessage(settle.error)}</Notice>}
+        </div>
+      )}
+      {testing.settledAt && (
+        <span className="text-sm text-ok">{t('Unidad donada descontada de su pedido.')}</span>
       )}
       <label className={`${buttonClass('secondary')} cursor-pointer self-start`}>
         {upload.isPending ? t('Subiendo…') : t('Subir el informe (PDF o foto)')}

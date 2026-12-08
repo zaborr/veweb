@@ -12,6 +12,7 @@ import { audit } from '../services/audit';
 import { readFileOfKind, saveReport } from '../services/files';
 import { gbForAccount, managedGb } from '../services/gbs';
 import { orderView } from '../services/orders';
+import { requestLang } from '../lib/lang';
 import {
   canReadReport,
   drawDonor,
@@ -20,6 +21,10 @@ import {
   testingBody,
   testingForStaff,
   testingsForCustomer,
+  cancelTesting,
+  remindAboutTesting,
+  settleDonation,
+  topUpTesting,
 } from '../services/testings';
 
 /** Customers: the testings of a GB, joining one, opening its reports. */
@@ -51,6 +56,19 @@ export function customerTestingRoutes() {
     );
     const order = await joinTesting(deps, account, gb, idParam(c.req.param('testingId')), body);
     return c.json({ order: await orderView(deps, order, true) }, 201);
+  });
+
+  /** More for a testing whose pot falls short. */
+  app.post('/gbs/:slug/testings/:testingId/topup', async (c) => {
+    const deps = c.get('deps');
+    const account = requireAccount(c);
+    const { gb } = await gbForAccount(deps, account, c.req.param('slug'));
+    const body = await readBody(
+      c,
+      z.object({ amountCents: z.number().int().min(1, 'Indica cuánto quieres aportar.').max(10_000_000) }),
+    );
+    const order = await topUpTesting(deps, account, gb, idParam(c.req.param('testingId')), body.amountCents);
+    return c.json({ order: await orderView(deps, order, true, requestLang(c)) }, 201);
   });
 
   app.get('/reports/:fileId', async (c) => {
@@ -131,6 +149,46 @@ export function staffTestingRoutes() {
     const [updated] = await deps.db.update(testings).set(body).where(eq(testings.id, testing.id)).returning();
     await audit(deps, requireElevated(c), 'testing.update', { gbId: gb.id, type: 'testing', id: testing.id });
     return c.json({ testing: updated });
+  });
+
+  app.post('/gbs/:id/testings/:testingId/remind', async (c) => {
+    const deps = c.get('deps');
+    const { gb, testing } = await testingOf(c);
+    const body = await readBody(c, z.object({ who: z.enum(['unpaid', 'participants', 'buyers']) }));
+    const sent = await remindAboutTesting(deps, gb, testing, body.who);
+    await audit(deps, requireElevated(c), 'testing.remind', {
+      gbId: gb.id,
+      type: 'testing',
+      id: testing.id,
+      details: { who: body.who, sent },
+    });
+    return c.json({ sent });
+  });
+
+  app.post('/gbs/:id/testings/:testingId/cancel', async (c) => {
+    const deps = c.get('deps');
+    const { gb, testing } = await testingOf(c);
+    const body = await readBody(
+      c,
+      z.object({ reason: z.string().trim().min(3, 'Explica el motivo.').max(500) }),
+    );
+    await cancelTesting(deps, gb, testing, body.reason);
+    await audit(deps, requireElevated(c), 'testing.cancel', { gbId: gb.id, type: 'testing', id: testing.id });
+    return c.body(null, 204);
+  });
+
+  /** The drawn donor's unit comes off their order. */
+  app.post('/gbs/:id/testings/:testingId/settle', async (c) => {
+    const deps = c.get('deps');
+    const { gb, testing } = await testingOf(c);
+    const order = await settleDonation(deps, testing);
+    await audit(deps, requireElevated(c), 'testing.settle', {
+      gbId: gb.id,
+      type: 'testing',
+      id: testing.id,
+      details: { order: order.id },
+    });
+    return c.body(null, 204);
   });
 
   app.post('/gbs/:id/testings/:testingId/draw', async (c) => {

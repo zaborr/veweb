@@ -14,12 +14,12 @@ export interface CustomerTesting {
   description: string;
   feeCents: number;
   feeMode: 'mandatory' | 'optional';
-  status: 'open' | 'closed' | 'reported';
+  status: 'open' | 'closed' | 'reported' | 'cancelled';
   tiers: Tier[];
   potCents: number;
   covered: number;
   missingCents: number;
-  mine: { orderId: string; paid: boolean; volunteer: boolean; drawn: boolean } | null;
+  mine: { orderId: string; paid: boolean; volunteer: boolean; drawn: boolean; topUpCents: number } | null;
   draw: { blockHash: string; candidates: number } | null;
   reports: { id: string; fileId: string; createdAt: string }[];
 }
@@ -32,7 +32,8 @@ export interface StaffTesting {
   productId: string | null;
   feeCents: number;
   feeMode: 'mandatory' | 'optional';
-  status: 'open' | 'closed' | 'reported';
+  status: 'open' | 'closed' | 'reported' | 'cancelled';
+  settledAt: string | null;
   tiers: Tier[];
   potCents: number;
   covered: number;
@@ -46,6 +47,7 @@ export interface StaffTesting {
     amountCents: number;
     volunteer: boolean;
     winner: boolean;
+    topUp: boolean;
   }[];
   reports: { id: string; fileId: string; createdAt: string }[];
 }
