@@ -199,4 +199,47 @@ describe.skipIf(!TEST_DATABASE_URL)('testings', () => {
       ['ana@example.com', 'news'],
     ]);
   });
+
+  it('takes extra contributions from participants, and reminds them', async () => {
+    const ctx = await setup();
+    const ana = await participant('ana@example.com', ctx);
+    const topUp = await ana.browser.call('POST', `/gbs/diciembre/testings/${ctx.testing.id}/topup`, {
+      amountCents: 500,
+    });
+    expect(topUp.status).toBe(201);
+    const payment = await ana.browser.call('POST', `/orders/${topUp.body?.order.id}/payments`, {
+      methodId: ctx.method,
+    });
+    await ctx.admin.call('POST', `/staff/payments/${payment.body?.payment.id}/accept`, {});
+    const mine = (await ana.browser.call('GET', '/gbs/diciembre/testings')).body?.testings[0];
+    expect(mine).toMatchObject({ potCents: 1500, mine: { paid: true, topUpCents: 500 } });
+
+    await createAccount(t, 'luis@example.com');
+    const luis = await signedIn(t, 'luis@example.com');
+    expect(
+      (await luis.call('POST', `/gbs/diciembre/testings/${ctx.testing.id}/topup`, { amountCents: 500 })).body?.error
+        .code,
+    ).toBe('not_in');
+
+    const sent = await ctx.admin.call('POST', `/staff/gbs/${ctx.gb.id}/testings/${ctx.testing.id}/remind`, {
+      who: 'participants',
+    });
+    expect(sent.body?.sent).toBe(1);
+  });
+
+  it('cancels a testing: paid parts are owed back, unpaid ones cancelled', async () => {
+    const ctx = await setup();
+    const ana = await participant('ana@example.com', ctx);
+    await createAccount(t, 'luis@example.com');
+    const luis = await signedIn(t, 'luis@example.com');
+    const unpaid = await luis.call('POST', `/gbs/diciembre/testings/${ctx.testing.id}/join`, {});
+    expect(
+      (await ctx.admin.call('POST', `/staff/gbs/${ctx.gb.id}/testings/${ctx.testing.id}/cancel`, { reason: 'No llega' }))
+        .status,
+    ).toBe(204);
+    expect((await luis.call('GET', `/orders/${unpaid.body?.order.id}`)).body?.order.status).toBe('cancelled');
+    const refunds = (await ctx.admin.call('GET', `/staff/gbs/${ctx.gb.id}/refunds`)).body?.refunds;
+    expect(refunds).toEqual([expect.objectContaining({ reason: 'cancelled', owedCents: 1000 })]);
+    expect((await ana.browser.call('GET', '/inbox')).body?.messages[0].body).toBe('No llega');
+  });
 });

@@ -17,6 +17,7 @@ import type { Account, Deps } from '../context';
 import { decryptText, encryptText } from '../lib/crypto';
 import { ApiError } from '../lib/errors';
 import { changeView } from './changes';
+import { settleStatus } from './payments';
 import type { Gb } from './gbs';
 import { methodsOf, publicMethod, zoneOfGb, zonesOf } from './setup';
 import { mandatoryTestingsFor, releaseCancelledEntry } from './testings';
@@ -603,4 +604,34 @@ export async function deleteOrder(deps: Deps, gb: Gb, orderId: string) {
   }
   await deps.db.delete(orders).where(eq(orders.id, order.id));
   return order;
+}
+
+/**
+ * Money given back inside an order (a donated unit, a cancelled testing):
+ * a negative line, a lower total, and the status from what is paid; what
+ * was paid beyond the new total shows under «Por devolver».
+ */
+export async function creditOrder(
+  tx: Parameters<Parameters<Deps['db']['transaction']>[0]>[0],
+  order: OrderRow,
+  line: { name: string; nameEn: string; detail: string; cents: number },
+  now: Date,
+) {
+  const cents = Math.min(line.cents, order.itemsCents);
+  if (cents <= 0) return order;
+  await tx.insert(orderItems).values({
+    orderId: order.id,
+    productName: line.name,
+    productNameEn: line.nameEn,
+    variantName: line.detail,
+    quantity: 1,
+    unitPriceCents: -cents,
+    lineCents: -cents,
+  });
+  const [updated] = await tx
+    .update(orders)
+    .set({ itemsCents: order.itemsCents - cents, totalCents: order.totalCents - cents })
+    .where(eq(orders.id, order.id))
+    .returning();
+  return order.status === 'shipped' || order.status === 'cancelled' ? updated! : settleStatus(tx, updated!, now);
 }

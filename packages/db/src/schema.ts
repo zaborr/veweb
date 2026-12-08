@@ -668,9 +668,11 @@ export const testings = pgTable(
       .default('optional'),
     /** Tests in order; tier i is covered when the pot reaches the sum of costs up to i. */
     tiers: jsonb().$type<{ name: string; costCents: number }[]>().notNull(),
-    status: text({ enum: ['open', 'closed', 'reported'] })
+    status: text({ enum: ['open', 'closed', 'reported', 'cancelled'] })
       .notNull()
       .default('open'),
+    /** When the drawn donor's unit was credited back on their order. */
+    settledAt: timestamp({ withTimezone: true }),
     /** The donor draw: block hash, ordered candidates and who won. */
     draw: jsonb().$type<{ blockHash: string; candidates: string[]; winner: string; at: string }>(),
     createdAt: createdAt(),
@@ -695,10 +697,14 @@ export const testingEntries = pgTable(
     extraCents: integer().notNull().default(0),
     /** Offers to give a unit for the lab. */
     volunteer: boolean().notNull().default(false),
+    /** Joining, or adding more later (an extra round). */
+    kind: text({ enum: ['join', 'topup'] }).notNull().default('join'),
     createdAt: createdAt(),
   },
   (t) => [
-    unique('testing_entries_account').on(t.testingId, t.accountId),
+    uniqueIndex('testing_entries_account')
+      .on(t.testingId, t.accountId)
+      .where(sql`${t.kind} = 'join'`),
     index('testing_entries_order_idx').on(t.orderId),
   ],
 );
