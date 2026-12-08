@@ -86,7 +86,7 @@ export async function catalogCsv(deps: Deps, gb: Gb): Promise<Buffer> {
 
 /** Splits CSV text (comma or semicolon, as Excel saves it in Spain) into rows of cells. */
 export function parseCsv(text: string): string[][] {
-  const clean = text.replace(/^﻿/, '');
+  const clean = text.replace(/^\uFEFF/, '');
   const firstLine = clean.split(/\r?\n/, 1)[0] ?? '';
   const sep = (firstLine.match(/;/g)?.length ?? 0) > (firstLine.match(/,/g)?.length ?? 0) ? ';' : ',';
   const rows: string[][] = [];
