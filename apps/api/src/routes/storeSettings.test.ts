@@ -13,7 +13,8 @@ describe.skipIf(!TEST_DATABASE_URL)('handling fee, extra questions and deleting 
       name: 'Producto A',
       variants: [{ name: 'V', priceCents: 1000 }],
     });
-    const variantId = (await admin.call('GET', `/staff/gbs/${gb.id}/catalog`)).body?.products[0].variants[0].id;
+    const variantId = (await admin.call('GET', `/staff/gbs/${gb.id}/catalog`)).body?.products[0].variants[0]
+      .id;
     await createAccount(t, 'ana@example.com');
     const ana = await signedIn(t, 'ana@example.com');
     return { admin, gb, ana, variantId };
@@ -35,10 +36,16 @@ describe.skipIf(!TEST_DATABASE_URL)('handling fee, extra questions and deleting 
     await admin.call('POST', `/staff/gbs/${gb.id}/status`, { action: 'open' });
     await ana.call('PUT', `/gbs/diciembre/cart/${variantId}`, { quantity: 1 });
     const cart = (await ana.call('GET', '/gbs/diciembre/cart')).body?.cart;
-    expect(cart).toMatchObject({ orderFeeCents: 150, checkoutFields: [{ label: 'Usuario del foro' }, { label: 'Notas' }] });
+    expect(cart).toMatchObject({
+      orderFeeCents: 150,
+      checkoutFields: [{ label: 'Usuario del foro' }, { label: 'Notas' }],
+    });
 
     const missing = await ana.call('POST', '/gbs/diciembre/orders', {});
-    expect(missing.body?.error).toMatchObject({ code: 'extra_required', message: 'Rellena «Usuario del foro».' });
+    expect(missing.body?.error).toMatchObject({
+      code: 'extra_required',
+      message: 'Rellena «Usuario del foro».',
+    });
     const placed = await ana.call('POST', '/gbs/diciembre/orders', { extra: ['ana_gb'] });
     expect(placed.body?.order).toMatchObject({
       totalCents: 1150,
@@ -47,7 +54,9 @@ describe.skipIf(!TEST_DATABASE_URL)('handling fee, extra questions and deleting 
         { label: 'Notas', value: '' },
       ],
     });
-    expect(placed.body?.order.items.map((i: { productName: string }) => i.productName)).toContain('Gastos de gestión');
+    expect(placed.body?.order.items.map((i: { productName: string }) => i.productName)).toContain(
+      'Gastos de gestión',
+    );
 
     // With an order, the GB is not deleted.
     const del = await admin.call('DELETE', `/staff/gbs/${gb.id}`, { confirm: 'Diciembre' });

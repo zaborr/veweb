@@ -221,7 +221,9 @@ function extraAnswers(gb: Gb, extra: string[] | undefined) {
   const answers = fields.map((f, i) => ({ label: f.label, value: (extra?.[i] ?? '').trim().slice(0, 500) }));
   const missing = fields.findIndex((f, i) => f.required && !answers[i]!.value);
   if (missing >= 0) {
-    throw new ApiError(400, 'extra_required', 'Rellena «{label}».', undefined, { label: fields[missing]!.label });
+    throw new ApiError(400, 'extra_required', 'Rellena «{label}».', undefined, {
+      label: fields[missing]!.label,
+    });
   }
   return answers.length > 0 ? answers : null;
 }

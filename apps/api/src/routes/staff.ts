@@ -127,7 +127,10 @@ export function staffRoutes() {
       .from(orders)
       .where(and(eq(orders.gbId, gb.id), ne(orders.status, 'cancelled')));
     if ((live?.n ?? 0) > 0) {
-      throw ApiError.conflict('has_orders', 'Este GB tiene pedidos: márcalo como terminado en vez de borrarlo.');
+      throw ApiError.conflict(
+        'has_orders',
+        'Este GB tiene pedidos: márcalo como terminado en vez de borrarlo.',
+      );
     }
     await deps.db.transaction(async (tx) => {
       await tx.delete(orders).where(eq(orders.gbId, gb.id));

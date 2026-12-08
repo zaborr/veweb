@@ -282,10 +282,11 @@ export const pt: Record<string, string> = {
     'Os descontos não são válidos: escreve «5:10,15 | 10:8,75».',
   'Corrige los errores del archivo antes de importarlo.': 'Corrige os erros do ficheiro antes de o importar.',
   'Elige otro GB.': 'Escolhe outro GB.',
-  "Rellena «{label}».": "Preenche «{label}».",
-  "Como mucho 5 preguntas.": "No máximo 5 perguntas.",
-  "Escribe el nombre del GB tal cual para borrarlo.": "Escreve o nome do GB tal e qual para o apagar.",
-  "Este GB tiene pedidos: márcalo como terminado en vez de borrarlo.": "Este GB tem encomendas: marca-o como terminado em vez de o apagar.",
-  "Datos extra": "Dados extra",
-  "Gastos de gestión": "Despesas de gestão",
+  'Rellena «{label}».': 'Preenche «{label}».',
+  'Como mucho 5 preguntas.': 'No máximo 5 perguntas.',
+  'Escribe el nombre del GB tal cual para borrarlo.': 'Escreve o nome do GB tal e qual para o apagar.',
+  'Este GB tiene pedidos: márcalo como terminado en vez de borrarlo.':
+    'Este GB tem encomendas: marca-o como terminado em vez de o apagar.',
+  'Datos extra': 'Dados extra',
+  'Gastos de gestión': 'Despesas de gestão',
 };

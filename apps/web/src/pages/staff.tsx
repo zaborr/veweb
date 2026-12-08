@@ -302,7 +302,9 @@ function DeleteCard({ gbId, name }: { gbId: string; name: string }) {
     <Card>
       <h2 className="m-0 text-lg">{t('Borrar este GB')}</h2>
       <p className="m-0 text-sm text-ink-muted">
-        {t('Se borran su catálogo, ajustes, formas de pago y testings. Solo si no tiene pedidos; si los tiene, márcalo como terminado.')}
+        {t(
+          'Se borran su catálogo, ajustes, formas de pago y testings. Solo si no tiene pedidos; si los tiene, márcalo como terminado.',
+        )}
       </p>
       {open ? (
         <>
@@ -313,7 +315,12 @@ function DeleteCard({ gbId, name }: { gbId: string; name: string }) {
           />
           {remove.isError && <Notice tone="danger">{errorMessage(remove.error)}</Notice>}
           <div className="flex gap-2">
-            <Button tone="danger" disabled={typed.trim() !== name} busy={remove.isPending} onClick={() => remove.mutate()}>
+            <Button
+              tone="danger"
+              disabled={typed.trim() !== name}
+              busy={remove.isPending}
+              onClick={() => remove.mutate()}
+            >
               {t('Borrar para siempre')}
             </Button>
             <Button tone="secondary" onClick={() => setOpen(false)}>
@@ -546,7 +553,12 @@ function SettingsForm({ gb }: { gb: StaffGb }) {
               <button
                 type="button"
                 className="min-h-12 px-2 text-sm font-semibold text-danger"
-                onClick={() => set('checkoutFields', form.checkoutFields.filter((_, j) => j !== i))}
+                onClick={() =>
+                  set(
+                    'checkoutFields',
+                    form.checkoutFields.filter((_, j) => j !== i),
+                  )
+                }
               >
                 {t('Quitar')}
               </button>
