@@ -15,6 +15,7 @@ import { invitationRoutes } from './routes/invitations';
 import { customerOrderRoutes, staffSetupRoutes } from './routes/orders';
 import { customerPaymentRoutes, staffOrderRoutes } from './routes/payments';
 import { customerTestingRoutes, staffTestingRoutes } from './routes/testings';
+import { labRoutes } from './routes/labs';
 import { staffRoutes } from './routes/staff';
 
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
@@ -85,6 +86,7 @@ export function createApp(deps: Deps) {
   app.route('/staff', staffSetupRoutes());
   app.route('/staff', staffOrderRoutes());
   app.route('/staff', staffTestingRoutes());
+  app.route('/staff', labRoutes());
   app.route('/staff', staffBroadcastRoutes());
   app.route('/files', fileRoutes());
   app.route('/gbs', gbRoutes());

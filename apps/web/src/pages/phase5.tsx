@@ -1,4 +1,4 @@
-import { parseCents } from '@veweb/domain';
+import { formatCents, parseCents } from '@veweb/domain';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { getRouteApi, Link, useNavigate } from '@tanstack/react-router';
 import { useEffect, useState } from 'react';
@@ -336,6 +336,32 @@ function NewTestingForm({ gbId, onDone }: { gbId: string; onDone: () => void }) 
     feeMode: 'optional' as 'optional' | 'mandatory',
   });
   const [tiers, setTiers] = useState<{ name: string; cost: string }[]>([{ name: '', cost: '' }]);
+  const labs = useQuery({
+    queryKey: ['staff', 'labs'],
+    queryFn: () =>
+      api<{ labs: { id: string; name: string; tests: { name: string; costCents: number }[] }[] }>(
+        '/staff/labs',
+      ).then((r) => r.labs),
+  });
+  const queryClient = useQueryClient();
+  const saveLab = useMutation({
+    mutationFn: () =>
+      api('/staff/labs', {
+        body: {
+          name: form.labName,
+          tests: tiers
+            .filter((tier) => tier.name || tier.cost)
+            .map((item) => ({ name: item.name, costCents: parseCents(item.cost) ?? 0 })),
+        },
+      }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['staff', 'labs'] }),
+  });
+  const applyLab = (id: string) => {
+    const lab = labs.data?.find((l) => l.id === id);
+    if (!lab) return;
+    setForm((f) => ({ ...f, labName: lab.name }));
+    setTiers(lab.tests.map((x) => ({ name: x.name, cost: formatCents(x.costCents) })));
+  };
   const create = useMutation({
     mutationFn: () =>
       testingsApi.create(gbId, {
@@ -361,6 +387,19 @@ function NewTestingForm({ gbId, onDone }: { gbId: string; onDone: () => void }) 
         value={form.title}
         onChange={(e) => setForm({ ...form, title: e.target.value })}
       />
+      {(labs.data?.length ?? 0) > 0 && (
+        <label className="flex flex-col gap-1.5 text-[15px] font-semibold">
+          {t('Laboratorio guardado (opcional)')}
+          <select className={select} defaultValue="" onChange={(e) => applyLab(e.target.value)}>
+            <option value="">{t('Escribirlo a mano')}</option>
+            {labs.data?.map((l) => (
+              <option key={l.id} value={l.id}>
+                {l.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       <Field
         label={t('Laboratorio')}
         value={form.labName}
@@ -436,6 +475,16 @@ function NewTestingForm({ gbId, onDone }: { gbId: string; onDone: () => void }) 
       >
         {t('+ Añadir análisis')}
       </button>
+      <button
+        type="button"
+        className="min-h-11 self-start text-[15px] font-semibold text-action"
+        disabled={saveLab.isPending}
+        onClick={() => saveLab.mutate()}
+      >
+        {t('Guardar este laboratorio y sus precios para otros testings')}
+      </button>
+      {saveLab.isSuccess && <Notice tone="ok">{t('Laboratorio guardado.')}</Notice>}
+      {saveLab.isError && <Notice tone="danger">{errorMessage(saveLab.error)}</Notice>}
       {create.isError && <Notice tone="danger">{errorMessage(create.error)}</Notice>}
       <Button busy={create.isPending} className="self-start" onClick={() => create.mutate()}>
         {t('Crear testing')}
