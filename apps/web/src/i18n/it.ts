@@ -862,4 +862,7 @@ export const it: Record<string, string> = {
   'Escribe «{name}» para confirmar': 'Scrivi «{name}» per confermare',
   'Borrar para siempre': 'Elimina per sempre',
   'Borrar el GB…': 'Elimina il GB…',
+  "← {name}": "← {name}",
+  "En el bote: {a}": "Nella cassa: {a}",
+  "Ver los testings →": "Vedi i testing →",
 };

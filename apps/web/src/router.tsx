@@ -6,7 +6,7 @@ import { StaffShell } from './components/StaffShell';
 import { Card } from './components/ui';
 import { meQuery } from './features/auth/session';
 import { AdminPage } from './pages/admin';
-import { CatalogPage, HomePage } from './pages/customer';
+import { CatalogPage, ProductPage, HomePage } from './pages/customer';
 import { CartsPage, CheckoutPage, OrderPage, OrdersPage, PayPage } from './pages/orders';
 import { OrderChangePage } from './pages/orderChange';
 import { InvitationsPage } from './pages/invitations';
@@ -162,6 +162,11 @@ const orderChangeRoute = createRoute({
   getParentRoute: () => appLayout,
   path: '/pedidos/$id/cambiar',
   component: OrderChangePage,
+});
+const productRoute = createRoute({
+  getParentRoute: () => appLayout,
+  path: '/gb/$slug/producto/$productId',
+  component: ProductPage,
 });
 const testingsRoute = createRoute({
   getParentRoute: () => appLayout,
@@ -323,6 +328,7 @@ const routeTree = rootRoute.addChildren([
     payRoute,
     orderChangeRoute,
     testingsRoute,
+    productRoute,
     inboxRoute,
     accountRoute,
   ]),

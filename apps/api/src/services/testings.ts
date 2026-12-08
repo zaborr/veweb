@@ -77,6 +77,7 @@ export async function testingsForCustomer(deps: Deps, account: Account, gb: Gb) 
       id: t.id,
       title: t.title,
       labName: t.labName,
+      productId: t.productId,
       description: t.description,
       feeCents: t.feeCents,
       feeMode: t.feeMode,
