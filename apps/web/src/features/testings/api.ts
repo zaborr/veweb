@@ -54,8 +54,10 @@ export interface StaffTesting {
 
 export interface TestingInput {
   title: string;
+  titleEn?: string;
   labName: string;
   description: string;
+  descriptionEn?: string;
   productId: string | null;
   feeCents: number;
   feeMode: 'mandatory' | 'optional';

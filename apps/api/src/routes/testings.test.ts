@@ -258,4 +258,20 @@ describe.skipIf(!TEST_DATABASE_URL)('testings', () => {
     ]);
     expect((await ctx.admin.call('POST', '/staff/labs', { name: 'Vacío', tests: [] })).status).toBe(400);
   });
+
+  it('shows English texts in other languages, and lists reports for superadmins', async () => {
+    const ctx = await setup();
+    await ctx.admin.call('PATCH', `/staff/gbs/${ctx.gb.id}/testings/${ctx.testing.id}`, {
+      titleEn: 'Product A testing',
+    });
+    await createAccount(t, 'ana@example.com');
+    const ana = await signedIn(t, 'ana@example.com');
+    const list = (await ana.call('GET', '/gbs/diciembre/testings', undefined, { 'x-lang': 'it' })).body
+      ?.testings;
+    expect(list[0].title).toBe('Product A testing');
+    expect((await ana.call('GET', '/gbs/diciembre/testings')).body?.testings[0].title).toBe(
+      'Testing de Producto A',
+    );
+    expect((await ctx.admin.call('GET', '/admin/reports')).body?.reports).toEqual([]);
+  });
 });

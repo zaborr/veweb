@@ -826,18 +826,19 @@ export function StaffSetupPage() {
   const refresh = () => queryClient.invalidateQueries({ queryKey: ['staff', 'gb', id] });
   const currency = gb.data?.currency ?? 'USD';
 
-  const [zone, setZone] = useState({ name: '', price: '', freeFrom: '' });
+  const [zone, setZone] = useState({ name: '', nameEn: '', price: '', freeFrom: '' });
   const addZone = useMutation({
     mutationFn: () =>
       api(`/staff/gbs/${id}/zones`, {
         body: {
           name: zone.name,
+          nameEn: zone.nameEn,
           priceCents: parseCents(zone.price) ?? 0,
           freeFromCents: zone.freeFrom ? parseCents(zone.freeFrom) : null,
         },
       }),
     onSuccess: async () => {
-      setZone({ name: '', price: '', freeFrom: '' });
+      setZone({ name: '', nameEn: '', price: '', freeFrom: '' });
       await refresh();
     },
   });
@@ -853,6 +854,8 @@ export function StaffSetupPage() {
     address: '',
     name: '',
     instructions: '',
+    nameEn: '',
+    instructionsEn: '',
   });
   const addMethod = useMutation({
     mutationFn: () =>
@@ -860,10 +863,16 @@ export function StaffSetupPage() {
         body:
           kind === 'crypto'
             ? { kind, chain: method.chain, token: method.token, address: method.address }
-            : { kind, name: method.name, instructions: method.instructions },
+            : {
+                kind,
+                name: method.name,
+                instructions: method.instructions,
+                nameEn: method.nameEn,
+                instructionsEn: method.instructionsEn,
+              },
       }),
     onSuccess: async () => {
-      setMethod({ ...method, address: '', name: '', instructions: '' });
+      setMethod({ ...method, address: '', name: '', instructions: '', nameEn: '', instructionsEn: '' });
       await refresh();
     },
   });
@@ -903,6 +912,12 @@ export function StaffSetupPage() {
             placeholder={t('España')}
             value={zone.name}
             onChange={(e) => setZone({ ...zone, name: e.target.value })}
+          />
+          <Field
+            label={t('En inglés (opcional)')}
+            placeholder="Spain"
+            value={zone.nameEn}
+            onChange={(e) => setZone({ ...zone, nameEn: e.target.value })}
           />
           <div className="grid grid-cols-2 gap-3">
             <Field
@@ -993,6 +1008,17 @@ export function StaffSetupPage() {
                 label={t('Cómo se paga')}
                 value={method.instructions}
                 onChange={(e) => setMethod({ ...method, instructions: e.target.value })}
+              />
+              <Field
+                label={t('Nombre en inglés (opcional)')}
+                placeholder="Bank transfer"
+                value={method.nameEn}
+                onChange={(e) => setMethod({ ...method, nameEn: e.target.value })}
+              />
+              <Field
+                label={t('Cómo se paga, en inglés (opcional)')}
+                value={method.instructionsEn}
+                onChange={(e) => setMethod({ ...method, instructionsEn: e.target.value })}
               />
             </>
           )}

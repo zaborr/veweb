@@ -329,8 +329,10 @@ function NewTestingForm({ gbId, onDone }: { gbId: string; onDone: () => void }) 
   const catalog = useQuery(staffCatalogQuery(gbId));
   const [form, setForm] = useState({
     title: '',
+    titleEn: '',
     labName: '',
     description: '',
+    descriptionEn: '',
     productId: '',
     fee: '',
     feeMode: 'optional' as 'optional' | 'mandatory',
@@ -366,8 +368,10 @@ function NewTestingForm({ gbId, onDone }: { gbId: string; onDone: () => void }) 
     mutationFn: () =>
       testingsApi.create(gbId, {
         title: form.title,
+        titleEn: form.titleEn,
         labName: form.labName,
         description: form.description,
+        descriptionEn: form.descriptionEn,
         productId: form.productId || null,
         feeCents: parseCents(form.fee) ?? 0,
         feeMode: form.feeMode,
@@ -410,6 +414,23 @@ function NewTestingForm({ gbId, onDone }: { gbId: string; onDone: () => void }) 
         value={form.description}
         onChange={(e) => setForm({ ...form, description: e.target.value })}
       />
+      <details className="rounded-[12px] border border-line p-3">
+        <summary className="min-h-11 cursor-pointer content-center text-[15px] font-semibold">
+          {t('Versión en inglés (opcional)')}
+        </summary>
+        <div className="mt-2 flex flex-col gap-3">
+          <Field
+            label={t('Título en inglés')}
+            value={form.titleEn}
+            onChange={(e) => setForm({ ...form, titleEn: e.target.value })}
+          />
+          <Field
+            label={t('Explicación en inglés')}
+            value={form.descriptionEn}
+            onChange={(e) => setForm({ ...form, descriptionEn: e.target.value })}
+          />
+        </div>
+      </details>
       <label className="flex flex-col gap-1.5 text-[15px] font-semibold">
         {t('Producto')}
         <select

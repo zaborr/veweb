@@ -1,5 +1,5 @@
-import { accounts, gbAdmins, gbs, platformSettings } from '@veweb/db';
-import { and, asc, eq } from 'drizzle-orm';
+import { accounts, gbAdmins, gbs, platformSettings, testingReports, testings } from '@veweb/db';
+import { and, asc, desc, eq } from 'drizzle-orm';
 import { Hono } from 'hono';
 import { z } from 'zod';
 import { requireSuperadmin } from '../auth/guards';
@@ -115,6 +115,26 @@ export function adminRoutes() {
     await deps.db.delete(gbAdmins).where(and(eq(gbAdmins.gbId, gb.id), eq(gbAdmins.accountId, accountId)));
     await audit(deps, actor, 'gb.admin.remove', { gbId: gb.id, type: 'account', id: accountId });
     return c.body(null, 204);
+  });
+
+  /** Every lab report on the platform, newest first. */
+  app.get('/reports', async (c) => {
+    const rows = await c
+      .get('deps')
+      .db.select({
+        fileId: testingReports.fileId,
+        createdAt: testingReports.createdAt,
+        testing: testings.title,
+        lab: testings.labName,
+        gbId: gbs.id,
+        gbName: gbs.name,
+      })
+      .from(testingReports)
+      .innerJoin(testings, eq(testings.id, testingReports.testingId))
+      .innerJoin(gbs, eq(gbs.id, testings.gbId))
+      .orderBy(desc(testingReports.createdAt))
+      .limit(500);
+    return c.json({ reports: rows });
   });
 
   /** Organisers: may create GBs and run them with their team. */

@@ -903,4 +903,10 @@ export const pt: Record<string, string> = {
   'Ver los pasos →': 'Ver os passos →',
   'Ya lo sé': 'Já sei',
   'Cómo funciona →': 'Como funciona →',
+  'Nombre en inglés (opcional)': 'Nome em inglês (opcional)',
+  'Cómo se paga, en inglés (opcional)': 'Como se paga, em inglês (opcional)',
+  'Título en inglés': 'Título em inglês',
+  'Explicación en inglés': 'Explicação em inglês',
+  'Informes de laboratorio': 'Relatórios de laboratório',
+  Descargar: 'Descarregar',
 };

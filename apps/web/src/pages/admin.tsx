@@ -3,10 +3,54 @@ import { Link } from '@tanstack/react-router';
 import { useState } from 'react';
 import { Badge, Button, Card, Field, Notice } from '../components/ui';
 import { adminApi, staffGbsQuery, STATUS_LABEL } from '../features/gbs/api';
-import { errorMessage } from '../lib/api';
+import { api, errorMessage } from '../lib/api';
+import { day } from '../lib/format';
 import { AccessListCard } from './staff';
 import { EmailAdder, GbAdmins } from '../components/Team';
 import { t } from '../i18n';
+
+/** Every lab report on the platform, newest first. */
+function ReportsCard() {
+  const reports = useQuery({
+    queryKey: ['admin', 'reports'],
+    queryFn: () =>
+      api<{
+        reports: {
+          fileId: string;
+          createdAt: string;
+          testing: string;
+          lab: string;
+          gbId: string;
+          gbName: string;
+        }[];
+      }>('/admin/reports').then((r) => r.reports),
+  });
+  return (
+    <Card>
+      <h2 className="m-0 text-lg">{t('Informes de laboratorio')}</h2>
+      {reports.data?.length === 0 && <p className="m-0 text-ink-muted">{t('Ninguno todavía.')}</p>}
+      <ul className="m-0 flex list-none flex-col gap-2 p-0">
+        {reports.data?.map((r) => (
+          <li key={r.fileId} className="flex flex-wrap items-center justify-between gap-2 text-[15px]">
+            <span className="min-w-0">
+              <strong>{r.testing}</strong>
+              <span className="block text-sm text-ink-muted">
+                {r.gbName} · {r.lab} · {day(r.createdAt)}
+              </span>
+            </span>
+            <a
+              href={`/api/staff/gbs/${r.gbId}/reports/${r.fileId}`}
+              className="font-semibold text-action"
+              download
+            >
+              {t('Descargar')}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </Card>
+  );
+}
 
 export function AdminPage() {
   const queryClient = useQueryClient();
@@ -203,6 +247,7 @@ export function AdminPage() {
           />
         </Card>
         <AccessListCard gbId={null} kind="vip" help={t('VIP en todos los GB.')} />
+        <ReportsCard />
         <AccessListCard gbId={null} kind="blocked" help={t('No ven ningún GB.')} />
       </div>
     </>

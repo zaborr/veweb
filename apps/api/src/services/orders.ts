@@ -128,6 +128,7 @@ export async function cartOf(deps: Deps, account: Account, gb: Gb) {
     zones: zones.map((z) => ({
       id: z.id,
       name: z.name,
+      nameEn: z.nameEn,
       priceCents: z.priceCents,
       freeFromCents: z.freeFromCents,
     })),
@@ -161,6 +162,7 @@ export function cartFor(cart: Awaited<ReturnType<typeof cartOf>>, lang: Lang) {
       ...item,
       productName: localized(lang, item.productName, productNameEn),
     })),
+    zones: cart.zones.map(({ nameEn, ...zone }) => ({ ...zone, name: localized(lang, zone.name, nameEn) })),
     terms: cart.terms && {
       text: localized(lang, cart.terms.text, cart.terms.textEn),
       version: cart.terms.version,
@@ -378,7 +380,9 @@ type OrderRow = typeof orders.$inferSelect;
 /** Everything about one order, for its customer or its GB's admins. */
 export async function orderView(deps: Deps, order: OrderRow, withPaymentMethods: boolean, lang: Lang = 'es') {
   const items = await deps.db.select().from(orderItems).where(eq(orderItems.orderId, order.id));
-  const methods = withPaymentMethods ? (await methodsOf(deps, order.gbId, true)).map(publicMethod) : [];
+  const methods = withPaymentMethods
+    ? (await methodsOf(deps, order.gbId, true)).map((m) => publicMethod(m, lang))
+    : [];
   const [gb] = await deps.db.select().from(gbs).where(eq(gbs.id, order.gbId));
   return {
     id: order.id,
