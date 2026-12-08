@@ -317,4 +317,6 @@ export const it: Record<string, string> = {
   'Te descontamos la unidad del pedido #{number}.': "Ti abbiamo scontato l'unità dall'ordine #{number}.",
   'Testing cancelado': 'Testing annullato',
   'Unidad donada al laboratorio': 'Unità donata al laboratorio',
+  "Escribe el nombre del análisis.": "Scrivi il nome dell'analisi.",
+  "Este laboratorio no existe.": "Questo laboratorio non esiste.",
 };

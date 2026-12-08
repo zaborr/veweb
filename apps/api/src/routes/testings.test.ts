@@ -245,4 +245,17 @@ describe.skipIf(!TEST_DATABASE_URL)('testings', () => {
     expect(refunds).toEqual([expect.objectContaining({ reason: 'cancelled', owedCents: 1000 })]);
     expect((await ana.browser.call('GET', '/inbox')).body?.messages[0].body).toBe('No llega');
   });
+
+  it('keeps labs with their tests and prices for the next testing', async () => {
+    const ctx = await setup();
+    const saved = await ctx.admin.call('POST', '/staff/labs', {
+      name: 'Lab X',
+      tests: [{ name: 'Pureza', costCents: 2000 }],
+    });
+    expect(saved.status).toBe(201);
+    expect((await ctx.admin.call('GET', '/staff/labs')).body?.labs).toEqual([
+      { id: saved.body?.lab.id, name: 'Lab X', tests: [{ name: 'Pureza', costCents: 2000 }] },
+    ]);
+    expect((await ctx.admin.call('POST', '/staff/labs', { name: 'Vacío', tests: [] })).status).toBe(400);
+  });
 });

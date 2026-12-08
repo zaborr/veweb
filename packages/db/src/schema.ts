@@ -762,3 +762,12 @@ export const broadcasts = pgTable('broadcasts', {
   sentBy: uuid().references(() => accounts.id, { onDelete: 'set null' }),
   createdAt: createdAt(),
 });
+
+/** Labs kept with their tests and prices, to fill a new testing in one go. Shared by every GB. */
+export const labs = pgTable('labs', {
+  id: uuid().primaryKey().defaultRandom(),
+  name: text().notNull(),
+  tests: jsonb().$type<{ name: string; costCents: number }[]>().notNull(),
+  createdBy: uuid().references(() => accounts.id, { onDelete: 'set null' }),
+  createdAt: createdAt(),
+});
