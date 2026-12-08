@@ -368,7 +368,11 @@ export async function copyProducts(db: Db, fromGbId: string, toGbId: string, pro
         .returning();
       const own = tiers
         .filter((t) => t.variantId === v.id)
-        .map((t) => ({ variantId: variant!.id, minQuantity: t.minQuantity, unitPriceCents: t.unitPriceCents }));
+        .map((t) => ({
+          variantId: variant!.id,
+          minQuantity: t.minQuantity,
+          unitPriceCents: t.unitPriceCents,
+        }));
       if (own.length > 0) await db.insert(priceTiers).values(own);
     }
   }
@@ -419,15 +423,13 @@ export async function duplicateGb(deps: Deps, actor: Account, gb: Gb, name: stri
     }
     const team = await tx.select().from(gbAdmins).where(eq(gbAdmins.gbId, gb.id));
     if (team.length > 0) {
-      await tx
-        .insert(gbAdmins)
-        .values(
-          team.map((a) => ({
-            gbId: copy.id,
-            accountId: a.accountId,
-            addedBy: actor.isRoot ? null : actor.id,
-          })),
-        );
+      await tx.insert(gbAdmins).values(
+        team.map((a) => ({
+          gbId: copy.id,
+          accountId: a.accountId,
+          addedBy: actor.isRoot ? null : actor.id,
+        })),
+      );
     }
     const lists = await tx.select().from(accessEntries).where(eq(accessEntries.gbId, gb.id));
     if (lists.length > 0) {
