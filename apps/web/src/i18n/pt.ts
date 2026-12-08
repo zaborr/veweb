@@ -877,8 +877,9 @@ export const pt: Record<string, string> = {
   'Avisadas {n} personas.': 'Avisadas {n} pessoas.',
   'Descontar la unidad donada de su pedido': 'Descontar a unidade doada da sua encomenda',
   'Unidad donada descontada de su pedido.': 'Unidade doada descontada da sua encomenda.',
-  "Laboratorio guardado (opcional)": "Laboratório guardado (opcional)",
-  "Escribirlo a mano": "Escrevê-lo à mão",
-  "Guardar este laboratorio y sus precios para otros testings": "Guardar este laboratório e os seus preços para outros testings",
-  "Laboratorio guardado.": "Laboratório guardado.",
+  'Laboratorio guardado (opcional)': 'Laboratório guardado (opcional)',
+  'Escribirlo a mano': 'Escrevê-lo à mão',
+  'Guardar este laboratorio y sus precios para otros testings':
+    'Guardar este laboratório e os seus preços para outros testings',
+  'Laboratorio guardado.': 'Laboratório guardado.',
 };

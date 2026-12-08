@@ -876,8 +876,9 @@ export const en: Record<string, string> = {
   'Avisadas {n} personas.': '{n} people notified.',
   'Descontar la unidad donada de su pedido': 'Take the donated unit off their order',
   'Unidad donada descontada de su pedido.': 'Donated unit taken off their order.',
-  "Laboratorio guardado (opcional)": "Saved lab (optional)",
-  "Escribirlo a mano": "Type it by hand",
-  "Guardar este laboratorio y sus precios para otros testings": "Save this lab and its prices for other testings",
-  "Laboratorio guardado.": "Lab saved.",
+  'Laboratorio guardado (opcional)': 'Saved lab (optional)',
+  'Escribirlo a mano': 'Type it by hand',
+  'Guardar este laboratorio y sus precios para otros testings':
+    'Save this lab and its prices for other testings',
+  'Laboratorio guardado.': 'Lab saved.',
 };

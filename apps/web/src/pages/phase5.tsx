@@ -339,9 +339,9 @@ function NewTestingForm({ gbId, onDone }: { gbId: string; onDone: () => void }) 
   const labs = useQuery({
     queryKey: ['staff', 'labs'],
     queryFn: () =>
-      api<{ labs: { id: string; name: string; tests: { name: string; costCents: number }[] }[] }>('/staff/labs').then(
-        (r) => r.labs,
-      ),
+      api<{ labs: { id: string; name: string; tests: { name: string; costCents: number }[] }[] }>(
+        '/staff/labs',
+      ).then((r) => r.labs),
   });
   const queryClient = useQueryClient();
   const saveLab = useMutation({
