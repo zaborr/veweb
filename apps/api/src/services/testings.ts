@@ -472,7 +472,7 @@ export async function remindAboutTesting(deps: Deps, gb: Gb, testing: Testing, a
       .innerJoin(orders, eq(orders.id, testingEntries.orderId))
       .where(and(eq(testingEntries.testingId, testing.id), ne(orders.status, 'cancelled')));
     const inIt = new Set(joined.map((j) => j.accountId));
-    ids = buyers.map((b) => b.accountId).filter((id) => !inIt.has(id));
+    ids = buyers.map((b) => b.accountId).filter((id): id is string => Boolean(id) && !inIt.has(id));
     await notify(deps, ids, {
       title: msg('Hay un testing de lo que has comprado: {title}', { title: testing.title }),
       body: msg('Apúntate para que se haga cuanto antes.'),
@@ -486,13 +486,20 @@ export async function remindAboutTesting(deps: Deps, gb: Gb, testing: Testing, a
     .innerJoin(orders, eq(orders.id, testingEntries.orderId))
     .where(and(eq(testingEntries.testingId, testing.id), ne(orders.status, 'cancelled')));
   if (audience === 'unpaid') {
-    ids = [...new Set(rows.filter((r) => !(PAID as readonly string[]).includes(r.status)).map((r) => r.accountId))];
-    await notify(deps, ids.filter(Boolean) as string[], {
+    ids = [
+      ...new Set(
+        rows
+          .filter((r) => !(PAID as readonly string[]).includes(r.status))
+          .map((r) => r.accountId)
+          .filter((id): id is string => Boolean(id)),
+      ),
+    ];
+    await notify(deps, ids, {
       title: msg('Te falta pagar tu parte de {title}', { title: testing.title }),
       link,
     });
   } else {
-    ids = [...new Set(rows.map((r) => r.accountId))].filter(Boolean) as string[];
+    ids = [...new Set(rows.map((r) => r.accountId).filter((id): id is string => Boolean(id)))];
     const pot = (await potOf(deps, [testing.id])).get(testing.id) ?? 0;
     await notify(deps, ids, {
       title: msg('Faltan {missing} para {title}', {
