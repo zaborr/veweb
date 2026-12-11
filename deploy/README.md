@@ -121,6 +121,19 @@ their payments, every transaction id already used, testings with their
 entries and kept reports, accepted terms, the banner and the retention days.
 It prints what it could not copy.
 
+### Copying one GB later
+
+When veweb is already in use and the bot still has a GB running, copy only
+that GB with its address in the bot (the error lists them if it is wrong).
+Accounts already in veweb are reused. If the GB came in the first copy,
+`--replace` puts the bot's current state in its place; it refuses if anyone
+already ordered in it on the web.
+
+```sh
+docker compose run --rm worker node_modules/.bin/tsx tools/migrate-bot/src/index.ts --gb <address>
+docker compose run --rm worker node_modules/.bin/tsx tools/migrate-bot/src/index.ts --gb <address> --replace --write
+```
+
 To start again from nothing (for example after a trial copy), `docker compose
 down -v` deletes veweb's database and uploads; the bot is not touched.
 
