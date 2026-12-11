@@ -1,17 +1,22 @@
 import { createDb, createPool } from '@veweb/db';
 import { readBot } from './source';
 import { planMigration } from './transform';
+import { applyGb, onlyGb } from './single';
 import { applyPlan, assertEmpty } from './write';
 
 /**
- * Copies the bot's data into an empty veweb, once.
+ * Copies the bot's data into an empty veweb, once; or one GB into a veweb in use.
  *
  *   BOT_DATABASE_URL=… DATABASE_URL=… UPLOADS_DIR=… npm run migrate-bot            (only shows what it would copy)
  *   BOT_DATABASE_URL=… DATABASE_URL=… UPLOADS_DIR=… npm run migrate-bot -- --write  (copies)
+ *   … npm run migrate-bot -- --gb <address> [--replace] [--write]                  (only that GB)
  *
  * The bot's database is only read, in one snapshot.
  */
 const write = process.argv.includes('--write');
+const gbIndex = process.argv.indexOf('--gb');
+const onlySlug = gbIndex >= 0 ? process.argv[gbIndex + 1] : undefined;
+const replace = process.argv.includes('--replace');
 const botUrl = process.env.BOT_DATABASE_URL;
 const targetUrl = process.env.DATABASE_URL;
 const uploadsDir = process.env.UPLOADS_DIR ?? './uploads';
@@ -25,8 +30,9 @@ const targetPool = createPool(targetUrl, 2);
 try {
   const bot = await readBot(botPool);
   const db = createDb(targetPool);
-  await assertEmpty(db);
-  const plan = planMigration(bot, new Date());
+  if (!onlySlug) await assertEmpty(db);
+  const full = planMigration(bot, new Date());
+  const plan = onlySlug ? onlyGb(full, onlySlug) : full;
 
   const counts: Record<string, number> = {
     accounts: plan.accounts.length,
@@ -55,6 +61,12 @@ try {
 
   if (!write) {
     console.info('\nNothing written. Run again with --write to copy.');
+  } else if (onlySlug) {
+    const done = await applyGb(db, plan, uploadsDir, replace);
+    console.info(
+      `\nCopied «${onlySlug}»${done.replaced ? ' (replacing the old copy)' : ''}: ` +
+        `${done.reused} accounts already in veweb, ${done.created} new ones waiting to be claimed.`,
+    );
   } else {
     await applyPlan(db, plan, uploadsDir);
     console.info('\nCopied. Accounts are waiting to be claimed: with the bot web username and password,');

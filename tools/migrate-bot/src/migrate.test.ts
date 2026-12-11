@@ -27,6 +27,7 @@ import pg from 'pg';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { readBot } from './source';
 import { chainOf, hashKeys, NEVER_CANCEL_HOURS, planMigration, SINGLE_VARIANT } from './transform';
+import { applyGb, onlyGb } from './single';
 import { applyPlan } from './write';
 
 const url = process.env.TEST_DATABASE_URL;
@@ -373,6 +374,31 @@ describe.skipIf(!url)('copy from the bot', () => {
     expect(await readFile(join(uploads, file!.storageKey))).toEqual(PDF);
     const [settings] = await db.select().from(platformSettings);
     expect(settings).toMatchObject({ banner: 'Usad la web', retentionDays: 45 });
+  });
+
+  it('copies one GB into a veweb in use, reusing the accounts already there', async () => {
+    await migrate();
+    const before = await db.select().from(accounts);
+    const part = onlyGb(planMigration(await readBot(botPool), new Date()), 'mi-gb');
+    // Already there from the first copy: only replaced when asked.
+    await expect(applyGb(db, part, uploads, false)).rejects.toThrow(/--replace/);
+    const done = await applyGb(
+      db,
+      onlyGb(planMigration(await readBot(botPool), new Date()), 'mi-gb'),
+      uploads,
+      true,
+    );
+    expect(done).toMatchObject({ created: 0, replaced: true });
+    expect((await db.select().from(accounts)).length).toBe(before.length);
+    const all = await db.select().from(gbs).orderBy(asc(gbs.name));
+    expect(all.map((g) => g.slug)).toEqual(['mi-gb', 'mi-gb-2']);
+    // Its orders are there once, pointing to the same accounts.
+    const [gb] = all;
+    const theirs = await db.select().from(orders).where(eq(orders.gbId, gb!.id));
+    expect(theirs.length).toBeGreaterThan(0);
+    const ids = new Set(before.map((a) => a.id));
+    expect(theirs.every((o) => !o.accountId || ids.has(o.accountId))).toBe(true);
+    expect(() => onlyGb(part, 'nope')).toThrow(/Its GBs/);
   });
 
   it('refuses to copy twice', async () => {
