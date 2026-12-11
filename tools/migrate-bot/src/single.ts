@@ -116,9 +116,7 @@ async function reuseAccounts(db: Database, part: Plan): Promise<number> {
   const names = part.accounts.map((a) => a.legacyUsername).filter((n): n is string => Boolean(n));
   const emails = part.accounts.map((a) => a.email).filter((e): e is string => Boolean(e));
   const existing = [
-    ...(names.length
-      ? await db.select().from(accounts).where(inArray(accounts.legacyUsername, names))
-      : []),
+    ...(names.length ? await db.select().from(accounts).where(inArray(accounts.legacyUsername, names)) : []),
     ...(emails.length ? await db.select().from(accounts).where(inArray(accounts.email, emails)) : []),
   ];
   const swap = new Map<string, string>();
@@ -158,10 +156,7 @@ export async function applyGb(
     );
   }
   if (already) {
-    const theirs = await db
-      .select({ legacy: orders.legacy })
-      .from(orders)
-      .where(eq(orders.gbId, already.id));
+    const theirs = await db.select({ legacy: orders.legacy }).from(orders).where(eq(orders.gbId, already.id));
     if (theirs.some((o) => !o.legacy)) {
       throw new Error(`«${gb.slug}» has orders made on the web: it is not replaced.`);
     }
@@ -190,7 +185,8 @@ export async function applyGb(
       if (part.accounts.length) await tx.insert(accounts).values(part.accounts);
       await tx.insert(gbs).values(part.gbs);
       if (part.gbAdmins.length) await tx.insert(gbAdmins).values(part.gbAdmins).onConflictDoNothing();
-      if (part.accessEntries.length) await tx.insert(accessEntries).values(part.accessEntries).onConflictDoNothing();
+      if (part.accessEntries.length)
+        await tx.insert(accessEntries).values(part.accessEntries).onConflictDoNothing();
       if (part.files.length) {
         await tx
           .insert(files)
@@ -207,7 +203,8 @@ export async function applyGb(
       if (part.orderItems.length) await tx.insert(orderItems).values(part.orderItems);
       if (part.payments.length) await tx.insert(payments).values(part.payments);
       // A hash already blocked (by the first copy) stays blocked.
-      if (part.usedTxHashes.length) await tx.insert(usedTxHashes).values(part.usedTxHashes).onConflictDoNothing();
+      if (part.usedTxHashes.length)
+        await tx.insert(usedTxHashes).values(part.usedTxHashes).onConflictDoNothing();
       if (part.testings.length) await tx.insert(testings).values(part.testings);
       if (part.testingEntries.length) await tx.insert(testingEntries).values(part.testingEntries);
       if (part.testingReports.length) await tx.insert(testingReports).values(part.testingReports);

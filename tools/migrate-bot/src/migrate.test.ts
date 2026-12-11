@@ -382,7 +382,12 @@ describe.skipIf(!url)('copy from the bot', () => {
     const part = onlyGb(planMigration(await readBot(botPool), new Date()), 'mi-gb');
     // Already there from the first copy: only replaced when asked.
     await expect(applyGb(db, part, uploads, false)).rejects.toThrow(/--replace/);
-    const done = await applyGb(db, onlyGb(planMigration(await readBot(botPool), new Date()), 'mi-gb'), uploads, true);
+    const done = await applyGb(
+      db,
+      onlyGb(planMigration(await readBot(botPool), new Date()), 'mi-gb'),
+      uploads,
+      true,
+    );
     expect(done).toMatchObject({ created: 0, replaced: true });
     expect((await db.select().from(accounts)).length).toBe(before.length);
     const all = await db.select().from(gbs).orderBy(asc(gbs.name));
