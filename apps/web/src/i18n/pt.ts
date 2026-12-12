@@ -909,4 +909,10 @@ export const pt: Record<string, string> = {
   'Explicación en inglés': 'Explicação em inglês',
   'Informes de laboratorio': 'Relatórios de laboratório',
   Descargar: 'Descarregar',
+  'Ordenar por': 'Ordenar por',
+  'Buscar producto': 'Procurar produto',
+  'Orden del GB': 'Ordem do GB',
+  'De la A a la Z': 'De A a Z',
+  'Más baratos primero': 'Mais baratos primeiro',
+  'Ningún producto coincide con «{a}».': 'Nenhum produto corresponde a «{a}».',
 };

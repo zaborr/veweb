@@ -11,6 +11,7 @@ import {
   type PublicGb,
   type Tier,
 } from '../features/gbs/api';
+import { filterCatalog, type CatalogOrder } from '../features/gbs/catalogFilter';
 import { cartQuery, ordersApi, ordersQuery } from '../features/orders/api';
 import { customerTestingsQuery } from '../features/testings/api';
 import { HowItWorksCard } from './howItWorks';
@@ -364,13 +365,16 @@ export function CatalogPage() {
     },
   });
   const [category, setCategory] = useState<string | null>(null);
+  const [search, setSearch] = useState('');
+  const [order, setOrder] = useState<CatalogOrder>('gb');
   const inCart = (variantId: string) =>
     cart.data?.items.find((i) => i.variantId === variantId)?.quantity ?? 0;
 
   if (gb.isError) return <Notice tone="danger">{errorMessage(gb.error)}</Notice>;
   if (!gb.data) return <p className="m-0 text-ink-muted">{t('Cargando…')}</p>;
   const currency = gb.data.currency;
-  const products = (catalog.data?.products ?? []).filter((p) => !category || p.categoryId === category);
+  const allProducts = catalog.data?.products ?? [];
+  const products = filterCatalog(allProducts, { category, search, order });
 
   return (
     <>
@@ -414,10 +418,35 @@ export function CatalogPage() {
         </div>
       )}
 
+      {allProducts.length > 1 && (
+        <div className="flex flex-wrap gap-2">
+          <input
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder={t('Buscar producto')}
+            aria-label={t('Buscar producto')}
+            className="min-h-12 min-w-0 flex-1 basis-56 rounded-[var(--radius-control)] border border-[#9ca3af] bg-surface px-3.5 text-base"
+          />
+          <select
+            value={order}
+            onChange={(e) => setOrder(e.target.value as CatalogOrder)}
+            aria-label={t('Ordenar por')}
+            className="min-h-12 rounded-[var(--radius-control)] border border-[#9ca3af] bg-surface px-3 text-base"
+          >
+            <option value="gb">{t('Orden del GB')}</option>
+            <option value="name">{t('De la A a la Z')}</option>
+            <option value="price">{t('Más baratos primero')}</option>
+          </select>
+        </div>
+      )}
+
       {catalog.isPending && <p className="m-0 text-ink-muted">{t('Cargando productos…')}</p>}
       {catalog.data && products.length === 0 && (
         <Card>
-          <p className="m-0">{t('Aún no hay productos aquí.')}</p>
+          <p className="m-0">
+            {search.trim() ? t('Ningún producto coincide con «{a}».', { a: search.trim() }) : t('Aún no hay productos aquí.')}
+          </p>
         </Card>
       )}
       <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
