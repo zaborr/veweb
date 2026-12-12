@@ -7,6 +7,9 @@
 # the real visitor's address and limits sign-in attempts with it.
 {
 	admin off
+	# With an address, Caddy also asks ZeroSSL when Let's Encrypt refuses, as
+	# it does for free shared domains that hit its weekly limit.
+	email {$ACME_EMAIL}
 }
 
 # Other sites on this server (the bot while it runs: compose.gbbot.yml).

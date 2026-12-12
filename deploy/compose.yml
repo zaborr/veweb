@@ -96,6 +96,7 @@ services:
       - api
     environment:
       SITE_ADDRESS: ${SITE_ADDRESS:-:80}
+      ACME_EMAIL: ${ACME_EMAIL:-${ROOT_ADMIN_EMAIL:-admin@example.org}}
     ports:
       - '80:80'
       - '443:443'
