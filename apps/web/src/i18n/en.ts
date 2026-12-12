@@ -908,4 +908,10 @@ export const en: Record<string, string> = {
   'Explicación en inglés': 'Explanation in English',
   'Informes de laboratorio': 'Lab reports',
   Descargar: 'Download',
+  'Buscar producto': 'Search products',
+  'Orden del GB': 'GB order',
+  'De la A a la Z': 'A to Z',
+  'Más baratos primero': 'Cheapest first',
+  'Ningún producto coincide con «{a}».': 'No product matches “{a}”.',
+  'Ordenar por': 'Sort by',
 };
