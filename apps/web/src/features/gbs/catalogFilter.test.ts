@@ -34,8 +34,12 @@ describe('filterCatalog', () => {
   });
 
   it('finds words anywhere, ignoring case and accents', () => {
-    expect(filterCatalog(list, { ...all, search: 'acido' }).map((p) => p.name)).toEqual(['Ácido hialurónico']);
-    expect(filterCatalog(list, { ...all, search: 'viales' }).map((p) => p.name)).toEqual(['Ácido hialurónico']);
+    expect(filterCatalog(list, { ...all, search: 'acido' }).map((p) => p.name)).toEqual([
+      'Ácido hialurónico',
+    ]);
+    expect(filterCatalog(list, { ...all, search: 'viales' }).map((p) => p.name)).toEqual([
+      'Ácido hialurónico',
+    ]);
     expect(filterCatalog(list, { ...all, search: 'bpc 5 mg' }).map((p) => p.name)).toEqual(['BPC-157']);
     expect(filterCatalog(list, { ...all, search: 'nada' })).toEqual([]);
   });

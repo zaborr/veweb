@@ -445,7 +445,9 @@ export function CatalogPage() {
       {catalog.data && products.length === 0 && (
         <Card>
           <p className="m-0">
-            {search.trim() ? t('Ningún producto coincide con «{a}».', { a: search.trim() }) : t('Aún no hay productos aquí.')}
+            {search.trim()
+              ? t('Ningún producto coincide con «{a}».', { a: search.trim() })
+              : t('Aún no hay productos aquí.')}
           </p>
         </Card>
       )}

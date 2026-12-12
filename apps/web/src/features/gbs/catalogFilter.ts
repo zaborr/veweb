@@ -31,7 +31,9 @@ export function filterCatalog(
     return words.every((w) => text.includes(w));
   });
   if (order === 'name') {
-    return [...shown].sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' }));
+    return [...shown].sort((a, b) =>
+      a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' }),
+    );
   }
   if (order === 'price') return [...shown].sort((a, b) => cheapest(a) - cheapest(b));
   return shown;
